@@ -1,0 +1,39 @@
+import AppIntents
+import Foundation
+import Combine
+
+/// Liens profonds de l'app, partagés entre l'app et le widget.
+enum PinLinks {
+    static let scheme = "pinpinpin"
+    /// Ouvre directement l'écran « Nouveau pin ».
+    static let newPin = URL(string: "pinpinpin://new")!
+}
+
+/// Demande d'ouverture de l'écran « Nouveau pin ».
+/// Ce fichier est compilé dans l'app ET dans le widget : quand l'intent tourne
+/// dans l'app (openAppWhenRun), il bascule ce drapeau que RootView observe.
+@MainActor
+final class PinLaunchRequest: ObservableObject {
+    static let shared = PinLaunchRequest()
+    @Published var showQuickPin = false
+
+    func requestNewPin() {
+        showQuickPin = true
+    }
+}
+
+/// Intent « Nouveau pin » : utilisé par le contrôle de l'écran verrouillé /
+/// Centre de contrôle (iOS 18), le bouton Action, Siri et Raccourcis.
+struct NewPinIntent: AppIntent {
+    static let title: LocalizedStringResource = "Nouveau pin"
+    static let description = IntentDescription("Épingle l'endroit où tu te trouves.")
+    static let openAppWhenRun = true
+
+    init() {}
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        PinLaunchRequest.shared.requestNewPin()
+        return .result()
+    }
+}

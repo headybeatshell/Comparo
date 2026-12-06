@@ -1,0 +1,68 @@
+# Génère le projet Xcode avec XcodeGen :  brew install xcodegen && xcodegen
+name: Pinpinpin
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  developmentLanguage: fr
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    # Renseigne ton Team ID Apple ici (ou dans Xcode > Signing & Capabilities)
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+targets:
+  Pinpinpin:
+    type: application
+    platform: iOS
+    sources:
+      - path: Pinpinpin
+      - path: Shared
+    dependencies:
+      - target: PinpinpinWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.pinpinpin
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: Pinpinpin/Info.plist
+      properties:
+        CFBundleDisplayName: Pinpinpin
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSLocationWhenInUseUsageDescription: "Pinpinpin utilise ta position pour épingler l'endroit où tu te trouves."
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.pinpinpin
+            CFBundleURLSchemes: [pinpinpin]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.example.pinpinpin.package
+            UTTypeDescription: Pins Pinpinpin
+            UTTypeConformsTo: [public.json, public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [pinpinpin]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Pins Pinpinpin
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.example.pinpinpin.package]
+  PinpinpinWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PinpinpinWidget
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.pinpinpin.widget
+    info:
+      path: PinpinpinWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Pinpinpin
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

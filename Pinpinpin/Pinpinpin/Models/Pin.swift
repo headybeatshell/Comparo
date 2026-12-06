@@ -1,0 +1,57 @@
+import CoreLocation
+import Foundation
+import SwiftData
+
+/// Un lieu épinglé. Toutes les propriétés ont une valeur par défaut pour rester
+/// compatibles avec une future synchronisation iCloud (CloudKit).
+@Model
+final class Pin {
+    var id: UUID = UUID()
+    var title: String = ""
+    var note: String = ""
+    var latitude: Double = 0
+    var longitude: Double = 0
+    var address: String?
+    var createdAt: Date = Date()
+    var category: PinCategory?
+
+    init(title: String = "",
+         note: String = "",
+         coordinate: CLLocationCoordinate2D,
+         address: String? = nil,
+         category: PinCategory? = nil,
+         createdAt: Date = .now) {
+        self.title = title
+        self.note = note
+        self.latitude = coordinate.latitude
+        self.longitude = coordinate.longitude
+        self.address = address
+        self.category = category
+        self.createdAt = createdAt
+    }
+
+    var coordinate: CLLocationCoordinate2D {
+        CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+    }
+
+    /// Nom affiché : le titre, sinon l'adresse, sinon la date.
+    var displayTitle: String {
+        if !title.isEmpty { return title }
+        if let address, !address.isEmpty { return address }
+        return "Pin du \(createdAt.formatted(date: .abbreviated, time: .shortened))"
+    }
+
+    var coordinateString: String {
+        String(format: "%.5f, %.5f", latitude, longitude)
+    }
+
+    /// Lien Plans, lisible même par des amis qui n'ont pas l'app.
+    var appleMapsURL: URL {
+        var components = URLComponents(string: "https://maps.apple.com/")!
+        components.queryItems = [
+            URLQueryItem(name: "ll", value: "\(latitude),\(longitude)"),
+            URLQueryItem(name: "q", value: displayTitle),
+        ]
+        return components.url!
+    }
+}

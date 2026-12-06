@@ -1,0 +1,146 @@
+import CoreTransferable
+import Foundation
+import SwiftData
+import UniformTypeIdentifiers
+
+extension UTType {
+    /// Fichier « .pinpinpin » (JSON) déclaré dans l'Info.plist.
+    static let pinpinpin = UTType(exportedAs: "com.example.pinpinpin.package")
+}
+
+// MARK: - Format d'échange
+
+struct PinPackage: Codable {
+    struct CategoryDTO: Codable {
+        var id: UUID
+        var name: String
+        var symbol: String
+        var colorHex: String
+    }
+
+    struct PinDTO: Codable {
+        var id: UUID
+        var title: String
+        var note: String
+        var latitude: Double
+        var longitude: Double
+        var address: String?
+        var createdAt: Date
+        var categoryID: UUID?
+    }
+
+    var version: Int = 1
+    var categories: [CategoryDTO]
+    var pins: [PinDTO]
+
+    @MainActor
+    init(pins: [Pin], categories extra: [PinCategory] = []) {
+        var categoriesByID: [UUID: CategoryDTO] = [:]
+        for category in extra + pins.compactMap(\.category) {
+            categoriesByID[category.id] = CategoryDTO(id: category.id, name: category.name,
+                                                      symbol: category.symbol, colorHex: category.colorHex)
+        }
+        self.categories = Array(categoriesByID.values)
+        self.pins = pins.map {
+            PinDTO(id: $0.id, title: $0.title, note: $0.note, latitude: $0.latitude,
+                   longitude: $0.longitude, address: $0.address, createdAt: $0.createdAt,
+                   categoryID: $0.category?.id)
+        }
+    }
+
+    static let encoder: JSONEncoder = {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return encoder
+    }()
+
+    static let decoder: JSONDecoder = {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
+    }()
+}
+
+/// Fichier à partager (AirDrop, Messages, Mail…). L'ami qui a Pinpinpin
+/// l'ouvre et les pins / catégories sont ajoutés chez lui.
+struct PinPackageFile: Transferable {
+    let name: String
+    let package: PinPackage
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .pinpinpin) { file in
+            let safeName = file.name
+                .components(separatedBy: CharacterSet(charactersIn: "/\\:?%*|\"<>"))
+                .joined(separator: "-")
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent(safeName.isEmpty ? "Pins" : safeName)
+                .appendingPathExtension("pinpinpin")
+            try PinPackage.encoder.encode(file.package).write(to: url, options: .atomic)
+            return SentTransferredFile(url)
+        }
+    }
+}
+
+/// Version texte (liens Plans) pour les amis qui n'ont pas l'app.
+enum ShareText {
+    @MainActor
+    static func text(title: String, pins: [Pin]) -> String {
+        let lines = pins.map { "📍 \($0.displayTitle)\n\($0.appleMapsURL.absoluteString)" }
+        return (["\(title) — via Pinpinpin"] + lines).joined(separator: "\n\n")
+    }
+}
+
+// MARK: - Import
+
+enum PinImporter {
+    struct Result {
+        var newPins: Int
+        var newCategories: Int
+    }
+
+    /// Fusionne un fichier .pinpinpin dans la base : les catégories sont rapprochées
+    /// par identifiant puis par nom, les pins déjà présents sont ignorés.
+    @MainActor
+    static func importFile(at url: URL, into context: ModelContext) throws -> Result {
+        let didAccess = url.startAccessingSecurityScopedResource()
+        defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+
+        let data = try Data(contentsOf: url)
+        let package = try PinPackage.decoder.decode(PinPackage.self, from: data)
+
+        var knownCategories = try context.fetch(FetchDescriptor<PinCategory>())
+        let knownPinIDs = Set(try context.fetch(FetchDescriptor<Pin>()).map(\.id))
+
+        var categoryMap: [UUID: PinCategory] = [:]
+        var result = Result(newPins: 0, newCategories: 0)
+
+        for dto in package.categories {
+            if let match = knownCategories.first(where: { $0.id == dto.id })
+                ?? knownCategories.first(where: { $0.name.localizedCaseInsensitiveCompare(dto.name) == .orderedSame }) {
+                categoryMap[dto.id] = match
+            } else {
+                let category = PinCategory(name: dto.name, symbol: dto.symbol, colorHex: dto.colorHex)
+                category.id = dto.id
+                context.insert(category)
+                knownCategories.append(category)
+                categoryMap[dto.id] = category
+                result.newCategories += 1
+            }
+        }
+
+        for dto in package.pins where !knownPinIDs.contains(dto.id) {
+            let pin = Pin(title: dto.title, note: dto.note,
+                          coordinate: .init(latitude: dto.latitude, longitude: dto.longitude),
+                          address: dto.address,
+                          category: dto.categoryID.flatMap { categoryMap[$0] },
+                          createdAt: dto.createdAt)
+            pin.id = dto.id
+            context.insert(pin)
+            result.newPins += 1
+        }
+
+        try context.save()
+        return result
+    }
+}
