@@ -35,7 +35,7 @@ struct PinCollectionView: View {
     private var title: String {
         switch scope {
         case .all: "Tous les pins"
-        case .uncategorized: "Sans catégorie"
+        case .uncategorized: "À trier"
         case .category(let category): category.name
         }
     }
@@ -75,9 +75,12 @@ struct PinCollectionView: View {
             if pins.isEmpty {
                 ContentUnavailableView("Aucun pin",
                                        systemImage: "mappin.slash",
-                                       description: Text("Utilise le widget de l'écran verrouillé pour épingler un lieu."))
+                                       description: Text("Utilisez le widget de l'écran verrouillé pour épingler un lieu."))
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(.paper)
+        .contentMargins(.bottom, Spacing.tabBarClearance, for: .scrollContent)
         .navigationTitle(title)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -98,12 +101,12 @@ struct PinCollectionView: View {
                         Button {
                             showEditor = true
                         } label: {
-                            Label("Modifier la catégorie", systemImage: "pencil")
+                            Label("Modifier la Pinlist", systemImage: "pencil")
                         }
                         Button(role: .destructive) {
                             confirmDelete = true
                         } label: {
-                            Label("Supprimer la catégorie", systemImage: "trash")
+                            Label("Supprimer la Pinlist", systemImage: "trash")
                         }
                     }
                 } label: {
@@ -115,14 +118,14 @@ struct PinCollectionView: View {
             if let category { CategoryEditorView(category: category) }
         }
         .confirmationDialog("Supprimer « \(title) » ?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Supprimer la catégorie seulement", role: .destructive) {
+            Button("Supprimer la Pinlist seulement", role: .destructive) {
                 deleteCategory(includingPins: false)
             }
-            Button("Supprimer la catégorie et ses \(pins.count) pin(s)", role: .destructive) {
+            Button("Supprimer la Pinlist et ses \(countLabel(pins.count, "pin"))", role: .destructive) {
                 deleteCategory(includingPins: true)
             }
         } message: {
-            Text("Si tu gardes les pins, ils passeront dans « Sans catégorie ».")
+            Text("Si vous gardez les pins, ils passeront dans « À trier ».")
         }
     }
 

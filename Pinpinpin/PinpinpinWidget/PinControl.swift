@@ -12,6 +12,6 @@ struct PinControl: ControlWidget {
             }
         }
         .displayName("Nouveau pin")
-        .description("Épingle l'endroit où tu te trouves.")
+        .description("Épinglez l'endroit où vous vous trouvez.")
     }
 }

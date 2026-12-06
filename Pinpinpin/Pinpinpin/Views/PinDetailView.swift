@@ -30,8 +30,8 @@ struct PinDetailView: View {
 
             Section {
                 TextField("Nom", text: $pin.title, prompt: Text(pin.address ?? "Nom du lieu"))
-                Picker("Catégorie", selection: $pin.category) {
-                    Text("Aucune").tag(PinCategory?.none)
+                Picker("Pinlist", selection: $pin.category) {
+                    Text("À trier").tag(PinCategory?.none)
                     ForEach(categories) { category in
                         Label(category.name, systemImage: category.symbol)
                             .tag(Optional(category))

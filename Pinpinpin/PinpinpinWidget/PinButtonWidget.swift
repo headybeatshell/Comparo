@@ -26,7 +26,7 @@ struct PinButtonWidget: Widget {
             PinButtonWidgetView()
         }
         .configurationDisplayName("Pin rapide")
-        .description("Un bouton pour épingler ta position en un geste.")
+        .description("Un bouton pour épingler votre position en un geste.")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .systemSmall])
     }
 }

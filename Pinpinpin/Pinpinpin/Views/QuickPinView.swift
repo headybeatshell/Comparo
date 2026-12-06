@@ -36,7 +36,7 @@ struct QuickPinView: View {
                         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
                         .submitLabel(.done)
 
-                    Text("Catégorie").font(.headline)
+                    Text("Pinlist").font(.headline)
 
                     LazyVGrid(columns: columns, spacing: 10) {
                         ForEach(categories) { category in
@@ -226,26 +226,26 @@ struct NewCategoryChip: View {
 
 struct CategoryIcon: View {
     let symbol: String
-    let color: Color
+    let colorHex: String
     var size: CGFloat = 30
 
+    /// `category` nil = pin « À trier ».
     init(category: PinCategory?, size: CGFloat = 30) {
         self.symbol = category?.symbol ?? "mappin"
-        self.color = category?.color ?? .gray
+        self.colorHex = category?.colorHex ?? "#CFCFCA"
         self.size = size
     }
 
-    init(symbol: String, color: Color, size: CGFloat = 30) {
+    init(symbol: String, colorHex: String, size: CGFloat = 30) {
         self.symbol = symbol
-        self.color = color
+        self.colorHex = colorHex
         self.size = size
     }
 
     var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: size * 0.45, weight: .semibold))
-            .foregroundStyle(.white)
+        PinlistSymbol(symbol: symbol, size: size * 0.45)
+            .foregroundStyle(PinlistPalette.foreground(on: colorHex))
             .frame(width: size, height: size)
-            .background(color, in: Circle())
+            .background(Color(hex: colorHex), in: Circle())
     }
 }

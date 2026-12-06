@@ -34,6 +34,8 @@ targets:
       properties:
         CFBundleDisplayName: Pinpinpin
         UILaunchScreen: {}
+        # Pas de mode sombre pour l'instant (charte claire uniquement).
+        UIUserInterfaceStyle: Light
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocationWhenInUseUsageDescription: "Pinpinpin utilise ta position pour épingler l'endroit où tu te trouves."
         LSSupportsOpeningDocumentsInPlace: false

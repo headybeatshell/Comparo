@@ -26,7 +26,7 @@ final class PinLaunchRequest: ObservableObject {
 /// Centre de contrôle (iOS 18), le bouton Action, Siri et Raccourcis.
 struct NewPinIntent: AppIntent {
     static let title: LocalizedStringResource = "Nouveau pin"
-    static let description = IntentDescription("Épingle l'endroit où tu te trouves.")
+    static let description = IntentDescription("Épinglez l'endroit où vous vous trouvez.")
     static let openAppWhenRun = true
 
     init() {}

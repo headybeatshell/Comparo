@@ -51,6 +51,7 @@ Pinpinpin/
 ├── Shared/                      # compilé dans l'app ET le widget
 │   └── NewPinIntent.swift       # AppIntent « Nouveau pin », lien pinpinpin://new
 ├── Pinpinpin/
+│   ├── Design/                  # charte : tokens (Theme.swift), composants communs, données d'aperçu
 │   ├── App/                     # point d'entrée, onglets, liens profonds, import
 │   ├── Models/                  # SwiftData : Pin, PinCategory (+ palette, catégories par défaut)
 │   ├── Services/                # LocationService (GPS + adresse), Sharing (export/import .pinpinpin)

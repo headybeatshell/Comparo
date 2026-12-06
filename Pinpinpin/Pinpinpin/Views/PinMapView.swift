@@ -4,7 +4,6 @@ import SwiftUI
 
 /// Tous les pins sur la carte, filtrables par catégorie.
 struct PinMapView: View {
-    @EnvironmentObject private var launch: PinLaunchRequest
     @Query(sort: \Pin.createdAt, order: .reverse) private var pins: [Pin]
     @Query(sort: \PinCategory.name) private var categories: [PinCategory]
 
@@ -41,7 +40,6 @@ struct PinMapView: View {
             MapScaleView()
         }
         .safeAreaInset(edge: .top) { filterBar }
-        .overlay(alignment: .bottom) { pinButton }
         .onChange(of: filterID) {
             withAnimation { position = .automatic }
         }
@@ -69,22 +67,6 @@ struct PinMapView: View {
             .padding(.vertical, 8)
         }
         .background(.ultraThinMaterial)
-    }
-
-    /// Le gros bouton « pin » flottant, comme le widget.
-    private var pinButton: some View {
-        Button {
-            launch.requestNewPin()
-        } label: {
-            Image(systemName: "mappin.and.ellipse")
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 68, height: 68)
-                .background(Color.accentColor, in: Circle())
-                .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
-        }
-        .accessibilityLabel("Nouveau pin")
-        .padding(.bottom, 24)
     }
 }
 

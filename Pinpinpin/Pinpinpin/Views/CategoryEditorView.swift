@@ -17,7 +17,7 @@ struct CategoryEditorView: View {
         self.category = category
         self.onSave = onSave
         _name = State(initialValue: category?.name ?? "")
-        _colorHex = State(initialValue: category?.colorHex ?? CategoryPalette.colors.randomElement()!)
+        _colorHex = State(initialValue: category?.colorHex ?? PinlistPalette.colors.randomElement()!)
         _symbol = State(initialValue: category?.symbol ?? "mappin")
     }
 
@@ -30,8 +30,8 @@ struct CategoryEditorView: View {
             Form {
                 Section {
                     HStack(spacing: 14) {
-                        CategoryIcon(symbol: symbol, color: Color(hex: colorHex), size: 44)
-                        TextField("Nom de la catégorie", text: $name)
+                        CategoryIcon(symbol: symbol, colorHex: colorHex, size: 44)
+                        TextField("Nom de la Pinlist", text: $name)
                             .font(.title3)
                             .submitLabel(.done)
                     }
@@ -39,7 +39,7 @@ struct CategoryEditorView: View {
 
                 Section("Couleur") {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 12) {
-                        ForEach(CategoryPalette.colors, id: \.self) { hex in
+                        ForEach(PinlistPalette.colors, id: \.self) { hex in
                             Circle()
                                 .fill(Color(hex: hex))
                                 .frame(width: 34, height: 34)
@@ -59,7 +59,7 @@ struct CategoryEditorView: View {
 
                 Section("Icône") {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5), spacing: 12) {
-                        ForEach(CategoryPalette.symbols, id: \.self) { item in
+                        ForEach(PinlistPalette.symbols, id: \.self) { item in
                             Image(systemName: item)
                                 .font(.title3)
                                 .frame(width: 44, height: 44)
@@ -73,7 +73,7 @@ struct CategoryEditorView: View {
                     .padding(.vertical, 4)
                 }
             }
-            .navigationTitle(category == nil ? "Nouvelle catégorie" : "Modifier")
+            .navigationTitle(category == nil ? "Nouvelle Pinlist" : "Modifier")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

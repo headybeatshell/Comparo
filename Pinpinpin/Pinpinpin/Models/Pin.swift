@@ -41,6 +41,15 @@ final class Pin {
         return "Pin du \(createdAt.formatted(date: .abbreviated, time: .shortened))"
     }
 
+    /// Ville, tirée de l'adresse (« 2 Villa Pauline, Asnières-sur-Seine »).
+    var city: String? {
+        guard let parts = address?.split(separator: ","), parts.count >= 2, let last = parts.last else {
+            return nil
+        }
+        let city = last.trimmingCharacters(in: .whitespaces)
+        return city.isEmpty ? nil : city
+    }
+
     var coordinateString: String {
         String(format: "%.5f, %.5f", latitude, longitude)
     }

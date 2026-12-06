@@ -2,75 +2,91 @@ import Foundation
 import SwiftData
 import SwiftUI
 
+/// Une Pinlist (une collection de pins, comme une playlist).
+/// Le type garde son nom d'origine pour ne pas migrer la base de données.
 @Model
 final class PinCategory {
     var id: UUID = UUID()
     var name: String = ""
     var symbol: String = "mappin"
-    var colorHex: String = "#FF3B30"
+    var colorHex: String = "#E30613"
     var createdAt: Date = Date()
 
-    /// Supprimer une catégorie ne supprime pas ses pins (ils deviennent « sans catégorie »).
+    /// Supprimer une Pinlist ne supprime pas ses pins (ils passent dans « À trier »).
     @Relationship(deleteRule: .nullify, inverse: \Pin.category)
     var pins: [Pin]? = []
 
-    init(name: String, symbol: String = "mappin", colorHex: String = "#FF3B30") {
+    init(name: String, symbol: String = "mappin", colorHex: String = "#E30613") {
         self.name = name
         self.symbol = symbol
         self.colorHex = colorHex
     }
 
     var color: Color { Color(hex: colorHex) }
+    /// Couleur du texte et des icônes posés sur `color`.
+    var foreground: Color { PinlistPalette.foreground(on: colorHex) }
     var pinCount: Int { pins?.count ?? 0 }
-}
 
-enum CategoryPalette {
-    static let colors = [
-        "#FF3B30", "#FF9500", "#FFCC00", "#34C759", "#00C7BE", "#30B0C7",
-        "#007AFF", "#5856D6", "#AF52DE", "#FF2D55", "#A2845E", "#8E8E93",
-    ]
+    /// Date du dernier pin ajouté (ou de création de la Pinlist).
+    var lastActivity: Date {
+        pins?.map(\.createdAt).max() ?? createdAt
+    }
 
-    static let symbols = [
-        "mappin", "star.fill", "heart.fill", "flag.fill", "sparkles",
-        "fork.knife", "cup.and.saucer.fill", "wineglass.fill", "birthday.cake.fill", "cart.fill",
-        "bag.fill", "gift.fill", "house.fill", "building.2.fill", "bed.double.fill",
-        "binoculars.fill", "camera.fill", "theatermasks.fill", "music.note", "book.fill",
-        "leaf.fill", "tree.fill", "beach.umbrella.fill", "mountain.2.fill", "pawprint.fill",
-        "figure.walk", "bicycle", "car.fill", "parkingsign", "dumbbell.fill",
-    ]
+    /// Ville la plus fréquente parmi les pins (« Asnières-sur-Seine »).
+    var mainPlace: String? {
+        let cities = (pins ?? []).compactMap(\.city)
+        let counts = Dictionary(cities.map { ($0, 1) }, uniquingKeysWith: +)
+        return counts.max { $0.value < $1.value }?.key
+    }
+
+    /// Icône au trait régulier (les anciennes données utilisaient des « .fill »).
+    static func regularSymbol(_ symbol: String) -> String {
+        symbol.hasSuffix(".fill") ? String(symbol.dropLast(5)) : symbol
+    }
 }
 
 enum DefaultCategories {
-    /// Crée quelques catégories au tout premier lancement.
+    private static let defaults: [(name: String, symbol: String, color: String)] = [
+        ("Restos", "fork.knife", "#F7CFCB"),
+        ("Bars", "wineglass", "#CBD0EE"),
+        ("Nature", "leaf", "#C4E6CF"),
+        ("À voir", "binoculars", "#27348B"),
+        ("Shopping", "bag", "#E30613"),
+    ]
+
+    /// Crée quelques Pinlists au tout premier lancement.
     @MainActor
     static func seedIfNeeded(in context: ModelContext) {
         let key = "didSeedDefaultCategories"
         guard !UserDefaults.standard.bool(forKey: key) else { return }
         UserDefaults.standard.set(true, forKey: key)
+        UserDefaults.standard.set(true, forKey: paletteKey)
         guard (try? context.fetchCount(FetchDescriptor<PinCategory>())) == 0 else { return }
 
-        let defaults: [(String, String, String)] = [
-            ("Restos", "fork.knife", "#FF9500"),
-            ("Bars", "wineglass.fill", "#AF52DE"),
-            ("À voir", "binoculars.fill", "#007AFF"),
-            ("Shopping", "bag.fill", "#FF2D55"),
-            ("Nature", "leaf.fill", "#34C759"),
-        ]
-        for (name, symbol, color) in defaults {
-            context.insert(PinCategory(name: name, symbol: symbol, colorHex: color))
+        for item in defaults {
+            context.insert(PinCategory(name: item.name, symbol: item.symbol, colorHex: item.color))
         }
         try? context.save()
     }
-}
 
-extension Color {
-    init(hex: String) {
-        let cleaned = hex.trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: "#", with: "")
-        var value: UInt64 = 0
-        Scanner(string: cleaned).scanHexInt64(&value)
-        self.init(red: Double((value >> 16) & 0xFF) / 255,
-                  green: Double((value >> 8) & 0xFF) / 255,
-                  blue: Double(value & 0xFF) / 255)
+    private static let paletteKey = "didMigrateToBrandPalette"
+
+    /// Une seule fois : passe les Pinlists existantes sur la nouvelle palette
+    /// (couleurs de la charte, icônes au trait régulier).
+    @MainActor
+    static func migrateToBrandPaletteIfNeeded(in context: ModelContext) {
+        guard !UserDefaults.standard.bool(forKey: paletteKey) else { return }
+        UserDefaults.standard.set(true, forKey: paletteKey)
+        guard let categories = try? context.fetch(FetchDescriptor<PinCategory>()) else { return }
+
+        for category in categories {
+            if let preset = defaults.first(where: { $0.name == category.name }) {
+                category.colorHex = preset.color
+            } else if !PinlistPalette.colors.contains(category.colorHex.uppercased()) {
+                category.colorHex = PinlistPalette.nearest(to: category.colorHex)
+            }
+            category.symbol = PinCategory.regularSymbol(category.symbol)
+        }
+        try? context.save()
     }
 }
