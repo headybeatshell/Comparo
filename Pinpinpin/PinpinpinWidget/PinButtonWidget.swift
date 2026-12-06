@@ -19,7 +19,7 @@ struct PinProvider: TimelineProvider {
 }
 
 struct PinButtonWidget: Widget {
-    let kind = "PinButtonWidget"
+    let kind = WidgetKinds.button
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PinProvider()) { _ in

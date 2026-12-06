@@ -130,6 +130,7 @@ struct CategoryEditorView: View {
         } else {
             result = PinCategory(name: trimmedName)
             context.insert(result)
+            BadgeEvent.createdPinlist.record()
         }
         result.name = trimmedName
         result.colorHex = colorHex

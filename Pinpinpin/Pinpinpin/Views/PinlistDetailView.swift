@@ -124,7 +124,8 @@ struct PinlistDetailView: View {
                           preview: SharePreview(title)) {
                     Label("Avec un ami Pinpinpin", systemImage: "square.and.arrow.up")
                 }
-                ShareLink(item: ShareText.text(title: title, pins: pins)) {
+                ShareLink(item: SharedText(text: ShareText.text(title: title, pins: pins)),
+                          preview: SharePreview(title)) {
                     Label("En liens Plans", systemImage: "link")
                 }
             } label: {

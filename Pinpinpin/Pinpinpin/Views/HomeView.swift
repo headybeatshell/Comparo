@@ -192,25 +192,6 @@ struct SearchView: View {
     }
 }
 
-// MARK: - Profil (en attente de l'étape « Profil et badges »)
-
-struct ProfileView: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("Mon profil")
-                .pinFont(.screenTitle)
-                .foregroundStyle(.ink)
-            Text("Les badges arrivent bientôt.")
-                .pinFont(.subtitle)
-                .foregroundStyle(.muted)
-            Spacer()
-        }
-        .padding(Spacing.screen)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.paper)
-    }
-}
-
 // MARK: - Ligne de pin (sera redessinée avec l'écran Pinlist)
 
 struct PinRow: View {
@@ -239,6 +220,7 @@ struct PinRow: View {
 #Preview("Accueil") {
     HomeView()
         .environmentObject(AppNavigation())
+        .environmentObject(BadgeCenter())
         .modelContainer(PreviewData.container)
 }
 #endif

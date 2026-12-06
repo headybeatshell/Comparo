@@ -70,6 +70,7 @@ struct PinPackageFile: Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .pinpinpin) { file in
+            BadgeEvent.shared.record()
             let safeName = file.name
                 .components(separatedBy: CharacterSet(charactersIn: "/\\:?%*|\"<>"))
                 .joined(separator: "-")
@@ -78,6 +79,30 @@ struct PinPackageFile: Transferable {
                 .appendingPathExtension("pinpinpin")
             try PinPackage.encoder.encode(file.package).write(to: url, options: .atomic)
             return SentTransferredFile(url)
+        }
+    }
+}
+
+/// Texte à partager (liens Plans), compté pour le badge « Passeur ».
+struct SharedText: Transferable {
+    let text: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        ProxyRepresentation { (item: SharedText) -> String in
+            BadgeEvent.shared.record()
+            return item.text
+        }
+    }
+}
+
+/// Lien à partager, compté pour le badge « Passeur ».
+struct SharedLink: Transferable {
+    let url: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        ProxyRepresentation { (item: SharedLink) -> URL in
+            BadgeEvent.shared.record()
+            return item.url
         }
     }
 }

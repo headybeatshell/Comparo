@@ -168,9 +168,10 @@ struct PinDetailView: View {
             }
             .buttonStyle(.plain)
 
-            ShareLink(item: pin.appleMapsURL,
+            ShareLink(item: SharedLink(url: pin.appleMapsURL),
                       subject: Text(pin.displayTitle),
-                      message: Text("📍 \(pin.displayTitle)")) {
+                      message: Text("📍 \(pin.displayTitle)"),
+                      preview: SharePreview(pin.displayTitle)) {
                 ActionTile(title: "Lien", systemImage: "link", style: .card)
             }
             .buttonStyle(.plain)

@@ -6,7 +6,7 @@ import WidgetKit
 /// de l'écran verrouillé, aller dans le Centre de contrôle ou sur le bouton Action.
 struct PinControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "com.example.pinpinpin.control") {
+        StaticControlConfiguration(kind: WidgetKinds.control) {
             ControlWidgetButton(action: NewPinIntent()) {
                 Label("Nouveau pin", systemImage: "mappin.and.ellipse")
             }

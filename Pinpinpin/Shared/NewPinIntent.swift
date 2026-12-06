@@ -9,6 +9,17 @@ enum PinLinks {
     static let newPin = URL(string: "pinpinpin://new")!
 }
 
+/// Identifiants des widgets, partagés pour que l'app puisse vérifier lesquels sont installés.
+enum WidgetKinds {
+    static let button = "PinButtonWidget"
+    static let control = "com.example.pinpinpin.control"
+}
+
+/// Clé du badge « Toujours prêt » : le geste rapide a été utilisé.
+enum QuickPinUsage {
+    static let key = "badges.event.usedWidget"
+}
+
 /// Demande d'ouverture de l'écran « Nouveau pin ».
 /// Ce fichier est compilé dans l'app ET dans le widget : quand l'intent tourne
 /// dans l'app (openAppWhenRun), il bascule ce drapeau que RootView observe.
@@ -33,6 +44,9 @@ struct NewPinIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        if !UserDefaults.standard.bool(forKey: QuickPinUsage.key) {
+            UserDefaults.standard.set(true, forKey: QuickPinUsage.key)
+        }
         PinLaunchRequest.shared.requestNewPin()
         return .result()
     }
