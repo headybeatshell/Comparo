@@ -58,55 +58,49 @@ struct PinMapView: View {
     // MARK: - Carte
 
     private var map: some View {
+        mapContent
+            .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
+            .annotationTitles(.hidden)
+            // Garde la mention « Plans » au-dessus de la barre d'onglets.
+            .safeAreaPadding(.bottom, 72)
+            .onMapCameraChange(frequency: .onEnd) { context in
+                visibleRect = context.rect
+            }
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { width in
+                mapWidth = width
+            }
+            .onChange(of: selection) { _, newValue in
+                handleSelection(newValue)
+            }
+            .onChange(of: filterID) {
+                selection = nil
+                withAnimation { position = .automatic }
+            }
+    }
+
+    private var mapContent: some View {
         Map(position: $position, selection: $selection) {
             UserAnnotation()
             ForEach(clusters) { cluster in
-                let single = cluster.pins.count == 1 ? cluster.pins.first : nil
-                Annotation(single?.displayTitle ?? countLabel(cluster.pins.count, "pin"),
-                           coordinate: cluster.coordinate,
-                           anchor: single == nil ? .center : .bottom) {
-                    if let pin = single {
-                        let isSelected = pin.id == selectedPin?.id
-                        PinMarker(colorHex: pin.colorHex, symbol: pin.symbol, isSelected: isSelected)
-                            .overlay(alignment: .bottom) {
-                                if isSelected { nameLabel(pin.displayTitle).offset(y: 34) }
-                            }
-                    } else {
-                        ClusterMarker(count: cluster.pins.count)
-                    }
-                }
-                .tag(single.map { MapItemID.pin($0.id) } ?? .cluster(cluster.id))
+                annotation(for: cluster)
             }
-        }
-        .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
-        .annotationTitles(.hidden)
-        // Garde la mention « Plans » au-dessus de la barre d'onglets.
-        .safeAreaPadding(.bottom, 72)
-        .onMapCameraChange(frequency: .onEnd) { context in
-            visibleRect = context.rect
-        }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { mapWidth = $0 }
-        .onChange(of: selection) { _, newValue in
-            if case .cluster(let id) = newValue, let cluster = clusters.first(where: { $0.id == id }) {
-                open(cluster)
-            }
-        }
-        .onChange(of: filterID) {
-            selection = nil
-            withAnimation { position = .automatic }
         }
     }
 
-    private func nameLabel(_ text: String) -> some View {
-        Text(text)
-            .pinFont(.subtitle)
-            .fontWeight(.semibold)
-            .foregroundStyle(.ink)
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(.card, in: Capsule())
-            .fixedSize()
+    @MapContentBuilder
+    private func annotation(for cluster: PinCluster) -> some MapContent {
+        Annotation(cluster.title, coordinate: cluster.coordinate, anchor: cluster.anchor) {
+            ClusterAnnotationView(cluster: cluster, isSelected: cluster.single?.id == selectedPin?.id)
+        }
+        .tag(cluster.itemID)
+    }
+
+    private func handleSelection(_ item: MapItemID?) {
+        guard case .cluster(let id) = item else { return }
+        guard let cluster = clusters.first(where: { $0.id == id }) else { return }
+        open(cluster)
     }
 
     /// Zoome sur une grappe ; si ses pins sont au même endroit, ouvre le premier.
@@ -200,9 +194,10 @@ struct MapPinCard: View {
     let onOpen: () -> Void
 
     private var details: String {
-        [pin.category?.name ?? "À trier", pin.street, distance]
-            .compactMap { $0 }
-            .joined(separator: " · ")
+        var parts: [String] = [pin.category?.name ?? "À trier"]
+        if let street = pin.street { parts.append(street) }
+        if let distance { parts.append(distance) }
+        return parts.joined(separator: " · ")
     }
 
     var body: some View {
@@ -272,6 +267,58 @@ struct PinCluster: Identifiable {
     let id: UUID
     let pins: [Pin]
     let coordinate: CLLocationCoordinate2D
+
+    /// Le pin, si la grappe n'en contient qu'un.
+    var single: Pin? {
+        pins.count == 1 ? pins.first : nil
+    }
+
+    var title: String {
+        if let single { return single.displayTitle }
+        return countLabel(pins.count, "pin")
+    }
+
+    /// Un pin est posé par la pointe de sa tige, une grappe par son centre.
+    var anchor: UnitPoint {
+        single == nil ? .center : .bottom
+    }
+
+    var itemID: MapItemID {
+        if let single { return .pin(single.id) }
+        return .cluster(id)
+    }
+}
+
+/// Contenu d'une annotation : marqueur de pin (avec son nom s'il est sélectionné) ou grappe.
+struct ClusterAnnotationView: View {
+    let cluster: PinCluster
+    let isSelected: Bool
+
+    var body: some View {
+        if let pin = cluster.single {
+            PinMarker(colorHex: pin.colorHex, symbol: pin.symbol, isSelected: isSelected)
+                .overlay(alignment: .bottom) {
+                    if isSelected {
+                        nameLabel(pin.displayTitle)
+                            .offset(y: 34)
+                    }
+                }
+        } else {
+            ClusterMarker(count: cluster.pins.count)
+        }
+    }
+
+    private func nameLabel(_ text: String) -> some View {
+        Text(text)
+            .pinFont(.subtitle)
+            .fontWeight(.semibold)
+            .foregroundStyle(.ink)
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(.card, in: Capsule())
+            .fixedSize()
+    }
 }
 
 enum PinClustering {
@@ -287,9 +334,12 @@ enum PinClustering {
 
         for pin in pins {
             let point = MKMapPoint(pin.coordinate)
-            if let index = groups.firstIndex(where: {
-                hypot(($0.center.x - point.x) * scale, ($0.center.y - point.y) * scale) < Double(threshold)
-            }) {
+            let index = groups.firstIndex { group in
+                let dx: Double = (group.center.x - point.x) * scale
+                let dy: Double = (group.center.y - point.y) * scale
+                return (dx * dx + dy * dy).squareRoot() < Double(threshold)
+            }
+            if let index {
                 groups[index].pins.append(pin)
             } else {
                 groups.append((point, [pin]))
@@ -297,13 +347,20 @@ enum PinClustering {
         }
 
         return groups.map { group in
-            let count = Double(group.pins.count)
-            let coordinate = group.pins.count == 1
-                ? group.pins[0].coordinate
-                : CLLocationCoordinate2D(latitude: group.pins.map(\.latitude).reduce(0, +) / count,
-                                         longitude: group.pins.map(\.longitude).reduce(0, +) / count)
-            return PinCluster(id: group.pins[0].id, pins: group.pins, coordinate: coordinate)
+            PinCluster(id: group.pins[0].id, pins: group.pins, coordinate: center(of: group.pins))
         }
+    }
+
+    private static func center(of pins: [Pin]) -> CLLocationCoordinate2D {
+        if pins.count == 1 { return pins[0].coordinate }
+        var latitude = 0.0
+        var longitude = 0.0
+        for pin in pins {
+            latitude += pin.latitude
+            longitude += pin.longitude
+        }
+        let count = Double(pins.count)
+        return CLLocationCoordinate2D(latitude: latitude / count, longitude: longitude / count)
     }
 }
 

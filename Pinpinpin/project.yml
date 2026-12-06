@@ -37,6 +37,8 @@ targets:
         # Pas de mode sombre pour l'instant (charte claire uniquement).
         UIUserInterfaceStyle: Light
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # App en portrait uniquement (évite l'avertissement « All interface orientations… »).
+        UIRequiresFullScreen: true
         NSLocationWhenInUseUsageDescription: "Pinpinpin utilise ta position pour épingler l'endroit où tu te trouves."
         LSSupportsOpeningDocumentsInPlace: false
         CFBundleURLTypes:
