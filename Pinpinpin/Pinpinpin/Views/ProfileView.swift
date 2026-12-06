@@ -32,6 +32,11 @@ struct ProfileView: View {
                         BadgeMedal(badge: badge, isUnlocked: badges.isUnlocked(badge))
                     }
                 }
+                Text("Options")
+                    .pinFont(.label)
+                    .foregroundStyle(.muted)
+                    .padding(.top, Spacing.l)
+                QuickSaveOption()
             }
             .padding(.horizontal, Spacing.screen)
             .padding(.top, Spacing.s)
@@ -64,6 +69,42 @@ struct ProfileView: View {
             StatTile(value: categories.count, singular: "Pinlist", plural: "Pinlists", color: .sky)
             StatTile(value: badges.unlocked.count, singular: "badge", plural: "badges", color: .pinMint)
         }
+    }
+}
+
+// MARK: - Option Pin express
+
+struct QuickSaveOption: View {
+    @AppStorage(QuickSaveSettings.enabledKey) private var isEnabled = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            Toggle(isOn: $isEnabled) {
+                HStack(spacing: Spacing.m) {
+                    PinGlyph(size: 20)
+                        .foregroundStyle(.card)
+                        .frame(width: 40, height: 40)
+                        .background(.ink, in: Circle())
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Pin express")
+                            .pinFont(.bodyStrong)
+                            .foregroundStyle(.ink)
+                        Text("Essai")
+                            .pinFont(.label)
+                            .foregroundStyle(.muted)
+                    }
+                }
+            }
+            .tint(.pinGreen)
+            Text(isEnabled
+                 ? "Ajoutez le widget « Pin express (essai) » sur l'écran verrouillé, ou le bouton « Pin express » à la place de la lampe torche : un toucher épingle votre position dans « À trier », sans ouvrir l'app."
+                 : "Un toucher sur le widget ou le bouton Pin express épingle votre position dans « À trier », sans ouvrir l'app.")
+                .pinFont(.subtitle)
+                .foregroundStyle(.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(Spacing.l)
+        .background(.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
     }
 }
 

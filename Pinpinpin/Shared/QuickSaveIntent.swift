@@ -1,6 +1,11 @@
 import AppIntents
 import Foundation
 
+/// Réglage « Pin express » (désactivé par défaut, activable dans Mon profil).
+enum QuickSaveSettings {
+    static let enabledKey = "settings.quickSaveEnabled"
+}
+
 /// « Pin express » (essai) : épingle la position actuelle dans « À trier », sans ouvrir l'app.
 ///
 /// Conforme à `LiveActivityIntent` pour qu'iOS l'exécute dans le processus de l'app
@@ -8,7 +13,7 @@ import Foundation
 /// même quand l'action part du widget ou du contrôle.
 struct QuickSaveIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Pin express"
-    static let description = IntentDescription("Épingle l'endroit où vous êtes dans « À trier », sans ouvrir l'app.")
+    static let description = IntentDescription("Épingle l'endroit où vous êtes dans « À trier », sans ouvrir l'app. À activer dans Pinpinpin › Mon profil.")
     static let openAppWhenRun = false
 
     init() {}
@@ -22,11 +27,14 @@ struct QuickSaveIntent: LiveActivityIntent {
 }
 
 enum QuickSaveError: Error, CustomLocalizedStringResourceConvertible {
+    case disabled
     case locationNotAuthorized
     case noLocation
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
+        case .disabled:
+            "Pin express est désactivé. Activez-le dans Pinpinpin › Mon profil."
         case .locationNotAuthorized:
             "Ouvrez Pinpinpin une fois et autorisez la localisation."
         case .noLocation:

@@ -5,6 +5,9 @@ import SwiftData
 @MainActor
 enum QuickSave {
     static func run() async throws {
+        guard UserDefaults.standard.bool(forKey: QuickSaveSettings.enabledKey) else {
+            throw QuickSaveError.disabled
+        }
         switch CLLocationManager().authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways:
             break

@@ -9,7 +9,7 @@ struct PinExpressWidget: Widget {
             PinExpressWidgetView()
         }
         .configurationDisplayName("Pin express (essai)")
-        .description("Un toucher épingle l'endroit où vous êtes, sans ouvrir l'app. Le pin va dans « À trier ».")
+        .description("Un toucher épingle l'endroit où vous êtes dans « À trier », sans ouvrir l'app. À activer dans Pinpinpin › Mon profil.")
         .supportedFamilies([.accessoryCircular, .systemSmall])
     }
 }
