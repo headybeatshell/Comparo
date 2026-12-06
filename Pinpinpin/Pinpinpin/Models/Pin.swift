@@ -41,6 +41,17 @@ final class Pin {
         return "Pin du \(createdAt.formatted(date: .abbreviated, time: .shortened))"
     }
 
+    /// Rue, tirée de l'adresse (« 2 Villa Pauline »).
+    var street: String? {
+        guard let first = address?.split(separator: ",").first else { return nil }
+        let street = first.trimmingCharacters(in: .whitespaces)
+        return street.isEmpty ? nil : street
+    }
+
+    /// Couleur et icône du pin (celles de sa Pinlist, ou encre pour « À trier »).
+    var colorHex: String { category?.colorHex ?? "#232323" }
+    var symbol: String { category?.symbol ?? "mappin" }
+
     /// Ville, tirée de l'adresse (« 2 Villa Pauline, Asnières-sur-Seine »).
     var city: String? {
         guard let parts = address?.split(separator: ","), parts.count >= 2, let last = parts.last else {

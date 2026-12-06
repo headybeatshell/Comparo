@@ -71,6 +71,7 @@ struct PinDetailView: View {
                 }
             }
         }
+        .contentMargins(.bottom, Spacing.tabBarClearance, for: .scrollContent)
         .navigationTitle(pin.displayTitle)
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Supprimer ce pin ?", isPresented: $confirmDelete, titleVisibility: .visible) {

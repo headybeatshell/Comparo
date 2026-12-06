@@ -2,91 +2,314 @@ import MapKit
 import SwiftData
 import SwiftUI
 
-/// Tous les pins sur la carte, filtrables par catégorie.
+/// Ce qu'on peut sélectionner sur la carte : un pin ou une grappe de pins.
+enum MapItemID: Hashable {
+    case pin(UUID)
+    case cluster(UUID)
+}
+
+/// Onglet « Carte » : tous les pins, filtrables par Pinlist, regroupés quand ils se chevauchent.
 struct PinMapView: View {
     @Query(sort: \Pin.createdAt, order: .reverse) private var pins: [Pin]
     @Query(sort: \PinCategory.name) private var categories: [PinCategory]
 
     @State private var position: MapCameraPosition = .automatic
     @State private var filterID: UUID?
-    @State private var selection: UUID?
+    @State private var selection: MapItemID?
+    @State private var visibleRect: MKMapRect?
+    @State private var mapWidth: CGFloat = 390
+    @State private var openedPin: Pin?
+    @State private var locationManager = CLLocationManager()
 
     private var visiblePins: [Pin] {
         guard let filterID else { return pins }
         return pins.filter { $0.category?.id == filterID }
     }
 
-    private var selectedPin: Binding<Pin?> {
-        Binding(
-            get: { pins.first { $0.id == selection } },
-            set: { if $0 == nil { selection = nil } }
-        )
+    private var selectedPin: Pin? {
+        guard case .pin(let id) = selection else { return nil }
+        return pins.first { $0.id == id }
+    }
+
+    /// Le pin sélectionné est toujours affiché seul, jamais dans une grappe.
+    private var clusters: [PinCluster] {
+        let selected = selectedPin
+        var result = PinClustering.clusters(for: visiblePins.filter { $0.id != selected?.id },
+                                            in: visibleRect, width: mapWidth)
+        if let selected {
+            result.append(PinCluster(id: selected.id, pins: [selected], coordinate: selected.coordinate))
+        }
+        return result
     }
 
     var body: some View {
-        Map(position: $position, selection: $selection) {
-            UserAnnotation()
-            ForEach(visiblePins) { pin in
-                Marker(pin.displayTitle,
-                       systemImage: pin.category?.symbol ?? "mappin",
-                       coordinate: pin.coordinate)
-                    .tint(pin.category?.color ?? .red)
-                    .tag(pin.id)
-            }
-        }
-        .mapControls {
-            MapUserLocationButton()
-            MapCompass()
-            MapScaleView()
-        }
-        .safeAreaInset(edge: .top) { filterBar }
-        .onChange(of: filterID) {
-            withAnimation { position = .automatic }
-        }
-        .sheet(item: selectedPin) { pin in
-            NavigationStack {
-                PinDetailView(pin: pin)
-            }
-            .presentationDetents([.medium, .large])
+        NavigationStack {
+            map
+                .overlay(alignment: .top) { topControls }
+                .overlay(alignment: .bottom) { selectedCard }
+                .animation(.spring(duration: 0.3), value: selection)
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(item: $openedPin) { pin in
+                    PinDetailView(pin: pin)
+                }
         }
     }
 
-    private var filterBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                FilterPill(title: "Tous", symbol: "square.grid.2x2", color: .primary,
-                           isSelected: filterID == nil) { filterID = nil }
-                ForEach(categories) { category in
-                    FilterPill(title: category.name, symbol: category.symbol, color: category.color,
-                               isSelected: filterID == category.id) {
-                        filterID = (filterID == category.id) ? nil : category.id
+    // MARK: - Carte
+
+    private var map: some View {
+        Map(position: $position, selection: $selection) {
+            UserAnnotation()
+            ForEach(clusters) { cluster in
+                let single = cluster.pins.count == 1 ? cluster.pins.first : nil
+                Annotation(single?.displayTitle ?? countLabel(cluster.pins.count, "pin"),
+                           coordinate: cluster.coordinate,
+                           anchor: single == nil ? .center : .bottom) {
+                    if let pin = single {
+                        let isSelected = pin.id == selectedPin?.id
+                        PinMarker(colorHex: pin.colorHex, symbol: pin.symbol, isSelected: isSelected)
+                            .overlay(alignment: .bottom) {
+                                if isSelected { nameLabel(pin.displayTitle).offset(y: 34) }
+                            }
+                    } else {
+                        ClusterMarker(count: cluster.pins.count)
                     }
                 }
+                .tag(single.map { MapItemID.pin($0.id) } ?? .cluster(cluster.id))
             }
-            .padding(.horizontal)
-            .padding(.vertical, 8)
         }
-        .background(.ultraThinMaterial)
+        .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
+        .annotationTitles(.hidden)
+        // Garde la mention « Plans » au-dessus de la barre d'onglets.
+        .safeAreaPadding(.bottom, 72)
+        .onMapCameraChange(frequency: .onEnd) { context in
+            visibleRect = context.rect
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { mapWidth = $0 }
+        .onChange(of: selection) { _, newValue in
+            if case .cluster(let id) = newValue, let cluster = clusters.first(where: { $0.id == id }) {
+                open(cluster)
+            }
+        }
+        .onChange(of: filterID) {
+            selection = nil
+            withAnimation { position = .automatic }
+        }
+    }
+
+    private func nameLabel(_ text: String) -> some View {
+        Text(text)
+            .pinFont(.subtitle)
+            .fontWeight(.semibold)
+            .foregroundStyle(.ink)
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(.card, in: Capsule())
+            .fixedSize()
+    }
+
+    /// Zoome sur une grappe ; si ses pins sont au même endroit, ouvre le premier.
+    private func open(_ cluster: PinCluster) {
+        var rect = MKMapRect.null
+        for pin in cluster.pins {
+            rect = rect.union(MKMapRect(origin: MKMapPoint(pin.coordinate), size: MKMapSize(width: 0, height: 0)))
+        }
+        let pointsPerMeter = MKMapPointsPerMeterAtLatitude(cluster.coordinate.latitude)
+        if max(rect.size.width, rect.size.height) < pointsPerMeter * 20, let first = cluster.pins.first {
+            selection = .pin(first.id)
+            return
+        }
+        let side = max(rect.size.width, rect.size.height, pointsPerMeter * 150) * 1.6
+        let target = MKMapRect(x: rect.midX - side / 2, y: rect.midY - side / 2, width: side, height: side)
+        selection = nil
+        withAnimation { position = .rect(target) }
+    }
+
+    // MARK: - Filtres et localisation
+
+    private var topControls: some View {
+        VStack(alignment: .trailing, spacing: Spacing.m) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Spacing.s) {
+                    FilterPill(title: "Tous · \(pins.count)", dotHex: nil, isSelected: filterID == nil) {
+                        filterID = nil
+                    }
+                    ForEach(categories) { category in
+                        FilterPill(title: category.name, dotHex: category.colorHex,
+                                   isSelected: filterID == category.id) {
+                            filterID = (filterID == category.id) ? nil : category.id
+                        }
+                    }
+                }
+                .padding(.horizontal, Spacing.screen)
+                .padding(.vertical, 4)
+            }
+            locateButton
+                .padding(.trailing, Spacing.screen)
+        }
+        .padding(.top, Spacing.s)
+        .background(alignment: .top) {
+            // Fondu `paper` en haut pour la lisibilité.
+            LinearGradient(colors: [Color.paper, Color.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
+                .frame(height: 180)
+                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private var locateButton: some View {
+        Button {
+            if locationManager.authorizationStatus == .notDetermined {
+                locationManager.requestWhenInUseAuthorization()
+            }
+            withAnimation { position = .userLocation(fallback: position) }
+        } label: {
+            Image(systemName: "location")
+                .font(.system(size: 18, weight: .regular))
+                .foregroundStyle(.pinRed)
+                .frame(width: Spacing.tapTarget, height: Spacing.tapTarget)
+                .background(.card, in: Circle())
+                .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Me localiser")
+    }
+
+    // MARK: - Carte flottante du pin sélectionné
+
+    @ViewBuilder
+    private var selectedCard: some View {
+        if let pin = selectedPin {
+            MapPinCard(pin: pin, distance: DistanceText.from(locationManager.location, to: pin)) {
+                openedPin = pin
+            }
+            .padding(.horizontal, 16)
+            // Au-dessus de la barre d'onglets flottante.
+            .padding(.bottom, 70)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
     }
 }
 
+// MARK: - Carte flottante
+
+struct MapPinCard: View {
+    let pin: Pin
+    let distance: String?
+    let onOpen: () -> Void
+
+    private var details: String {
+        [pin.category?.name ?? "À trier", pin.street, distance]
+            .compactMap { $0 }
+            .joined(separator: " · ")
+    }
+
+    var body: some View {
+        HStack(spacing: 14) {
+            PinTile(pin: pin, size: 52, soft: true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(pin.displayTitle)
+                    .pinFont(.sheetTitle)
+                    .foregroundStyle(.ink)
+                    .lineLimit(1)
+                Text(details)
+                    .pinFont(.subtitle)
+                    .foregroundStyle(.muted)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            Button(action: onOpen) {
+                RoundIcon(systemImage: "arrow.right", style: .ink)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Ouvrir la fiche")
+        }
+        .padding(14)
+        .background(.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .shadow(color: .black.opacity(0.12), radius: 16, y: 6)
+        .contentShape(RoundedRectangle(cornerRadius: 26))
+        .onTapGesture(perform: onOpen)
+    }
+}
+
+// MARK: - Pastille de filtre
+
 struct FilterPill: View {
     let title: String
-    let symbol: String
-    let color: Color
+    let dotHex: String?
     let isSelected: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: symbol)
-                .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-                .background(isSelected ? AnyShapeStyle(color) : AnyShapeStyle(.regularMaterial),
-                            in: Capsule())
+            HStack(spacing: Spacing.s) {
+                if let dotHex {
+                    Circle()
+                        .fill(Color(hex: dotHex))
+                        .frame(width: 22, height: 22)
+                }
+                Text(title)
+                    .pinFont(.body)
+                    .fontWeight(.medium)
+                    .lineLimit(1)
+            }
+            .foregroundStyle(isSelected ? Color.card : Color.ink)
+            .padding(.leading, dotHex == nil ? 16 : 9)
+            .padding(.trailing, 16)
+            .frame(height: 40)
+            .background(isSelected ? Color.ink : Color.card, in: Capsule())
+            .shadow(color: .black.opacity(0.06), radius: 4, y: 2)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
+
+// MARK: - Regroupement
+
+struct PinCluster: Identifiable {
+    let id: UUID
+    let pins: [Pin]
+    let coordinate: CLLocationCoordinate2D
+}
+
+enum PinClustering {
+    /// Regroupe les pins dont les marqueurs se toucheraient à l'écran (`threshold` points).
+    static func clusters(for pins: [Pin], in rect: MKMapRect?, width: CGFloat,
+                         threshold: CGFloat = 44) -> [PinCluster] {
+        guard let rect, rect.size.width > 0, width > 0 else {
+            return pins.map { PinCluster(id: $0.id, pins: [$0], coordinate: $0.coordinate) }
+        }
+        // Points d'écran par point de carte.
+        let scale = Double(width) / rect.size.width
+        var groups: [(center: MKMapPoint, pins: [Pin])] = []
+
+        for pin in pins {
+            let point = MKMapPoint(pin.coordinate)
+            if let index = groups.firstIndex(where: {
+                hypot(($0.center.x - point.x) * scale, ($0.center.y - point.y) * scale) < Double(threshold)
+            }) {
+                groups[index].pins.append(pin)
+            } else {
+                groups.append((point, [pin]))
+            }
+        }
+
+        return groups.map { group in
+            let count = Double(group.pins.count)
+            let coordinate = group.pins.count == 1
+                ? group.pins[0].coordinate
+                : CLLocationCoordinate2D(latitude: group.pins.map(\.latitude).reduce(0, +) / count,
+                                         longitude: group.pins.map(\.longitude).reduce(0, +) / count)
+            return PinCluster(id: group.pins[0].id, pins: group.pins, coordinate: coordinate)
+        }
+    }
+}
+
+#if DEBUG
+#Preview("Carte") {
+    PinMapView()
+        .modelContainer(PreviewData.container)
+}
+#endif

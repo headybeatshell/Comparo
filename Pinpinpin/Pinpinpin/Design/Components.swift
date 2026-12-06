@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftUI
 
 // MARK: - Glyphe d'épingle (tête ronde + tige, comme le logo)
@@ -306,5 +307,39 @@ struct FloatingTabBar: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+// MARK: - Vignette de pin
+
+/// Carré arrondi avec l'icône de la Pinlist (sera remplacé par la photo quand elle existera).
+/// `soft` : fond pâle teinté et icône colorée, au lieu du fond plein.
+struct PinTile: View {
+    let pin: Pin
+    var size: CGFloat = 52
+    var soft = false
+
+    var body: some View {
+        let hex = pin.colorHex
+        let isDark = PinlistPalette.foreground(on: hex) == .card
+        let background: Color = soft ? (isDark ? Color(hex: hex).opacity(0.2) : Color(hex: hex)) : Color(hex: hex)
+        let foreground: Color = soft ? (isDark ? Color(hex: hex) : .ink) : PinlistPalette.foreground(on: hex)
+        PinlistSymbol(symbol: pin.symbol, size: size * 0.38)
+            .foregroundStyle(foreground)
+            .frame(width: size, height: size)
+            .background(background, in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Distances
+
+enum DistanceText {
+    /// « 120 m », « 1,2 km » depuis la dernière position connue.
+    static func from(_ location: CLLocation?, to pin: Pin) -> String? {
+        guard let location else { return nil }
+        let meters = location.distance(from: CLLocation(latitude: pin.latitude, longitude: pin.longitude))
+        return Measurement(value: meters, unit: UnitLength.meters)
+            .formatted(.measurement(width: .abbreviated, usage: .road))
     }
 }
