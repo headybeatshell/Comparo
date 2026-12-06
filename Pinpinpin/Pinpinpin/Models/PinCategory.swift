@@ -11,6 +11,8 @@ final class PinCategory {
     var symbol: String = "mappin"
     var colorHex: String = "#E30613"
     var createdAt: Date = Date()
+    /// Valeur brute de `PinlistVisibility` (« private », « shared », « public »).
+    var visibilityRaw: String = PinlistVisibility.private.rawValue
 
     /// Supprimer une Pinlist ne supprime pas ses pins (ils passent dans « À trier »).
     @Relationship(deleteRule: .nullify, inverse: \Pin.category)
@@ -20,6 +22,11 @@ final class PinCategory {
         self.name = name
         self.symbol = symbol
         self.colorHex = colorHex
+    }
+
+    var visibility: PinlistVisibility {
+        get { PinlistVisibility(rawValue: visibilityRaw) ?? .private }
+        set { visibilityRaw = newValue.rawValue }
     }
 
     var color: Color { Color(hex: colorHex) }
@@ -42,6 +49,30 @@ final class PinCategory {
     /// Icône au trait régulier (les anciennes données utilisaient des « .fill »).
     static func regularSymbol(_ symbol: String) -> String {
         symbol.hasSuffix(".fill") ? String(symbol.dropLast(5)) : symbol
+    }
+}
+
+/// Qui peut voir une Pinlist. Pour l'instant, seule l'étiquette change :
+/// le partage en direct et les Pinlists publiques demandent un serveur.
+enum PinlistVisibility: String, CaseIterable, Identifiable {
+    case `private`, shared, `public`
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .private: "Privée"
+        case .shared: "Partagée"
+        case .public: "Publique"
+        }
+    }
+
+    var help: String {
+        switch self {
+        case .private: "Visible par vous seul."
+        case .shared: "Visible par les Pinpals avec qui vous la partagez."
+        case .public: "Visible par tous : d'autres pourront la suivre."
+        }
     }
 }
 

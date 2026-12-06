@@ -196,7 +196,7 @@ struct PinlistCard: View {
             if isExpanded {
                 Spacer(minLength: Spacing.m)
                 HStack(spacing: Spacing.s) {
-                    OutlinePill(text: "Privée")
+                    OutlinePill(text: category.visibility.label)
                     if let place = category.mainPlace {
                         OutlinePill(text: place)
                     }

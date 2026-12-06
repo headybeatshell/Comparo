@@ -45,7 +45,7 @@ struct PinlistDetailView: View {
             VStack(alignment: .leading, spacing: Spacing.l) {
                 topBar
                 PinlistCover(title: title,
-                             label: category == nil ? "Pins sans Pinlist" : "Pinlist · Privée",
+                             label: category.map { "Pinlist · \($0.visibility.label)" } ?? "Pins sans Pinlist",
                              subtitle: coverSubtitle,
                              colorHex: colorHex,
                              symbol: category?.symbol ?? "mappin")

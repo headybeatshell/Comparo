@@ -116,6 +116,8 @@ enum PinFont {
     case coverTitle
     /// Nom d'un pin sur sa fiche, 38 pt.
     case pinTitle
+    /// Titre de l'aperçu de Pinlist (feuille Nouvelle Pinlist), 32 pt.
+    case previewTitle
     /// Titre de carte de Pinlist, 26 pt.
     case cardTitle
     /// Titre de feuille modale, 22 pt.
@@ -136,6 +138,7 @@ enum PinFont {
         case .screenTitle: 40
         case .coverTitle: 46
         case .pinTitle: 38
+        case .previewTitle: 32
         case .cardTitle: 26
         case .sheetTitle: 22
         case .body: 16
@@ -148,7 +151,8 @@ enum PinFont {
 
     fileprivate var weight: Font.Weight {
         switch self {
-        case .screenTitle, .coverTitle, .pinTitle, .cardTitle, .sheetTitle, .body, .subtitle, .secondary, .label:
+        case .screenTitle, .coverTitle, .pinTitle, .previewTitle, .cardTitle, .sheetTitle,
+             .body, .subtitle, .secondary, .label:
             .regular
         case .bodyStrong:
             .semibold
@@ -162,7 +166,7 @@ enum PinFont {
     /// Interlettrage en proportion de la taille (−2,5 % pour les titres).
     fileprivate var trackingRatio: CGFloat {
         switch self {
-        case .screenTitle, .coverTitle, .pinTitle, .cardTitle, .sheetTitle: -0.025
+        case .screenTitle, .coverTitle, .pinTitle, .previewTitle, .cardTitle, .sheetTitle: -0.025
         default: 0
         }
     }
@@ -170,7 +174,7 @@ enum PinFont {
     fileprivate var textStyle: Font.TextStyle {
         switch self {
         case .screenTitle, .coverTitle, .pinTitle: .largeTitle
-        case .cardTitle: .title
+        case .previewTitle, .cardTitle: .title
         case .sheetTitle: .title2
         case .body, .bodyStrong: .body
         case .subtitle: .subheadline
