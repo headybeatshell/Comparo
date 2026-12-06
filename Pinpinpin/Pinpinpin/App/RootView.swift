@@ -20,13 +20,17 @@ struct RootView: View {
                 .accessibilityHidden(navigation.tab != .pinlists)
         }
         .overlay(alignment: .bottom) {
-            FloatingTabBar(selection: $navigation.tab) {
-                launch.requestNewPin()
+            if !navigation.isTabBarHidden {
+                FloatingTabBar(selection: $navigation.tab) {
+                    launch.requestNewPin()
+                }
+                .padding(.bottom, 28)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .ignoresSafeArea(edges: .bottom)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            .padding(.bottom, 28)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .ignoresSafeArea(edges: .bottom)
         }
+        .animation(.easeInOut(duration: 0.25), value: navigation.isTabBarHidden)
         .environmentObject(navigation)
         .tint(.pinRed)
         .preferredColorScheme(.light)

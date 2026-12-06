@@ -69,6 +69,19 @@ final class Pin {
         String(format: "%.5f, %.5f", latitude, longitude)
     }
 
+    /// Itinéraire vers le pin dans Plans.
+    var directionsURL: URL {
+        URL(string: "https://maps.apple.com/?daddr=\(latitude),\(longitude)")!
+    }
+
+    /// « Pinné le 6 déc. 2026 à 14 h 49 »
+    var pinnedOnText: String {
+        let day = createdAt.formatted(.dateTime.day().month(.abbreviated).year())
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: createdAt)
+        let time = String(format: "%d h %02d", parts.hour ?? 0, parts.minute ?? 0)
+        return "Pinné le \(day) à \(time)"
+    }
+
     /// Lien Plans, lisible même par des amis qui n'ont pas l'app.
     var appleMapsURL: URL {
         var components = URLComponents(string: "https://maps.apple.com/")!

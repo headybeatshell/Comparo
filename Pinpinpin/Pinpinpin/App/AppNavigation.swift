@@ -8,6 +8,19 @@ final class AppNavigation: ObservableObject {
     /// Pinlist filtrée sur la carte (nil = tous les pins).
     @Published var mapFilterID: UUID?
 
+    /// Nombre d'écrans affichés qui masquent la barre d'onglets (fiche pin…).
+    @Published private var tabBarHideRequests = 0
+
+    var isTabBarHidden: Bool { tabBarHideRequests > 0 }
+
+    func hideTabBar() {
+        tabBarHideRequests += 1
+    }
+
+    func showTabBar() {
+        tabBarHideRequests = max(0, tabBarHideRequests - 1)
+    }
+
     func showOnMap(_ category: PinCategory) {
         mapFilterID = category.id
         tab = .map
