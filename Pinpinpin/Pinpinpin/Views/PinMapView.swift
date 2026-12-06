@@ -60,7 +60,6 @@ struct PinMapView: View {
     private var map: some View {
         mapContent
             .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
-            .annotationTitles(.hidden)
             // Garde la mention « Plans » au-dessus de la barre d'onglets.
             .safeAreaPadding(.bottom, 72)
             .onMapCameraChange(frequency: .onEnd) { context in
@@ -94,6 +93,7 @@ struct PinMapView: View {
         Annotation(cluster.title, coordinate: cluster.coordinate, anchor: cluster.anchor) {
             ClusterAnnotationView(cluster: cluster, isSelected: cluster.single?.id == selectedPin?.id)
         }
+        .annotationTitles(.hidden)
         .tag(cluster.itemID)
     }
 
