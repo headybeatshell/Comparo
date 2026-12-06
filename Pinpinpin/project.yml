@@ -71,3 +71,16 @@ targets:
         CFBundleDisplayName: Pinpinpin
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+# Un seul schéma, celui de l'app (le widget est inclus automatiquement).
+# Évite que Xcode sélectionne « PinpinpinWidget » après chaque xcodegen.
+schemes:
+  Pinpinpin:
+    build:
+      targets:
+        Pinpinpin: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    archive:
+      config: Release
