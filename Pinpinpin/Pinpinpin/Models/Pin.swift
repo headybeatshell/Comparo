@@ -14,6 +14,10 @@ final class Pin {
     var address: String?
     var createdAt: Date = Date()
     var category: PinCategory?
+    /// Photo du lieu (JPEG compressé, stocké hors de la base).
+    @Attribute(.externalStorage) var photoData: Data?
+    /// Vignette de la photo, pour les listes.
+    var thumbnailData: Data?
 
     init(title: String = "",
          note: String = "",

@@ -64,6 +64,17 @@ enum PinlistPalette {
         return (0.299 * r + 0.587 * g + 0.114 * b) < 0.6 ? .card : .ink
     }
 
+    /// Couleur d'une icône posée sur une couleur de Pinlist : la teinte forte de la même
+    /// famille sur les teintes douces (icône rouge sur rose…), sinon comme le texte.
+    static func accent(on hex: String) -> Color {
+        switch hex.uppercased() {
+        case "#F7CFCB": return .pinRed
+        case "#CBD0EE": return .nightBlue
+        case "#C4E6CF": return .pinGreen
+        default: return foreground(on: hex)
+        }
+    }
+
     /// Couleur de la palette la plus proche d'une couleur quelconque.
     static func nearest(to hex: String) -> String {
         let (r, g, b) = Color.components(hex: hex)

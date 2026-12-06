@@ -39,7 +39,8 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # App en portrait uniquement (évite l'avertissement « All interface orientations… »).
         UIRequiresFullScreen: true
-        NSLocationWhenInUseUsageDescription: "Pinpinpin utilise ta position pour épingler l'endroit où tu te trouves."
+        NSCameraUsageDescription: "Pinpinpin utilise l'appareil photo pour ajouter une photo à vos pins."
+        NSLocationWhenInUseUsageDescription: "Pinpinpin utilise votre position pour épingler l'endroit où vous vous trouvez."
         LSSupportsOpeningDocumentsInPlace: false
         CFBundleURLTypes:
           - CFBundleURLName: com.example.pinpinpin

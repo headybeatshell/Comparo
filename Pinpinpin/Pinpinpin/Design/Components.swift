@@ -229,7 +229,7 @@ struct PinMarker: View {
         let diameter: CGFloat = isSelected ? 56 : 40
         VStack(spacing: 0) {
             PinlistSymbol(symbol: symbol, size: diameter * 0.4)
-                .foregroundStyle(PinlistPalette.foreground(on: colorHex))
+                .foregroundStyle(PinlistPalette.accent(on: colorHex))
                 .frame(width: diameter, height: diameter)
                 .background(Color(hex: colorHex), in: Circle())
                 .overlay(Circle().strokeBorder(.white, lineWidth: 3))
@@ -312,7 +312,7 @@ struct FloatingTabBar: View {
 
 // MARK: - Vignette de pin
 
-/// Carré arrondi avec l'icône de la Pinlist (sera remplacé par la photo quand elle existera).
+/// Carré arrondi : la photo du pin, sinon l'icône de sa Pinlist.
 /// `soft` : fond pâle teinté et icône colorée, au lieu du fond plein.
 struct PinTile: View {
     let pin: Pin
@@ -320,15 +320,38 @@ struct PinTile: View {
     var soft = false
 
     var body: some View {
-        let hex = pin.colorHex
-        let isDark = PinlistPalette.foreground(on: hex) == .card
-        let background: Color = soft ? (isDark ? Color(hex: hex).opacity(0.2) : Color(hex: hex)) : Color(hex: hex)
-        let foreground: Color = soft ? (isDark ? Color(hex: hex) : .ink) : PinlistPalette.foreground(on: hex)
-        PinlistSymbol(symbol: pin.symbol, size: size * 0.38)
-            .foregroundStyle(foreground)
+        content
             .frame(width: size, height: size)
-            .background(background, in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let data = pin.thumbnailData, let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+        } else {
+            PinlistSymbol(symbol: pin.symbol, size: size * 0.38)
+                .foregroundStyle(iconColor)
+                .frame(width: size, height: size)
+                .background(backgroundColor)
+        }
+    }
+
+    private var isDark: Bool {
+        PinlistPalette.foreground(on: pin.colorHex) == .card
+    }
+
+    private var backgroundColor: Color {
+        let color = Color(hex: pin.colorHex)
+        return soft && isDark ? color.opacity(0.2) : color
+    }
+
+    private var iconColor: Color {
+        if soft && isDark { return Color(hex: pin.colorHex) }
+        return PinlistPalette.accent(on: pin.colorHex)
     }
 }
 
