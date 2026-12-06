@@ -183,11 +183,11 @@ final class BadgeCenter: ObservableObject {
     /// « Toujours prêt » : le widget ou le contrôle Pinpinpin est installé.
     func checkInstalledWidgets() async {
         if let widgets = try? await WidgetCenter.shared.currentConfigurations(),
-           widgets.contains(where: { $0.kind == WidgetKinds.button }) {
+           widgets.contains(where: { $0.kind == WidgetKinds.button || $0.kind == WidgetKinds.express }) {
             BadgeEvent.usedWidget.record()
         }
         if let controls = try? await ControlCenter.shared.currentControls(),
-           controls.contains(where: { $0.kind == WidgetKinds.control }) {
+           controls.contains(where: { $0.kind == WidgetKinds.control || $0.kind == WidgetKinds.expressControl }) {
             BadgeEvent.usedWidget.record()
         }
     }

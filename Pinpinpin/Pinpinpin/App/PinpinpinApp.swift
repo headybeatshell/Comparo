@@ -10,6 +10,19 @@ struct PinpinpinApp: App {
             RootView()
                 .environmentObject(launch)
         }
-        .modelContainer(for: [Pin.self, PinCategory.self])
+        .modelContainer(PinStore.container)
     }
+}
+
+/// Base de pins unique, partagée par l'interface et « Pin express » (qui peut
+/// s'exécuter sans qu'aucune fenêtre ne soit ouverte).
+@MainActor
+enum PinStore {
+    static let container: ModelContainer = {
+        do {
+            return try ModelContainer(for: Pin.self, PinCategory.self)
+        } catch {
+            fatalError("Impossible d'ouvrir la base de pins : \(error)")
+        }
+    }()
 }

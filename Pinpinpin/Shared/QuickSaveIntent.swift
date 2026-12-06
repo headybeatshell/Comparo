@@ -1,0 +1,36 @@
+import AppIntents
+import Foundation
+
+/// « Pin express » (essai) : épingle la position actuelle dans « À trier », sans ouvrir l'app.
+///
+/// Conforme à `LiveActivityIntent` pour qu'iOS l'exécute dans le processus de l'app
+/// (lancée en arrière-plan), qui a accès à la base de pins et à la localisation,
+/// même quand l'action part du widget ou du contrôle.
+struct QuickSaveIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Pin express"
+    static let description = IntentDescription("Épingle l'endroit où vous êtes dans « À trier », sans ouvrir l'app.")
+    static let openAppWhenRun = false
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        #if PINPINPIN_APP
+        try await QuickSave.run()
+        #endif
+        return .result()
+    }
+}
+
+enum QuickSaveError: Error, CustomLocalizedStringResourceConvertible {
+    case locationNotAuthorized
+    case noLocation
+
+    var localizedStringResource: LocalizedStringResource {
+        switch self {
+        case .locationNotAuthorized:
+            "Ouvrez Pinpinpin une fois et autorisez la localisation."
+        case .noLocation:
+            "Position introuvable. Réessayez."
+        }
+    }
+}

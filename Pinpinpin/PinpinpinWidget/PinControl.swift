@@ -8,10 +8,31 @@ struct PinControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: WidgetKinds.control) {
             ControlWidgetButton(action: NewPinIntent()) {
-                Label("Nouveau pin", systemImage: "mappin.and.ellipse")
+                Label {
+                    Text("Nouveau pin")
+                } icon: {
+                    BrandSymbol.image()
+                }
             }
         }
         .displayName("Nouveau pin")
         .description("Épinglez l'endroit où vous vous trouvez.")
+    }
+}
+
+/// Pin express (essai) : épingle tout de suite dans « À trier », sans ouvrir l'app.
+struct PinExpressControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: WidgetKinds.expressControl) {
+            ControlWidgetButton(action: QuickSaveIntent()) {
+                Label {
+                    Text("Pin express")
+                } icon: {
+                    BrandSymbol.image(filled: true)
+                }
+            }
+        }
+        .displayName("Pin express")
+        .description("Épingle l'endroit où vous êtes dans « À trier », sans ouvrir l'app.")
     }
 }

@@ -3,18 +3,6 @@ import SwiftUI
 
 // MARK: - Glyphe d'épingle (tête ronde + tige, comme le logo)
 
-struct PinGlyphShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let diameter = min(rect.width, rect.height * 0.62)
-        let head = CGRect(x: rect.midX - diameter / 2, y: rect.minY, width: diameter, height: diameter)
-        var path = Path()
-        path.addEllipse(in: head)
-        path.move(to: CGPoint(x: rect.midX, y: head.maxY))
-        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-        return path
-    }
-}
-
 /// Épingle au trait, de la hauteur `size`. Prend la couleur de `foregroundStyle`.
 struct PinGlyph: View {
     var size: CGFloat = 20

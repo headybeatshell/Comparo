@@ -39,48 +39,67 @@ struct PinButtonWidgetView: View {
             .widgetURL(PinLinks.newPin)
             .containerBackground(for: .widget) {
                 if family == .systemSmall {
-                    LinearGradient(colors: [Color(red: 1, green: 0.30, blue: 0.27),
-                                            Color(red: 0.85, green: 0.10, blue: 0.20)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                    BrandColors.red
                 } else {
                     Color.clear
                 }
             }
     }
 
+    /// Monochrome : l'épingle du logo (rond + tige), lisible en petit, sans dépendre des couleurs.
     @ViewBuilder
     private var content: some View {
         switch family {
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
-                Image(systemName: "mappin")
-                    .font(.system(size: 26, weight: .bold))
+                BrandPinMark(height: 26)
                     .widgetAccentable()
             }
-            .accessibilityLabel("Nouveau pin")
+            .accessibilityLabel("Épingler ici")
         case .accessoryRectangular:
-            HStack(spacing: 8) {
-                Image(systemName: "mappin.circle.fill")
-                    .font(.system(size: 30, weight: .semibold))
+            HStack(spacing: 10) {
+                BrandPinMark(height: 30)
                     .widgetAccentable()
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Pinpinpin").font(.headline)
-                    Text("Épingler ici").font(.caption)
-                }
+                Text("Épingler ici")
+                    .font(.headline)
+                    .widgetAccentable()
                 Spacer(minLength: 0)
             }
+            .accessibilityElement(children: .combine)
         case .accessoryInline:
-            Label("Épingler ici", systemImage: "mappin")
+            Label {
+                Text("Épingler ici")
+            } icon: {
+                BrandSymbol.image()
+            }
         default:
-            VStack(spacing: 6) {
-                Image(systemName: "mappin.and.ellipse")
-                    .font(.system(size: 44, weight: .bold))
-                Text("Pin !")
+            VStack(spacing: 10) {
+                BrandPinMark(height: 46)
+                Text("Épingler ici")
                     .font(.headline)
             }
             .foregroundStyle(.white)
+            .accessibilityElement(children: .combine)
         }
+    }
+}
+
+/// Couleurs de la charte utilisables dans le widget (l'extension n'a pas accès au Theme de l'app).
+enum BrandColors {
+    static let red = Color(red: 0xE3 / 255, green: 0x06 / 255, blue: 0x13 / 255)
+    static let ink = Color(red: 0x23 / 255, green: 0x23 / 255, blue: 0x23 / 255)
+}
+
+/// Symbole iOS de l'épingle Pinpinpin (dans Assets.xcassets du widget),
+/// avec repli sur « mappin » si le symbole n'est pas disponible.
+enum BrandSymbol {
+    static func image(filled: Bool = false) -> Image {
+        let name = filled ? "pin.brand.fill" : "pin.brand"
+        if UIImage(named: name) != nil {
+            return Image(name)
+        }
+        return Image(systemName: "mappin")
     }
 }
 

@@ -13,6 +13,8 @@ enum PinLinks {
 enum WidgetKinds {
     static let button = "PinButtonWidget"
     static let control = "com.example.pinpinpin.control"
+    static let express = "PinExpressWidget"
+    static let expressControl = "com.example.pinpinpin.express"
 }
 
 /// Clé du badge « Toujours prêt » : le geste rapide a été utilisé.
