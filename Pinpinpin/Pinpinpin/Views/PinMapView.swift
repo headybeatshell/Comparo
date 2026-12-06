@@ -14,7 +14,7 @@ struct PinMapView: View {
     @Query(sort: \PinCategory.name) private var categories: [PinCategory]
 
     @State private var position: MapCameraPosition = .automatic
-    @State private var filterID: UUID?
+    @EnvironmentObject private var navigation: AppNavigation
     @State private var selection: MapItemID?
     @State private var visibleRect: MKMapRect?
     @State private var mapWidth: CGFloat = 390
@@ -22,7 +22,7 @@ struct PinMapView: View {
     @State private var locationManager = CLLocationManager()
 
     private var visiblePins: [Pin] {
-        guard let filterID else { return pins }
+        guard let filterID = navigation.mapFilterID else { return pins }
         return pins.filter { $0.category?.id == filterID }
     }
 
@@ -73,7 +73,7 @@ struct PinMapView: View {
             .onChange(of: selection) { _, newValue in
                 handleSelection(newValue)
             }
-            .onChange(of: filterID) {
+            .onChange(of: navigation.mapFilterID) {
                 selection = nil
                 withAnimation { position = .automatic }
             }
@@ -126,13 +126,14 @@ struct PinMapView: View {
         VStack(alignment: .trailing, spacing: Spacing.m) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Spacing.s) {
-                    FilterPill(title: "Tous · \(pins.count)", dotHex: nil, isSelected: filterID == nil) {
-                        filterID = nil
+                    FilterPill(title: "Tous · \(pins.count)", dotHex: nil,
+                               isSelected: navigation.mapFilterID == nil) {
+                        navigation.mapFilterID = nil
                     }
                     ForEach(categories) { category in
                         FilterPill(title: category.name, dotHex: category.colorHex,
-                                   isSelected: filterID == category.id) {
-                            filterID = (filterID == category.id) ? nil : category.id
+                                   isSelected: navigation.mapFilterID == category.id) {
+                            toggleFilter(category)
                         }
                     }
                 }
@@ -150,6 +151,10 @@ struct PinMapView: View {
                 .ignoresSafeArea(edges: .top)
                 .allowsHitTesting(false)
         }
+    }
+
+    private func toggleFilter(_ category: PinCategory) {
+        navigation.mapFilterID = navigation.mapFilterID == category.id ? nil : category.id
     }
 
     private var locateButton: some View {
@@ -367,6 +372,7 @@ enum PinClustering {
 #if DEBUG
 #Preview("Carte") {
     PinMapView()
+        .environmentObject(AppNavigation())
         .modelContainer(PreviewData.container)
 }
 #endif

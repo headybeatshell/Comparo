@@ -5,28 +5,29 @@ struct RootView: View {
     @EnvironmentObject private var launch: PinLaunchRequest
     @Environment(\.modelContext) private var context
     @State private var importMessage: String?
-    @State private var tab: AppTab = .pinlists
+    @StateObject private var navigation = AppNavigation()
 
     var body: some View {
         // Les deux onglets restent en mémoire (position de la carte, navigation).
         ZStack {
             PinMapView()
-                .opacity(tab == .map ? 1 : 0)
-                .allowsHitTesting(tab == .map)
-                .accessibilityHidden(tab != .map)
+                .opacity(navigation.tab == .map ? 1 : 0)
+                .allowsHitTesting(navigation.tab == .map)
+                .accessibilityHidden(navigation.tab != .map)
             HomeView()
-                .opacity(tab == .pinlists ? 1 : 0)
-                .allowsHitTesting(tab == .pinlists)
-                .accessibilityHidden(tab != .pinlists)
+                .opacity(navigation.tab == .pinlists ? 1 : 0)
+                .allowsHitTesting(navigation.tab == .pinlists)
+                .accessibilityHidden(navigation.tab != .pinlists)
         }
         .overlay(alignment: .bottom) {
-            FloatingTabBar(selection: $tab) {
+            FloatingTabBar(selection: $navigation.tab) {
                 launch.requestNewPin()
             }
             .padding(.bottom, 28)
             .frame(maxHeight: .infinity, alignment: .bottom)
             .ignoresSafeArea(edges: .bottom)
         }
+        .environmentObject(navigation)
         .tint(.pinRed)
         .preferredColorScheme(.light)
         .sheet(isPresented: $launch.showQuickPin) {

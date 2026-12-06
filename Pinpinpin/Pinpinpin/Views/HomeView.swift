@@ -50,9 +50,9 @@ struct HomeView: View {
             .navigationDestination(for: HomeRoute.self) { route in
                 switch route {
                 case .pinlist(let category):
-                    PinCollectionView(scope: .category(category))
+                    PinlistDetailView(scope: .category(category))
                 case .toSort:
-                    PinCollectionView(scope: .uncategorized)
+                    PinlistDetailView(scope: .toSort)
                 case .search:
                     SearchView()
                 case .profile:
@@ -238,6 +238,7 @@ struct PinRow: View {
 #if DEBUG
 #Preview("Accueil") {
     HomeView()
+        .environmentObject(AppNavigation())
         .modelContainer(PreviewData.container)
 }
 #endif
