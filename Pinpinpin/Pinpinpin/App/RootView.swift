@@ -13,7 +13,7 @@ struct RootView: View {
             PinListView()
                 .tabItem { Label("Liste", systemImage: "list.bullet") }
         }
-        .tint(.red)
+        .tint(.accentColor)
         .sheet(isPresented: $launch.showQuickPin) {
             QuickPinView()
         }

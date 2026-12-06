@@ -85,7 +85,15 @@ struct PinListView: View {
                 }
             }
             .navigationTitle("Pinpinpin")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Image("Logo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 24)
+                        .accessibilityLabel("Pinpinpin")
+                }
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
                         showNewCategory = true

@@ -80,7 +80,7 @@ struct PinMapView: View {
                 .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 68, height: 68)
-                .background(Color.red, in: Circle())
+                .background(Color.accentColor, in: Circle())
                 .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
         }
         .accessibilityLabel("Nouveau pin")
