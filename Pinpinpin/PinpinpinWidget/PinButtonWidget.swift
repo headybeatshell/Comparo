@@ -58,12 +58,18 @@ struct PinButtonWidgetView: View {
             }
             .accessibilityLabel("Épingler ici")
         case .accessoryRectangular:
-            // Picto seul, le plus grand possible (sans texte).
-            BrandPinMark(width: 104)
-                .widgetAccentable()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .accessibilityElement()
-                .accessibilityLabel("Épingler ici")
+            // Grand picto + « Pin! ».
+            HStack(spacing: 12) {
+                BrandPinMark(width: 80)
+                Text("Pin!")
+                    .font(.system(size: 34, weight: .bold))
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .widgetAccentable()
+            .accessibilityElement()
+            .accessibilityLabel("Épingler ici")
         case .accessoryInline:
             Label {
                 Text("Épingler ici")
