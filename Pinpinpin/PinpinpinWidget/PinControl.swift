@@ -8,11 +8,8 @@ struct PinControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: WidgetKinds.control) {
             ControlWidgetButton(action: NewPinIntent()) {
-                Label {
-                    Text("Nouveau pin")
-                } icon: {
-                    BrandSymbol.image()
-                }
+                // Symbole personnalisé du catalogue du widget (pin.brand.symbolset).
+                Label("Nouveau pin", image: "pin.brand")
             }
         }
         .displayName("Nouveau pin")
@@ -25,11 +22,7 @@ struct PinExpressControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: WidgetKinds.expressControl) {
             ControlWidgetButton(action: QuickSaveIntent()) {
-                Label {
-                    Text("Pin express")
-                } icon: {
-                    BrandSymbol.image(filled: true)
-                }
+                Label("Pin express", image: "pin.brand.fill")
             }
         }
         .displayName("Pin express")
