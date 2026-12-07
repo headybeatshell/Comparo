@@ -34,27 +34,27 @@ targets:
     info:
       path: Pinpinpin/Info.plist
       properties:
-        CFBundleDisplayName: Pinpinpin
+        CFBundleDisplayName: Pinpin
         UILaunchScreen: {}
         # Pas de mode sombre pour l'instant (charte claire uniquement).
         UIUserInterfaceStyle: Light
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # App en portrait uniquement (évite l'avertissement « All interface orientations… »).
         UIRequiresFullScreen: true
-        NSCameraUsageDescription: "Pinpinpin utilise l'appareil photo pour ajouter une photo à vos pins."
-        NSLocationWhenInUseUsageDescription: "Pinpinpin utilise votre position pour épingler l'endroit où vous vous trouvez."
+        NSCameraUsageDescription: "Pinpin utilise l'appareil photo pour ajouter une photo à vos pins."
+        NSLocationWhenInUseUsageDescription: "Pinpin utilise votre position pour épingler l'endroit où vous vous trouvez."
         LSSupportsOpeningDocumentsInPlace: false
         CFBundleURLTypes:
           - CFBundleURLName: com.example.pinpinpin
             CFBundleURLSchemes: [pinpinpin]
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: com.example.pinpinpin.package
-            UTTypeDescription: Pins Pinpinpin
+            UTTypeDescription: Pins Pinpin
             UTTypeConformsTo: [public.json, public.data]
             UTTypeTagSpecification:
               public.filename-extension: [pinpinpin]
         CFBundleDocumentTypes:
-          - CFBundleTypeName: Pins Pinpinpin
+          - CFBundleTypeName: Pins Pinpin
             CFBundleTypeRole: Editor
             LSHandlerRank: Owner
             LSItemContentTypes: [com.example.pinpinpin.package]
@@ -70,7 +70,7 @@ targets:
     info:
       path: PinpinpinWidget/Info.plist
       properties:
-        CFBundleDisplayName: Pinpinpin
+        CFBundleDisplayName: Pinpin
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 # Un seul schéma, celui de l'app (le widget est inclus automatiquement).

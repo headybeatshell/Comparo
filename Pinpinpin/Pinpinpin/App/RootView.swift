@@ -15,7 +15,7 @@ struct RootView: View {
         tabs
             .environmentObject(navigation)
             .environmentObject(badges)
-            .tint(.pinRed)
+            .tint(.ink)
             .preferredColorScheme(.light)
             .sheet(isPresented: $launch.showQuickPin) {
                 QuickPinView()
@@ -28,6 +28,7 @@ struct RootView: View {
             }
             .task {
                 DefaultCategories.migrateToBrandPaletteIfNeeded(in: context)
+                DefaultCategories.migrateToPinpinPaletteIfNeeded(in: context)
                 DefaultCategories.seedIfNeeded(in: context)
                 await refreshBadges()
             }

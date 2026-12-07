@@ -40,12 +40,20 @@ enum Badge: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Couleur d'émail : rouge, bleu nuit et vert en alternance, comme les points du logo.
+    /// Couleur d'émail : jaune, bleu et vert en alternance, comme le logo.
     var color: Color {
         switch self {
-        case .firstPin, .sharer, .regular: .pinRed
-        case .alwaysReady, .pinpal, .globePinner: .nightBlue
+        case .firstPin, .sharer, .regular: .pinYellow
+        case .alwaysReady, .pinpal, .globePinner: .pinBlue
         case .tidy, .curious, .nightOwl: .pinGreen
+        }
+    }
+
+    /// Couleur de l'icône posée sur l'émail (foncée sur le jaune).
+    var onColor: Color {
+        switch self {
+        case .firstPin, .sharer, .regular: .ink
+        default: .white
         }
     }
 
@@ -53,7 +61,7 @@ enum Badge: String, CaseIterable, Identifiable {
     var hint: String {
         switch self {
         case .firstPin: "épingler votre premier lieu"
-        case .alwaysReady: "ajouter le widget Pinpinpin sur l'écran verrouillé"
+        case .alwaysReady: "ajouter le widget Pinpin sur l'écran verrouillé"
         case .tidy: "créer votre première Pinlist"
         case .sharer: "partager un pin"
         case .pinpal: "ajouter un premier ami (bientôt)"
@@ -180,7 +188,7 @@ final class BadgeCenter: ObservableObject {
         announceNext()
     }
 
-    /// « Toujours prêt » : le widget ou le contrôle Pinpinpin est installé.
+    /// « Toujours prêt » : le widget ou le contrôle Pinpin est installé.
     func checkInstalledWidgets() async {
         if let widgets = try? await WidgetCenter.shared.currentConfigurations(),
            widgets.contains(where: { $0.kind == WidgetKinds.button || $0.kind == WidgetKinds.express }) {

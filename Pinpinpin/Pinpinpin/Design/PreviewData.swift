@@ -28,11 +28,11 @@ enum PreviewData {
             context.insert(pin)
         }
 
-        let restos = pinlist("Restos", "fork.knife", "#F7CFCB", daysAgo: 30)
-        let bars = pinlist("Bars", "wineglass", "#CBD0EE", daysAgo: 29)
-        let nature = pinlist("Nature", "leaf", "#C4E6CF", daysAgo: 28)
-        _ = pinlist("À voir", "binoculars", "#27348B", daysAgo: 27)
-        let shopping = pinlist("Shopping", "bag", "#E30613", daysAgo: 26)
+        let restos = pinlist("Restos", "fork.knife", "#F8C5B6", daysAgo: 30)
+        let bars = pinlist("Bars", "wineglass", "#D9B8F3", daysAgo: 29)
+        let nature = pinlist("Nature", "leaf", "#DFF37D", daysAgo: 28)
+        _ = pinlist("À voir", "binoculars", "#4558C8", daysAgo: 27)
+        let shopping = pinlist("Shopping", "bag", "#FFDE00", daysAgo: 26)
 
         pin("Le Petit Bouillon", restos, minutesAgo: 9_000, dLat: 0.002, dLon: -0.003)
         pin("Le Comptoir", bars, minutesAgo: 8_000, dLat: 0.003, dLon: -0.004)

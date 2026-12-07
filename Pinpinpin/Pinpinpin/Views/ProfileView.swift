@@ -65,9 +65,9 @@ struct ProfileView: View {
 
     private var stats: some View {
         HStack(spacing: Spacing.m) {
-            StatTile(value: pins.count, singular: "pin", plural: "pins", color: .rose)
-            StatTile(value: categories.count, singular: "Pinlist", plural: "Pinlists", color: .sky)
-            StatTile(value: badges.unlocked.count, singular: "badge", plural: "badges", color: .pinMint)
+            StatTile(value: pins.count, singular: "pin", plural: "pins", color: .pinYellow)
+            StatTile(value: categories.count, singular: "Pinlist", plural: "Pinlists", color: .lilac)
+            StatTile(value: badges.unlocked.count, singular: "badge", plural: "badges", color: .lime)
         }
     }
 }
@@ -208,7 +208,7 @@ struct BadgeMedal: View {
             // Émail de couleur, filet blanc, bord de couleur.
             Image(systemName: badge.systemImage)
                 .font(.system(size: 24, weight: .regular))
-                .foregroundStyle(.white)
+                .foregroundStyle(badge.onColor)
                 .frame(width: 68, height: 68)
                 .background(badge.color, in: Circle())
                 .overlay {
@@ -222,7 +222,7 @@ struct BadgeMedal: View {
                 .font(.system(size: 22, weight: .regular))
                 .foregroundStyle(.muted)
                 .frame(width: 64, height: 64)
-                .background(Color(hex: "#E6E6E2"), in: Circle())
+                .background(Color.disabledFill, in: Circle())
                 .overlay {
                     Circle()
                         .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
@@ -242,7 +242,7 @@ struct BadgeToast: View {
         HStack(spacing: Spacing.m) {
             Image(systemName: badge.systemImage)
                 .font(.system(size: 16, weight: .regular))
-                .foregroundStyle(.white)
+                .foregroundStyle(badge.onColor)
                 .frame(width: 36, height: 36)
                 .background(badge.color, in: Circle())
                 .overlay(Circle().strokeBorder(.white, lineWidth: 2).padding(2))

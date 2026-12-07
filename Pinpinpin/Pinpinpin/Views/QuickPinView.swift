@@ -100,7 +100,7 @@ struct QuickPinView: View {
         Map(position: $camera, interactionModes: []) {
             if let location = locator.location {
                 Annotation("", coordinate: location.coordinate, anchor: .bottom) {
-                    PinMarker(colorHex: selectedCategory?.colorHex ?? "#E30613",
+                    PinMarker(colorHex: selectedCategory?.colorHex ?? PinlistPalette.defaultColor,
                               symbol: selectedCategory?.symbol ?? "mappin")
                 }
             }
@@ -277,11 +277,11 @@ struct QuickPinView: View {
                 Text("Épingler")
                     .pinFont(.bodyStrong)
             }
-            .foregroundStyle(.card)
+            .foregroundStyle(.ink)
             .frame(maxWidth: .infinity)
             .frame(height: 60)
-            .background(.pinRed, in: Capsule())
-            .shadow(color: Color.pinRed.opacity(0.3), radius: 12, y: 6)
+            .background(.pinYellow, in: Capsule())
+            .shadow(color: Color.pinYellow.opacity(0.45), radius: 12, y: 6)
         }
         .buttonStyle(.plain)
         .disabled(locator.location == nil)
@@ -442,7 +442,7 @@ struct CategoryIcon: View {
     /// `category` nil = pin « À trier ».
     init(category: PinCategory?, size: CGFloat = 30) {
         self.symbol = category?.symbol ?? "mappin"
-        self.colorHex = category?.colorHex ?? "#CFCFCA"
+        self.colorHex = category?.colorHex ?? "#D2D4DE"
         self.size = size
     }
 

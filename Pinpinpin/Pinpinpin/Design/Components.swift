@@ -1,28 +1,30 @@
 import CoreLocation
 import SwiftUI
 
-// MARK: - Glyphe d'épingle (tête ronde + tige, comme le logo)
+// MARK: - Picto Pinpin (rond + pointe, comme le logo)
 
-/// Épingle au trait, de la hauteur `size`. Prend la couleur de `foregroundStyle`.
+/// Picto plein, à l'échelle d'une icône de taille `size` (il est un peu plus large que haut).
+/// Prend la couleur de `foregroundStyle`.
 struct PinGlyph: View {
     var size: CGFloat = 20
 
     var body: some View {
-        PinGlyphShape()
-            .stroke(style: StrokeStyle(lineWidth: max(1.6, size * 0.1), lineCap: .round))
-            .frame(width: size * 0.62, height: size)
+        let width = size * 1.2
+        PinpinMarkShape()
+            .frame(width: width, height: width / PinpinMarkShape.aspectRatio)
+            .frame(height: size)
             .accessibilityHidden(true)
     }
 }
 
-/// Icône d'une Pinlist : SF Symbol au trait régulier, ou l'épingle du logo pour « mappin ».
+/// Icône d'une Pinlist : SF Symbol au trait régulier, ou le picto Pinpin pour « mappin ».
 struct PinlistSymbol: View {
     let symbol: String
     var size: CGFloat = 18
 
     var body: some View {
         if symbol == "mappin" {
-            PinGlyph(size: size * 1.15)
+            PinGlyph(size: size)
         } else {
             Image(systemName: PinCategory.regularSymbol(symbol))
                 .font(.system(size: size, weight: .regular))
@@ -33,21 +35,21 @@ struct PinlistSymbol: View {
 // MARK: - Boutons ronds
 
 enum RoundStyle {
-    case card, ink, red, rose
+    case card, ink, yellow, lilac
 
     var background: Color {
         switch self {
         case .card: .card
         case .ink: .ink
-        case .red: .pinRed
-        case .rose: .rose
+        case .yellow: .pinYellow
+        case .lilac: .lilac
         }
     }
 
     var foreground: Color {
         switch self {
-        case .card, .rose: .ink
-        case .ink, .red: .card
+        case .card, .yellow, .lilac: .ink
+        case .ink: .card
         }
     }
 }
@@ -261,10 +263,10 @@ struct FloatingTabBar: View {
         HStack(spacing: Spacing.s) {
             tab(.map, title: "Carte", systemImage: "map")
             Button(action: onPin) {
-                PinGlyph(size: 26)
-                    .foregroundStyle(.card)
+                PinGlyph(size: 24)
+                    .foregroundStyle(.ink)
                     .frame(width: 56, height: 56)
-                    .background(.pinRed, in: Circle())
+                    .background(.pinYellow, in: Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Nouveau pin")

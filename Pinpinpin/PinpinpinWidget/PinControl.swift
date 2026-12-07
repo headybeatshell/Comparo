@@ -33,6 +33,6 @@ struct PinExpressControl: ControlWidget {
             }
         }
         .displayName("Pin express")
-        .description("Épingle l'endroit où vous êtes dans « À trier », sans ouvrir l'app. À activer dans Pinpinpin › Mon profil.")
+        .description("Épingle l'endroit où vous êtes dans « À trier », sans ouvrir l'app. À activer dans Pinpin › Mon profil.")
     }
 }

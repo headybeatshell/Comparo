@@ -39,27 +39,27 @@ struct PinButtonWidgetView: View {
             .widgetURL(PinLinks.newPin)
             .containerBackground(for: .widget) {
                 if family == .systemSmall {
-                    BrandColors.red
+                    BrandColors.yellow
                 } else {
                     Color.clear
                 }
             }
     }
 
-    /// Monochrome : l'épingle du logo (rond + tige), lisible en petit, sans dépendre des couleurs.
+    /// Monochrome : le picto Pinpin (rond + pointe), lisible en petit, sans dépendre des couleurs.
     @ViewBuilder
     private var content: some View {
         switch family {
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
-                BrandPinMark(height: 26)
+                BrandPinMark(width: 34)
                     .widgetAccentable()
             }
             .accessibilityLabel("Épingler ici")
         case .accessoryRectangular:
             HStack(spacing: 10) {
-                BrandPinMark(height: 30)
+                BrandPinMark(width: 36)
                     .widgetAccentable()
                 Text("Épingler ici")
                     .font(.headline)
@@ -75,11 +75,11 @@ struct PinButtonWidgetView: View {
             }
         default:
             VStack(spacing: 10) {
-                BrandPinMark(height: 46)
+                BrandPinMark(width: 64)
                 Text("Épingler ici")
                     .font(.headline)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(BrandColors.ink)
             .accessibilityElement(children: .combine)
         }
     }
@@ -87,11 +87,11 @@ struct PinButtonWidgetView: View {
 
 /// Couleurs de la charte utilisables dans le widget (l'extension n'a pas accès au Theme de l'app).
 enum BrandColors {
-    static let red = Color(red: 0xE3 / 255, green: 0x06 / 255, blue: 0x13 / 255)
-    static let ink = Color(red: 0x23 / 255, green: 0x23 / 255, blue: 0x23 / 255)
+    static let yellow = Color(red: 0xFF / 255, green: 0xDE / 255, blue: 0x00 / 255)
+    static let ink = Color(red: 0x29 / 255, green: 0x2B / 255, blue: 0x2D / 255)
 }
 
-/// Symbole iOS de l'épingle Pinpinpin (dans Assets.xcassets du widget),
+/// Symbole iOS du picto Pinpin (dans Assets.xcassets du widget),
 /// avec repli sur « mappin » si le symbole n'est pas disponible.
 enum BrandSymbol {
     static func image(filled: Bool = false) -> Image {

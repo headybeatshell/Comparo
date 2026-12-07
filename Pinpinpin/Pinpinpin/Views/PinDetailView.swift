@@ -84,7 +84,7 @@ struct PinDetailView: View {
                 confirmDelete = true
             }
             .pinFont(.bodyStrong)
-            .foregroundStyle(.pinRed)
+            .foregroundStyle(.pinOrange)
             .padding(.top, Spacing.s)
         }
         .padding(.horizontal, Spacing.screen)

@@ -62,7 +62,7 @@ struct PinPackage: Codable {
     }()
 }
 
-/// Fichier à partager (AirDrop, Messages, Mail…). L'ami qui a Pinpinpin
+/// Fichier à partager (AirDrop, Messages, Mail…). L'ami qui a Pinpin
 /// l'ouvre et les pins / catégories sont ajoutés chez lui.
 struct PinPackageFile: Transferable {
     let name: String
@@ -112,7 +112,7 @@ enum ShareText {
     @MainActor
     static func text(title: String, pins: [Pin]) -> String {
         let lines = pins.map { "📍 \($0.displayTitle)\n\($0.appleMapsURL.absoluteString)" }
-        return (["\(title) — via Pinpinpin"] + lines).joined(separator: "\n\n")
+        return (["\(title) — via Pinpin"] + lines).joined(separator: "\n\n")
     }
 }
 

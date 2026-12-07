@@ -9,7 +9,7 @@ struct PinExpressWidget: Widget {
             PinExpressWidgetView()
         }
         .configurationDisplayName("Pin express (essai)")
-        .description("Un toucher épingle l'endroit où vous êtes dans « À trier », sans ouvrir l'app. À activer dans Pinpinpin › Mon profil.")
+        .description("Un toucher épingle l'endroit où vous êtes dans « À trier », sans ouvrir l'app. À activer dans Pinpin › Mon profil.")
         .supportedFamilies([.accessoryCircular, .systemSmall])
     }
 }
@@ -37,14 +37,14 @@ struct PinExpressWidgetView: View {
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
-                BrandPinMark(height: 26, filled: true)
+                BrandPinMark(width: 40, knockout: true)
                     .widgetAccentable()
             }
             .accessibilityLabel("Pin express")
         default:
             VStack(spacing: 10) {
-                BrandPinMark(height: 46, filled: true)
-                    .foregroundStyle(BrandColors.red)
+                BrandPinMark(width: 64, knockout: true)
+                    .foregroundStyle(BrandColors.yellow)
                 Text("Pin express")
                     .font(.headline)
                     .foregroundStyle(.white)

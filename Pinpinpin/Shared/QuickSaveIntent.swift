@@ -13,7 +13,7 @@ enum QuickSaveSettings {
 /// même quand l'action part du widget ou du contrôle.
 struct QuickSaveIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Pin express"
-    static let description = IntentDescription("Épingle l'endroit où vous êtes dans « À trier », sans ouvrir l'app. À activer dans Pinpinpin › Mon profil.")
+    static let description = IntentDescription("Épingle l'endroit où vous êtes dans « À trier », sans ouvrir l'app. À activer dans Pinpin › Mon profil.")
     static let openAppWhenRun = false
 
     init() {}
@@ -34,9 +34,9 @@ enum QuickSaveError: Error, CustomLocalizedStringResourceConvertible {
     var localizedStringResource: LocalizedStringResource {
         switch self {
         case .disabled:
-            "Pin express est désactivé. Activez-le dans Pinpinpin › Mon profil."
+            "Pin express est désactivé. Activez-le dans Pinpin › Mon profil."
         case .locationNotAuthorized:
-            "Ouvrez Pinpinpin une fois et autorisez la localisation."
+            "Ouvrez Pinpin une fois et autorisez la localisation."
         case .noLocation:
             "Position introuvable. Réessayez."
         }

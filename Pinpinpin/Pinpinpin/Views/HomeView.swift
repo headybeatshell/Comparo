@@ -73,7 +73,7 @@ struct HomeView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(height: 30)
-                .accessibilityLabel("Pinpinpin")
+                .accessibilityLabel("Pinpin")
             Spacer()
             RoundButton(systemImage: "magnifyingglass", accessibilityLabel: "Rechercher") {
                 path.append(.search)
@@ -108,7 +108,7 @@ struct HomeView: View {
                 PinGlyph(size: 20)
                     .foregroundStyle(.ink)
                     .frame(width: 40, height: 40)
-                    .background(.rose, in: Circle())
+                    .background(.lilac, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(countLabel(toSortCount, "pin")) à trier")
                         .pinFont(.bodyStrong)
@@ -118,7 +118,7 @@ struct HomeView: View {
                         .foregroundStyle(.muted)
                 }
                 Spacer(minLength: 0)
-                RoundIcon(systemImage: "arrow.right", style: .red, size: 36)
+                RoundIcon(systemImage: "arrow.right", style: .yellow, size: 36)
             }
             .padding(Spacing.m)
             .background(.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))

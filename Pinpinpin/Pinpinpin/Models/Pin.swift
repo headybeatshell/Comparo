@@ -53,7 +53,7 @@ final class Pin {
     }
 
     /// Couleur et icône du pin (celles de sa Pinlist, ou encre pour « À trier »).
-    var colorHex: String { category?.colorHex ?? "#232323" }
+    var colorHex: String { category?.colorHex ?? "#292B2D" }
     var symbol: String { category?.symbol ?? "mappin" }
 
     /// Ville, tirée de l'adresse (« 2 Villa Pauline, Asnières-sur-Seine »).

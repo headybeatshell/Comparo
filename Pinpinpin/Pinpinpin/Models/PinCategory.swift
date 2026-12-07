@@ -9,7 +9,7 @@ final class PinCategory {
     var id: UUID = UUID()
     var name: String = ""
     var symbol: String = "mappin"
-    var colorHex: String = "#E30613"
+    var colorHex: String = "#FFDE00"
     var createdAt: Date = Date()
     /// Valeur brute de `PinlistVisibility` (« private », « shared », « public »).
     var visibilityRaw: String = PinlistVisibility.private.rawValue
@@ -18,7 +18,7 @@ final class PinCategory {
     @Relationship(deleteRule: .nullify, inverse: \Pin.category)
     var pins: [Pin]? = []
 
-    init(name: String, symbol: String = "mappin", colorHex: String = "#E30613") {
+    init(name: String, symbol: String = "mappin", colorHex: String = PinlistPalette.defaultColor) {
         self.name = name
         self.symbol = symbol
         self.colorHex = colorHex
@@ -78,11 +78,17 @@ enum PinlistVisibility: String, CaseIterable, Identifiable {
 
 enum DefaultCategories {
     private static let defaults: [(name: String, symbol: String, color: String)] = [
-        ("Restos", "fork.knife", "#F7CFCB"),
-        ("Bars", "wineglass", "#CBD0EE"),
-        ("Nature", "leaf", "#C4E6CF"),
-        ("À voir", "binoculars", "#27348B"),
-        ("Shopping", "bag", "#E30613"),
+        ("Restos", "fork.knife", "#F8C5B6"),
+        ("Bars", "wineglass", "#D9B8F3"),
+        ("Nature", "leaf", "#DFF37D"),
+        ("À voir", "binoculars", "#4558C8"),
+        ("Shopping", "bag", "#FFDE00"),
+    ]
+
+    /// Couleurs des Pinlists par défaut dans la charte précédente (Pinpinpin).
+    private static let legacyDefaults: [String: String] = [
+        "Restos": "#F7CFCB", "Bars": "#CBD0EE", "Nature": "#C4E6CF",
+        "À voir": "#27348B", "Shopping": "#E30613",
     ]
 
     /// Crée quelques Pinlists au tout premier lancement.
@@ -92,6 +98,7 @@ enum DefaultCategories {
         guard !UserDefaults.standard.bool(forKey: key) else { return }
         UserDefaults.standard.set(true, forKey: key)
         UserDefaults.standard.set(true, forKey: paletteKey)
+        UserDefaults.standard.set(true, forKey: pinpinPaletteKey)
         guard (try? context.fetchCount(FetchDescriptor<PinCategory>())) == 0 else { return }
 
         for item in defaults {
@@ -117,6 +124,31 @@ enum DefaultCategories {
                 category.colorHex = PinlistPalette.nearest(to: category.colorHex)
             }
             category.symbol = PinCategory.regularSymbol(category.symbol)
+        }
+        try? context.save()
+    }
+
+    private static let pinpinPaletteKey = "didMigrateToPinpinPalette"
+
+    /// Une seule fois : passe les Pinlists sur la palette Pinpin (le jaune remplace le rouge).
+    /// Les Pinlists par défaut restées à leur couleur d'origine prennent leur nouvelle couleur ;
+    /// les autres prennent l'équivalent dans la nouvelle palette.
+    @MainActor
+    static func migrateToPinpinPaletteIfNeeded(in context: ModelContext) {
+        guard !UserDefaults.standard.bool(forKey: pinpinPaletteKey) else { return }
+        UserDefaults.standard.set(true, forKey: pinpinPaletteKey)
+        guard let categories = try? context.fetch(FetchDescriptor<PinCategory>()) else { return }
+
+        for category in categories {
+            let hex = category.colorHex.uppercased()
+            if legacyDefaults[category.name] == hex,
+               let preset = defaults.first(where: { $0.name == category.name }) {
+                category.colorHex = preset.color
+            } else if let mapped = PinlistPalette.legacyMapping[hex] {
+                category.colorHex = mapped
+            } else if !PinlistPalette.colors.contains(hex) {
+                category.colorHex = PinlistPalette.nearest(to: hex)
+            }
         }
         try? context.save()
     }

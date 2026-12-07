@@ -37,7 +37,7 @@ struct PinlistDetailView: View {
     }
 
     private var colorHex: String {
-        category?.colorHex ?? "#CFCFCA"
+        category?.colorHex ?? "#D2D4DE"
     }
 
     var body: some View {
@@ -122,7 +122,7 @@ struct PinlistDetailView: View {
                 ShareLink(item: PinPackageFile(name: title,
                                                package: PinPackage(pins: pins, categories: category.map { [$0] } ?? [])),
                           preview: SharePreview(title)) {
-                    Label("Avec un ami Pinpinpin", systemImage: "square.and.arrow.up")
+                    Label("Avec un ami Pinpin", systemImage: "square.and.arrow.up")
                 }
                 ShareLink(item: SharedText(text: ShareText.text(title: title, pins: pins)),
                           preview: SharePreview(title)) {
@@ -321,8 +321,8 @@ struct CuratorPinlist: Identifiable {
     let colorHex: String
 
     static let samples = [
-        CuratorPinlist(name: "Friperies du 18e", curator: "Nadia", pinCount: 24, colorHex: "#C4E6CF"),
-        CuratorPinlist(name: "Cafés pour bosser", curator: "Malik", pinCount: 17, colorHex: "#F2D45C"),
+        CuratorPinlist(name: "Friperies du 18e", curator: "Nadia", pinCount: 24, colorHex: "#C3E6CE"),
+        CuratorPinlist(name: "Cafés pour bosser", curator: "Malik", pinCount: 17, colorHex: "#FFF1A1"),
     ]
 }
 

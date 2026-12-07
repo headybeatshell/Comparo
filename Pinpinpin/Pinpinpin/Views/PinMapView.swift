@@ -166,7 +166,7 @@ struct PinMapView: View {
         } label: {
             Image(systemName: "location")
                 .font(.system(size: 18, weight: .regular))
-                .foregroundStyle(.pinRed)
+                .foregroundStyle(.pinBlue)
                 .frame(width: Spacing.tapTarget, height: Spacing.tapTarget)
                 .background(.card, in: Circle())
                 .shadow(color: .black.opacity(0.12), radius: 8, y: 3)

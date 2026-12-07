@@ -3,52 +3,60 @@ import SwiftUI
 // MARK: - Couleurs
 //
 // Source unique des couleurs de l'app. Utilisation : `.foregroundStyle(.ink)`,
-// `.background(.card, in: …)`, `Color.pinRed`.
-// (`pinGreen` et `pinMint` sont préfixés pour ne pas masquer Color.green / Color.mint.)
+// `.background(.card, in: …)`, `Color.pinYellow`.
+// Charte Pinpin : jaune #FFDE00 en couleur principale ; secondaires #EFF0F6, #292B2D,
+// #D9B8F3, #4558C8, #DFF37D, #EE5E37, #00983A.
+// (Les teintes sont préfixées `pin` quand elles masqueraient Color.yellow, Color.green…)
 
 extension ShapeStyle where Self == Color {
-    /// Couleur signature : bouton Pin, actions principales.
-    static var pinRed: Color { Color(hex: "#E30613") }
-    /// Accent secondaire.
-    static var nightBlue: Color { Color(hex: "#27348B") }
-    /// Succès, progression, badges.
+    /// Couleur principale : bouton Pin, actions principales. Texte posé dessus : `ink`.
+    static var pinYellow: Color { Color(hex: "#FFDE00") }
+    /// Accent secondaire (liens d'action, localisation, badges).
+    static var pinBlue: Color { Color(hex: "#4558C8") }
+    /// Succès, progression, badges ; rond du logo.
     static var pinGreen: Color { Color(hex: "#00983A") }
+    /// Actions destructives, alertes.
+    static var pinOrange: Color { Color(hex: "#EE5E37") }
+    /// Teinte douce violette.
+    static var lilac: Color { Color(hex: "#D9B8F3") }
+    /// Teinte douce vert-jaune.
+    static var lime: Color { Color(hex: "#DFF37D") }
     /// Texte principal, barre d'onglets, boutons sombres.
-    static var ink: Color { Color(hex: "#232323") }
+    static var ink: Color { Color(hex: "#292B2D") }
     /// Onglet actif dans la barre d'onglets.
-    static var inkRaised: Color { Color(hex: "#3A3A39") }
+    static var inkRaised: Color { Color(hex: "#3E4145") }
     /// Fond des écrans.
-    static var paper: Color { Color(hex: "#F2F2F0") }
+    static var paper: Color { Color(hex: "#EFF0F6") }
     /// Fond des cartes, champs et boutons clairs.
-    static var card: Color { Color(hex: "#FBFBF9") }
+    static var card: Color { Color(hex: "#FFFFFF") }
     /// Texte secondaire sur fond clair.
-    static var muted: Color { Color(hex: "#5E5E5A") }
+    static var muted: Color { Color(hex: "#62656D") }
     /// Texte secondaire sur fond sombre.
-    static var mutedOnDark: Color { Color(hex: "#B5B5B0") }
+    static var mutedOnDark: Color { Color(hex: "#B4B7C1") }
     /// Filets, poignée des feuilles.
-    static var rule: Color { Color(hex: "#CFCFCA") }
-    /// Teinte douce, famille rouge.
-    static var rose: Color { Color(hex: "#F7CFCB") }
-    /// Teinte douce, famille bleue.
-    static var sky: Color { Color(hex: "#CBD0EE") }
-    /// Teinte douce, famille verte.
-    static var pinMint: Color { Color(hex: "#C4E6CF") }
+    static var rule: Color { Color(hex: "#D2D4DE") }
+    /// Fond des éléments inactifs (badges verrouillés).
+    static var disabledFill: Color { Color(hex: "#E2E4EC") }
 }
 
 enum PinlistPalette {
-    /// Les 12 couleurs qu'on peut donner à une Pinlist.
+    /// Couleur d'une nouvelle Pinlist.
+    static let defaultColor = "#FFDE00"
+
+    /// Les 12 couleurs qu'on peut donner à une Pinlist :
+    /// les couleurs de la charte, puis des teintes douces qui en dérivent.
     static let colors = [
-        "#E30613", "#F7CFCB", "#F0A23B", "#F2D45C", "#C4E6CF", "#00983A",
-        "#5BBFB5", "#CBD0EE", "#27348B", "#7B68B5", "#8C7356", "#232323",
+        "#FFDE00", "#DFF37D", "#00983A", "#D9B8F3", "#4558C8", "#EE5E37",
+        "#292B2D", "#FFF1A1", "#C3E6CE", "#EDDDF9", "#C9CFF1", "#F8C5B6",
     ]
 
     /// Couleurs foncées sur lesquelles le texte passe en `card` (clair).
     private static let darkColors: Set<String> = [
-        "#E30613", "#00983A", "#27348B", "#7B68B5", "#8C7356", "#232323",
+        "#00983A", "#4558C8", "#EE5E37", "#292B2D",
     ]
 
     /// Les 12 icônes proposées (SF Symbols, trait régulier).
-    /// « mappin » est dessiné avec la tête d'épingle du logo (voir `PinlistSymbol`).
+    /// « mappin » est dessiné avec le picto Pinpin (voir `PinlistSymbol`).
     static let symbols = [
         "mappin", "star", "heart", "fork.knife", "cup.and.saucer", "wineglass",
         "bag", "camera", "leaf", "mountain.2", "binoculars", "parkingsign",
@@ -65,15 +73,23 @@ enum PinlistPalette {
     }
 
     /// Couleur d'une icône posée sur une couleur de Pinlist : la teinte forte de la même
-    /// famille sur les teintes douces (icône rouge sur rose…), sinon comme le texte.
+    /// famille sur les teintes douces (icône verte sur vert tendre…), sinon comme le texte.
     static func accent(on hex: String) -> Color {
         switch hex.uppercased() {
-        case "#F7CFCB": return .pinRed
-        case "#CBD0EE": return .nightBlue
-        case "#C4E6CF": return .pinGreen
+        case "#C3E6CE", "#DFF37D": return .pinGreen
+        case "#C9CFF1", "#EDDDF9": return .pinBlue
+        case "#F8C5B6": return .pinOrange
         default: return foreground(on: hex)
         }
     }
+
+    /// Ancienne palette (Pinpinpin) → nouvelle palette (Pinpin).
+    static let legacyMapping: [String: String] = [
+        "#E30613": "#FFDE00", "#F7CFCB": "#F8C5B6", "#F0A23B": "#EE5E37",
+        "#F2D45C": "#FFF1A1", "#C4E6CF": "#C3E6CE", "#00983A": "#00983A",
+        "#5BBFB5": "#DFF37D", "#CBD0EE": "#C9CFF1", "#27348B": "#4558C8",
+        "#7B68B5": "#D9B8F3", "#8C7356": "#292B2D", "#232323": "#292B2D",
+    ]
 
     /// Couleur de la palette la plus proche d'une couleur quelconque.
     static func nearest(to hex: String) -> String {
