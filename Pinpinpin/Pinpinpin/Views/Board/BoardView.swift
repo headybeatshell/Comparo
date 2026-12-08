@@ -19,6 +19,9 @@ struct BoardView: View {
     @State private var path: [HomeRoute] = []
     @State private var filter: BoardFilter = .all
     @State private var nearMe = false
+    /// La carte remplace la grille (bouton en bas à gauche).
+    @State private var showsMap = false
+    @State private var recenterRequest = 0
     @State private var showNewPinlist = false
     @State private var editing: PinCategory?
     @State private var deleting: PinCategory?
@@ -60,23 +63,33 @@ struct BoardView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    header
-                        .padding(.horizontal, Board.margin)
-                    BoardTabs(lists: orderedLists, selection: filterBinding,
-                              onNew: { showNewPinlist = true },
-                              onEdit: { editing = $0 },
-                              onShowOnMap: { navigation.showOnMap($0) },
-                              onDelete: { deleting = $0 })
-                        .padding(.top, Spacing.l)
-                    content
-                        .padding(.horizontal, Board.margin)
-                        .padding(.top, Spacing.l)
+            Group {
+                if showsMap {
+                    VStack(alignment: .leading, spacing: 0) {
+                        topBar
+                        BoardMapView(pins: visiblePins, location: location.location,
+                                     recenterRequest: recenterRequest) { pin in
+                            path.append(.pin(pin))
+                        }
+                        .padding(.top, Spacing.m)
+                        .ignoresSafeArea(edges: .bottom)
+                    }
+                    .padding(.top, Spacing.s)
+                    .transition(.opacity)
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            topBar
+                            content
+                                .padding(.horizontal, Board.margin)
+                                .padding(.top, Spacing.l)
+                        }
+                        .padding(.top, Spacing.s)
+                    }
+                    .contentMargins(.bottom, Spacing.tabBarClearance + 20, for: .scrollContent)
+                    .transition(.opacity)
                 }
-                .padding(.top, Spacing.s)
             }
-            .contentMargins(.bottom, Spacing.tabBarClearance + 20, for: .scrollContent)
             .background(.paper)
             .overlay(alignment: .bottom) { floatingButtons }
             .toolbar(.hidden, for: .navigationBar)
@@ -87,7 +100,7 @@ struct BoardView: View {
                 case .pinlist(let category):
                     PinlistDetailView(scope: .category(category))
                 case .toSort:
-                    PinlistDetailView(scope: .toSort)
+                    SortView()
                 case .search:
                     SearchView()
                 case .profile:
@@ -124,6 +137,14 @@ struct BoardView: View {
             Text("Pour classer vos pins du plus proche au plus lointain, Pinpin a besoin de votre position. Autorisez-la dans Réglages › Pinpin › Position.")
         }
         .task { location.start() }
+        .onChange(of: navigation.isMapPresented) { _, requested in
+            // « Voir sur la carte » (appui long sur une Pinlist…) : la carte, filtrée.
+            guard requested else { return }
+            navigation.isMapPresented = false
+            path.removeAll()
+            setFilter(navigation.mapFilterID.map { .pinlist($0) } ?? .all)
+            setShowsMap(true)
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { location.start() } else { location.stop() }
         }
@@ -134,6 +155,20 @@ struct BoardView: View {
     }
 
     // MARK: En-tête
+
+    /// Logo, profil, recherche, puis les Pinlists (communs à la grille et à la carte).
+    private var topBar: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+                .padding(.horizontal, Board.margin)
+            BoardTabs(lists: orderedLists, selection: filterBinding,
+                      onNew: { showNewPinlist = true },
+                      onEdit: { editing = $0 },
+                      onShowOnMap: { navigation.showOnMap($0) },
+                      onDelete: { deleting = $0 })
+                .padding(.top, Spacing.l)
+        }
+    }
 
     private var header: some View {
         HStack(spacing: Spacing.m) {
@@ -261,11 +296,13 @@ struct BoardView: View {
 
     private var floatingButtons: some View {
         HStack(spacing: 28) {
-            RoundButton(systemImage: "map", size: 56, accessibilityLabel: "Carte") {
-                navigation.showOnMap(selectedCategory)
+            RoundButton(systemImage: showsMap ? "square.grid.2x2" : "map", size: 56,
+                        accessibilityLabel: showsMap ? "Board" : "Carte") {
+                setShowsMap(!showsMap)
             }
             Button {
-                launch.requestNewPin()
+                // Depuis une Pinlist, le nouveau pin la présélectionne.
+                launch.requestNewPin(in: selectedCategory?.id)
             } label: {
                 BrandPinMark(width: 42)
                     .foregroundStyle(Color.ink)
@@ -278,13 +315,13 @@ struct BoardView: View {
             Button(action: toggleNearMe) {
                 Image(systemName: "location")
                     .font(.system(size: 20, weight: .regular))
-                    .foregroundStyle(nearMe ? Color.white : Color.ink)
+                    .foregroundStyle(nearMe && !showsMap ? Color.white : Color.ink)
                     .frame(width: 56, height: 56)
-                    .background(nearMe ? Color.ink : Color.white, in: Circle())
+                    .background(nearMe && !showsMap ? Color.ink : Color.white, in: Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Près de moi")
-            .accessibilityAddTraits(nearMe ? .isSelected : [])
+            .accessibilityLabel(showsMap ? "Me localiser" : "Près de moi")
+            .accessibilityAddTraits(nearMe && !showsMap ? .isSelected : [])
         }
         .padding(.bottom, Spacing.s)
         .frame(maxWidth: .infinity)
@@ -292,6 +329,7 @@ struct BoardView: View {
             // Fondu : les cartes passent doucement sous les boutons.
             LinearGradient(colors: [Color.paper.opacity(0), Color.paper], startPoint: .top, endPoint: .bottom)
                 .frame(height: 150)
+                .opacity(showsMap ? 0 : 1)
                 .ignoresSafeArea(edges: .bottom)
                 .allowsHitTesting(false)
         }
@@ -313,7 +351,15 @@ struct BoardView: View {
         }
     }
 
+    private func setShowsMap(_ value: Bool) {
+        if reduceMotion { showsMap = value } else { withAnimation(.easeInOut(duration: 0.25)) { showsMap = value } }
+    }
+
     private func toggleNearMe() {
+        if showsMap, location.isAuthorized {
+            recenterRequest += 1
+            return
+        }
         switch location.status {
         case .notDetermined:
             location.requestAccess()

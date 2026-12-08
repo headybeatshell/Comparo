@@ -190,4 +190,35 @@ enum DefaultCategories {
         try? context.save()
         UserDefaults.standard.set(true, forKey: originsKey)
     }
+
+    private static let sixColorsKey = "didMigrateToSixColors"
+
+    /// Ancienne palette (12 couleurs) → les six couleurs des Pinlists, par famille de couleur
+    /// (correspondance validée : les teintes douces gardent leur famille, l'encre passe en bleu).
+    static let sixColorMapping: [String: String] = [
+        "#FFDE00": "#FFDE00", "#DFF37D": "#DFF37D", "#00983A": "#00983A",
+        "#D9B8F3": "#D9B8F3", "#4558C8": "#4558C8", "#EE5E37": "#EE5E37",
+        "#292B2D": "#4558C8", "#FFF1A1": "#FFDE00", "#C3E6CE": "#00983A",
+        "#EDDDF9": "#D9B8F3", "#C9CFF1": "#4558C8", "#F8C5B6": "#EE5E37",
+    ]
+
+    /// Une seule fois (lot 3) : les Pinlists créées passent sur les six couleurs.
+    /// Les cinq Pinlists d'origine ne sont pas concernées. Rien n'est supprimé.
+    @MainActor
+    static func migrateToSixColorsIfNeeded(in context: ModelContext) {
+        guard !UserDefaults.standard.bool(forKey: sixColorsKey) else { return }
+        guard let categories = try? context.fetch(FetchDescriptor<PinCategory>()) else { return }
+        for category in categories where category.originKey == nil {
+            let hex = category.colorHex.uppercased()
+            if let mapped = sixColorMapping[hex] {
+                category.colorHex = mapped
+            } else {
+                let name = Birds.colorName(for: hex)
+                category.colorHex = Birds.colors.first { $0.name == name }?.hex ?? "#00983A"
+            }
+        }
+        try? context.save()
+        UserDefaults.standard.set(true, forKey: sixColorsKey)
+    }
 }
+

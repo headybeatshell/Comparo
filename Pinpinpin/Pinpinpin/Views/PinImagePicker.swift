@@ -7,6 +7,10 @@ import SwiftUI
 struct PinImageCard: View {
     @Bindable var pin: Pin
     var height: CGFloat = 340
+    /// Bouton à droite du bouton « Image » (« Le plan » sur la fiche).
+    var trailingTitle: String?
+    var trailingSystemImage = "arrow.triangle.2.circlepath"
+    var onTrailing: (() -> Void)?
 
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -37,6 +41,10 @@ struct PinImageCard: View {
                     HStack {
                         imageButton
                         Spacer()
+                        if let trailingTitle, let onTrailing {
+                            CardActionButton(title: trailingTitle, systemImage: trailingSystemImage,
+                                             action: onTrailing)
+                        }
                     }
                     .padding(14)
                     .transition(.opacity)
@@ -62,18 +70,10 @@ struct PinImageCard: View {
     // MARK: Bouton « Image »
 
     private var imageButton: some View {
-        Button {
+        CardActionButton(title: "Image", systemImage: "photo") {
             pending = pin.currentChoice
             animate { isPicking = true }
-        } label: {
-            Label("Image", systemImage: "photo")
-                .pinFont(.bodyStrong)
-                .foregroundStyle(.ink)
-                .padding(.horizontal, 18)
-                .frame(minHeight: Spacing.tapTarget)
-                .background(.white, in: Capsule())
         }
-        .buttonStyle(.plain)
         .accessibilityHint("Choisir l'image de ce pin")
     }
 
@@ -182,5 +182,24 @@ struct PinImageCard: View {
         try? context.save()
         pending = .photo
         photoItem = nil
+    }
+}
+
+/// Bouton blanc posé sur une grande carte (« Image », « Le plan », « L'image »).
+struct CardActionButton: View {
+    let title: String
+    let systemImage: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .pinFont(.bodyStrong)
+                .foregroundStyle(.ink)
+                .padding(.horizontal, 18)
+                .frame(minHeight: Spacing.tapTarget)
+                .background(.white, in: Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }

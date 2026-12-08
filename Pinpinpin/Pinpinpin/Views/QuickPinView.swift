@@ -3,9 +3,13 @@ import PhotosUI
 import SwiftData
 import SwiftUI
 
-/// Feuille « Nouveau pin », ouverte par le widget ou le bouton rouge :
-/// position automatique, nom suggéré, photo, choix de la Pinlist, puis « Épingler ».
+/// Feuille « Nouveau pin », ouverte par le widget ou le bouton jaune :
+/// aperçu de la carte du pin (il change avec la Pinlist et l'image), bande d'images, nom suggéré,
+/// pastilles de Pinlist, tags, puis « Épingler ».
 struct QuickPinView: View {
+    /// Pinlist présélectionnée (« Nouveau pin » ouvert depuis une Pinlist).
+    var preselectedID: UUID?
+
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -15,7 +19,12 @@ struct QuickPinView: View {
     @StateObject private var locator = LocationService()
     @AppStorage("lastCategoryID") private var lastCategoryID = ""
 
+    /// Identifiant du futur pin, fixé dès l'ouverture : la pose de l'oiseau ne bouge plus.
+    @State private var pinID = UUID()
     @State private var selectedID: UUID?
+    @State private var didPreselect = false
+    /// Image choisie à la main ; nil = l'image automatique (la photo, sinon celle de la Pinlist).
+    @State private var imageChoice: PinImageChoice?
     @State private var title = ""
     @State private var tags: [String] = []
     @State private var suggestion: String?
@@ -29,34 +38,89 @@ struct QuickPinView: View {
     @State private var showCamera = false
     @State private var showNewPinlist = false
     @State private var duplicate: DuplicateInfo?
-    @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
     @State private var saved = false
 
     /// Distance en dessous de laquelle un pin existant est signalé comme doublon.
     private let duplicateRadius: CLLocationDistance = 15
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
+    init(preselectedID: UUID? = nil) {
+        self.preselectedID = preselectedID
+    }
 
     private var selectedCategory: PinCategory? {
         categories.first { $0.id == selectedID }
     }
 
+    private var orderedLists: [PinCategory] {
+        let created = categories.filter { $0.originKey == nil }
+        let originals = categories
+            .filter { $0.originKey != nil }
+            .sorted { (DefaultCategories.order(of: $0.originKey) ?? 0) < (DefaultCategories.order(of: $1.originKey) ?? 0) }
+        return originals + created
+    }
+
+    /// Type de lieu retenu : seulement si le pin porte le nom du lieu suggéré (ou pas de nom).
+    private var placeKind: String? {
+        guard let place = suggestedPlace else { return nil }
+        let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty || name == place.name ? place.category : nil
+    }
+
+    private var nameForImage: String {
+        let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? (suggestion ?? "") : name
+    }
+
+    private var automaticImage: PinImage {
+        photo != nil ? .photo
+            : Pin.defaultImage(category: selectedCategory, placeKind: placeKind, name: nameForImage, id: pinID)
+    }
+
+    private func image(for choice: PinImageChoice) -> PinImage {
+        Pin.image(for: choice, category: selectedCategory, hasPhoto: photo != nil,
+                  placeKind: placeKind, name: nameForImage, id: pinID)
+    }
+
+    private var shownImage: PinImage {
+        imageChoice.map(image(for:)) ?? automaticImage
+    }
+
+    private var imageOptions: [PinImageChoice] {
+        Pin.imageOptions(category: selectedCategory, hasPhoto: photo != nil)
+    }
+
+    /// Le choix correspondant à l'image affichée (cerclé dans la bande).
+    private var shownChoice: PinImageChoice {
+        if let imageChoice { return imageChoice }
+        switch automaticImage {
+        case .photo: return .photo
+        case .plan: return .plan
+        case .bird: return .bird
+        case .illustration(let id): return .illustration(id)
+        }
+    }
+
+    private var colorHex: String {
+        selectedCategory?.colorHex ?? Pin.toSortPlanHex
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.l) {
+            VStack(spacing: Spacing.l) {
                 SheetGrabber()
-                    .frame(maxWidth: .infinity)
                     .padding(.top, Spacing.s)
-                SheetHeader(title: "Nouveau pin", onCancel: { dismiss() })
-                mapPreview
+                previewCard
+                imageStrip
                 nameRow
-                if let suggestion {
-                    suggestionRow(suggestion)
-                }
-                pinlistSection
+                pinlistRow
+                Text(selectedCategory.map { "Rangé dans \($0.name)" } ?? "Sans choix, le pin va dans « À trier ».")
+                    .pinFont(.subtitle)
+                    .foregroundStyle(.muted)
+                    .multilineTextAlignment(.center)
                 TagEditor(tags: $tags, suggestions: PinTags.all(in: existingPins))
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, Spacing.screen)
+            .padding(.horizontal, Board.margin)
             .padding(.bottom, Spacing.l)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -66,7 +130,7 @@ struct QuickPinView: View {
         .presentationCornerRadius(Radius.sheet)
         .presentationBackground(.paper)
         .sensoryFeedback(.success, trigger: saved)
-        .confirmationDialog("Ajouter une photo", isPresented: $showPhotoOptions, titleVisibility: .visible) {
+        .confirmationDialog("Photo du lieu", isPresented: $showPhotoOptions, titleVisibility: .visible) {
             photoOptions
         }
         .photosPicker(isPresented: $showLibrary, selection: $photoItem, matching: .images)
@@ -76,7 +140,7 @@ struct QuickPinView: View {
         }
         .sheet(isPresented: $showNewPinlist) {
             CategoryEditorView(category: nil) { newCategory in
-                selectedID = newCategory.id
+                select(newCategory.id)
             }
         }
         .alert("Déjà épinglé ici", isPresented: duplicateAlertShown, presenting: duplicate) { _ in
@@ -93,116 +157,130 @@ struct QuickPinView: View {
         }
         .onAppear {
             locator.start()
-            if selectedID == nil { selectedID = UUID(uuidString: lastCategoryID) }
+            if !didPreselect {
+                didPreselect = true
+                selectedID = preselectedID ?? UUID(uuidString: lastCategoryID)
+            }
         }
         .onDisappear { locator.stop() }
     }
 
-    // MARK: - Aperçu de carte
+    // MARK: - Aperçu de la carte
 
-    private var mapPreview: some View {
-        Map(position: $camera, interactionModes: []) {
-            if let location = locator.location {
-                Annotation("", coordinate: location.coordinate, anchor: .bottom) {
-                    PinMarker(colorHex: selectedCategory?.colorHex ?? PinlistPalette.defaultColor,
-                              symbol: selectedCategory?.symbol ?? "mappin")
-                }
+    private var previewCard: some View {
+        art(shownImage, small: false)
+            .frame(width: 214, height: 236)
+            .overlay(alignment: .bottom) {
+                LinearGradient(colors: [Color(hex: colorHex).opacity(0), Color(hex: colorHex).opacity(0.85)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: 110)
             }
-        }
-        .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
-        .frame(height: 150)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.pinlistCard, style: .continuous))
-        .overlay(alignment: .bottomLeading) {
-            statusPill
-                .padding(10)
-        }
-        .onChange(of: locator.location) { _, location in
-            guard let location else { return }
-            let region = MKCoordinateRegion(center: location.coordinate,
-                                            latitudinalMeters: 300, longitudinalMeters: 300)
-            withAnimation { camera = .region(region) }
-        }
+            .overlay(alignment: .bottomLeading) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title.trimmingCharacters(in: .whitespaces).isEmpty ? "Ici" : title)
+                        .pinFont(.cardName)
+                        .lineLimit(2)
+                    statusLine
+                        .pinFont(.secondary)
+                        .lineLimit(1)
+                }
+                .foregroundStyle(PinlistPalette.foreground(on: colorHex))
+                .padding(16)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: Board.radius, style: .continuous))
+            .animation(.easeInOut(duration: 0.2), value: shownImage)
+            .accessibilityElement(children: .combine)
+            .padding(.top, Spacing.s)
     }
 
+    /// Adresse, précision, ou ce qui empêche de localiser.
     @ViewBuilder
-    private var statusPill: some View {
+    private var statusLine: some View {
         switch locator.status {
         case .denied:
             Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             } label: {
-                pill("Localisation refusée · Réglages", systemImage: "location.slash")
+                Text("Localisation refusée · Réglages").underline()
             }
             .buttonStyle(.plain)
         case .failed:
             Button { locator.start() } label: {
-                pill("Position introuvable · Réessayer", systemImage: "arrow.clockwise")
+                Text("Position introuvable · Réessayer").underline()
             }
             .buttonStyle(.plain)
         default:
             if let address = locator.address {
-                pill(address, systemImage: nil)
+                Text(address)
             } else if let location = locator.location {
-                pill("Précision ± \(Int(location.horizontalAccuracy.rounded())) m", systemImage: "location")
+                Text("Précision ± \(Int(location.horizontalAccuracy.rounded())) m")
             } else {
-                pill("Localisation…", systemImage: "location")
+                Text("Localisation…")
             }
         }
     }
 
-    private func pill(_ text: String, systemImage: String?) -> some View {
-        HStack(spacing: 6) {
-            if let systemImage {
-                Image(systemName: systemImage)
-            }
-            Text(text)
-                .lineLimit(1)
-        }
-        .pinFont(.subtitle)
-        .fontWeight(.medium)
-        .foregroundStyle(.ink)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(.card, in: Capsule())
-    }
-
-    // MARK: - Nom, photo, suggestion
-
-    private var nameRow: some View {
-        HStack(spacing: Spacing.m) {
-            TextField("Nom du lieu (facultatif)", text: $title)
-                .pinFont(.body)
-                .foregroundStyle(.ink)
-                .submitLabel(.done)
-                .padding(.horizontal, Spacing.l)
-                .frame(height: 52)
-                .background(.card, in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
-            photoButton
+    @ViewBuilder
+    private func art(_ image: PinImage, small: Bool) -> some View {
+        if case .photo = image, let photoPreview {
+            Image(uiImage: photoPreview)
+                .resizable()
+                .scaledToFill()
+        } else {
+            ImageArt(image: image, seed: pinID.stableSeed, small: small)
         }
     }
 
-    private var photoButton: some View {
-        Button {
-            showPhotoOptions = true
-        } label: {
-            ZStack {
-                RoundedRectangle(cornerRadius: Radius.field, style: .continuous)
-                    .fill(.card)
-                if let photoPreview {
-                    Image(uiImage: photoPreview)
-                        .resizable()
-                        .scaledToFill()
-                } else {
-                    Image(systemName: "camera")
-                        .font(.system(size: 18, weight: .regular))
-                        .foregroundStyle(.ink)
+    // MARK: - Bande d'images
+
+    private var imageStrip: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Spacing.s) {
+                    Button {
+                        showPhotoOptions = true
+                    } label: {
+                        Image(systemName: "camera")
+                            .font(.system(size: 17, weight: .regular))
+                            .foregroundStyle(.ink)
+                            .frame(width: 52, height: 52)
+                            .background(.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(photo == nil ? "Ajouter une photo" : "Changer la photo")
+
+                    ForEach(imageOptions, id: \.self) { option in
+                        optionButton(option)
+                            .id(option)
+                    }
                 }
+                .padding(.vertical, 3)
+                .padding(.horizontal, Board.margin)
             }
-            .frame(width: 52, height: 52)
-            .clipShape(RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
+            .padding(.horizontal, -Board.margin)
+            .onChange(of: selectedID) { _, _ in
+                proxy.scrollTo(shownChoice, anchor: .center)
+            }
+        }
+    }
+
+    private func optionButton(_ option: PinImageChoice) -> some View {
+        let isSelected = shownChoice == option
+        return Button {
+            imageChoice = option
+        } label: {
+            art(image(for: option), small: true)
+                .frame(width: 52, height: 52)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(3)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 17, style: .continuous)
+                        .strokeBorder(isSelected ? Color.ink : Color.clear, lineWidth: 2.5)
+                }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(photoPreview == nil ? "Ajouter une photo" : "Changer la photo")
+        .accessibilityLabel(PinImageCard.label(for: option))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     @ViewBuilder
@@ -216,59 +294,74 @@ struct QuickPinView: View {
                 photo = nil
                 photoPreview = nil
                 photoItem = nil
+                if imageChoice == .photo { imageChoice = nil }
             }
         }
     }
 
-    private func suggestionRow(_ name: String) -> some View {
-        HStack(spacing: Spacing.m) {
-            Text("Suggestion")
-                .pinFont(.label)
-                .foregroundStyle(.muted)
-            Button {
-                title = name
-            } label: {
-                Text(name)
-                    .pinFont(.body)
-                    .fontWeight(.medium)
-                    .foregroundStyle(.ink)
-                    .lineLimit(1)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .overlay(Capsule().strokeBorder(.rule, lineWidth: 1))
+    // MARK: - Nom et suggestion
+
+    private var nameRow: some View {
+        HStack(spacing: Spacing.s) {
+            TextField("Nom du lieu", text: $title)
+                .pinFont(.boardBody)
+                .foregroundStyle(.ink)
+                .submitLabel(.done)
+                .padding(.horizontal, 22)
+                .frame(height: 58)
+                .background(.white, in: Capsule())
+            if let suggestion, title != suggestion {
+                Button {
+                    title = suggestion
+                } label: {
+                    Text("\(suggestion.count > 18 ? String(suggestion.prefix(17)) + "…" : suggestion) ?")
+                        .pinFont(.bodyStrong)
+                        .foregroundStyle(.ink)
+                        .lineLimit(1)
+                        .padding(.horizontal, 20)
+                        .frame(height: 58)
+                        .background(.white, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .fixedSize()
+                .accessibilityLabel("Utiliser le nom \(suggestion)")
             }
-            .buttonStyle(.plain)
-            .accessibilityHint("Utiliser ce nom")
         }
     }
 
     // MARK: - Pinlists
 
-    private var pinlistSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("Pinlist")
-                .pinFont(.label)
-                .foregroundStyle(.muted)
-                .padding(.top, Spacing.s)
-            LazyVGrid(columns: columns, spacing: 10) {
-                ForEach(categories) { category in
+    private var pinlistRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 14) {
+                ForEach(orderedLists) { category in
                     Button {
-                        selectedID = (selectedID == category.id) ? nil : category.id
+                        select(selectedID == category.id ? nil : category.id)
                     } label: {
-                        PinlistTile(category: category, isSelected: selectedID == category.id)
+                        PinlistDot(colorHex: category.colorHex, name: category.name,
+                                   isSelected: selectedID == category.id)
                     }
                     .buttonStyle(.plain)
                 }
                 Button {
                     showNewPinlist = true
                 } label: {
-                    NewPinlistTile()
+                    PinlistDot(colorHex: nil, name: "Nouvelle", isSelected: false)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Nouvelle Pinlist")
             }
-            Text("Sans choix, le pin va dans « À trier ».")
-                .pinFont(.subtitle)
-                .foregroundStyle(.muted)
+            .padding(.horizontal, Board.margin)
+            .padding(.vertical, 2)
+        }
+        .padding(.horizontal, -Board.margin)
+    }
+
+    /// Change de Pinlist ; une image choisie à la main qui n'existe plus dans la nouvelle Pinlist est oubliée.
+    private func select(_ id: UUID?) {
+        selectedID = id
+        if let choice = imageChoice, !imageOptions.contains(choice) {
+            imageChoice = nil
         }
     }
 
@@ -277,20 +370,19 @@ struct QuickPinView: View {
     private var pinButton: some View {
         Button(action: attemptSave) {
             HStack(spacing: Spacing.m) {
-                PinGlyph(size: 22)
+                TwoToneMark(circle: .ink, wedge: .ink, width: 34)
                 Text("Épingler")
                     .pinFont(.bodyStrong)
             }
             .foregroundStyle(.ink)
             .frame(maxWidth: .infinity)
-            .frame(height: 60)
+            .frame(height: 64)
             .background(.pinYellow, in: Capsule())
-            .shadow(color: Color.pinYellow.opacity(0.45), radius: 12, y: 6)
         }
         .buttonStyle(.plain)
         .disabled(locator.location == nil)
         .opacity(locator.location == nil ? 0.5 : 1)
-        .padding(.horizontal, Spacing.screen)
+        .padding(.horizontal, Board.margin)
         .padding(.top, Spacing.s)
         .padding(.bottom, Spacing.s)
         .background(.paper)
@@ -336,12 +428,14 @@ struct QuickPinView: View {
                       coordinate: location.coordinate,
                       address: locator.address,
                       category: selectedCategory)
+        pin.id = pinID
         pin.photoData = photo?.full
         pin.thumbnailData = photo?.thumbnail
         pin.tags = tags
-        // Type de lieu : seulement si le pin porte le nom du lieu suggéré (ou pas de nom).
-        if let place = suggestedPlace, pin.title.isEmpty || pin.title == place.name {
-            pin.placeKind = place.category
+        pin.placeKind = placeKind
+        // Un choix fait à la main est gardé ; l'image automatique, elle, suit la Pinlist.
+        if let choice = imageChoice, image(for: choice) != automaticImage {
+            pin.imageChoice = choice
         }
         context.insert(pin)
         try? context.save()
@@ -380,6 +474,44 @@ struct QuickPinView: View {
         guard let result = PhotoProcessing.process(image) else { return }
         photo = result
         photoPreview = UIImage(data: result.thumbnail)
+        imageChoice = nil
+    }
+}
+
+/// Pastille ronde d'une Pinlist, avec son nom dessous (« Nouveau pin »). Sans couleur : « + ».
+struct PinlistDot: View {
+    let colorHex: String?
+    let name: String
+    let isSelected: Bool
+
+    var body: some View {
+        VStack(spacing: 6) {
+            ZStack {
+                if let colorHex {
+                    Circle().fill(Color(hex: colorHex))
+                } else {
+                    Circle()
+                        .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                        .foregroundStyle(Color.muted.opacity(0.6))
+                    Image(systemName: "plus")
+                        .font(.system(size: 18, weight: .regular))
+                        .foregroundStyle(.muted)
+                }
+            }
+            .frame(width: 56, height: 56)
+            .padding(4)
+            .overlay {
+                Circle().strokeBorder(isSelected ? Color.ink : Color.clear, lineWidth: 3)
+            }
+            Text(name)
+                .pinFont(.secondary)
+                .foregroundStyle(.ink)
+                .lineLimit(1)
+                .frame(maxWidth: 76)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

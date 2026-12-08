@@ -2,46 +2,55 @@ import MapKit
 import SwiftData
 import SwiftUI
 
-/// Fiche d'un pin : carte en haut, feuille qui remonte par-dessus avec le nom,
-/// la Pinlist, les actions, la note et les infos.
+/// Fiche d'un pin : une grande carte qui se retourne (l'image d'un côté, le plan de l'autre),
+/// puis le nom, la Pinlist, la distance, l'adresse et la note. En bas : « Y aller » et « Partager ».
 struct PinDetailView: View {
     @Bindable var pin: Pin
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject private var navigation: AppNavigation
     @Query(sort: \PinCategory.name) private var categories: [PinCategory]
     @Query private var allPins: [Pin]
+    @StateObject private var location = BoardLocation()
 
+    /// 0 : l'image ; 180 : le plan.
+    @State private var flipAngle: Double = 0
     @State private var confirmDelete = false
 
-    private let mapHeight: CGFloat = 300
-    /// Partie de la carte recouverte par la feuille.
-    private let sheetOverlap: CGFloat = Radius.sheet
+    private let cardHeight: CGFloat = 460
+
+    private var showsPlan: Bool { flipAngle >= 90 }
+
+    private var orderedLists: [PinCategory] {
+        let created = categories.filter { $0.originKey == nil }
+        let originals = categories
+            .filter { $0.originKey != nil }
+            .sorted { (DefaultCategories.order(of: $0.originKey) ?? 0) < (DefaultCategories.order(of: $1.originKey) ?? 0) }
+        return created + originals
+    }
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 0) {
-                headerMap
-                sheet
-                    .padding(.top, -sheetOverlap)
+            VStack(alignment: .leading, spacing: 0) {
+                flipCard
+                details
+                    .padding(.horizontal, Spacing.xs)
+                    .padding(.top, Spacing.xl)
             }
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .ignoresSafeArea(edges: .top)
-        .background(.paper)
-        .overlay(alignment: .topLeading) {
-            RoundButton(systemImage: "chevron.left", accessibilityLabel: "Retour") {
-                dismiss()
-            }
-            .shadow(color: .black.opacity(0.1), radius: 6, y: 2)
-            .padding(.leading, Spacing.screen)
+            .padding(.horizontal, Board.margin)
             .padding(.top, Spacing.s)
+            .padding(.bottom, Spacing.xl)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .background(.paper)
+        .safeAreaInset(edge: .bottom) { bottomBar }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { navigation.hideTabBar() }
         .onDisappear { navigation.showTabBar() }
+        .task { location.start() }
         .confirmationDialog("Supprimer ce pin ?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Supprimer", role: .destructive) {
                 context.delete(pin)
@@ -51,68 +60,125 @@ struct PinDetailView: View {
         }
     }
 
-    // MARK: - Carte
+    // MARK: - Carte qui se retourne
 
-    private var headerMap: some View {
-        // Le marqueur est centré dans la partie visible (au-dessus de la feuille).
-        let region = MKCoordinateRegion(center: pin.coordinate, latitudinalMeters: 400, longitudinalMeters: 400)
-        return Map(initialPosition: .region(region), interactionModes: []) {
-            Annotation(pin.displayTitle, coordinate: pin.coordinate, anchor: .bottom) {
-                PinMarker(colorHex: pin.colorHex, symbol: pin.symbol, isSelected: true)
+    private var flipCard: some View {
+        ZStack {
+            PinImageCard(pin: pin, height: cardHeight,
+                         trailingTitle: "Le plan", onTrailing: { flip(toPlan: true) })
+                .modifier(FlipSide(angle: flipAngle, isBack: false, reduceMotion: reduceMotion))
+                .accessibilityHidden(showsPlan)
+
+            planSide
+                .modifier(FlipSide(angle: flipAngle, isBack: true, reduceMotion: reduceMotion))
+                .accessibilityHidden(!showsPlan)
+        }
+        .frame(height: cardHeight)
+        .overlay(alignment: .topTrailing) {
+            RoundButton(systemImage: "xmark", size: 50, accessibilityLabel: "Fermer") {
+                dismiss()
+            }
+            .padding(14)
+        }
+    }
+
+    private var planSide: some View {
+        let region = MKCoordinateRegion(center: pin.coordinate, latitudinalMeters: 500, longitudinalMeters: 500)
+        return Map(initialPosition: .region(region)) {
+            UserAnnotation()
+            Annotation(pin.displayTitle, coordinate: pin.coordinate, anchor: .center) {
+                MapPinSquare(pin: pin, size: 64)
             }
             .annotationTitles(.hidden)
         }
         .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
-        .frame(height: mapHeight)
-        .onTapGesture { openURL(pin.appleMapsURL) }
-        .accessibilityLabel("Carte. Toucher pour ouvrir dans Plans.")
-    }
-
-    // MARK: - Feuille
-
-    private var sheet: some View {
-        VStack(alignment: .leading, spacing: Spacing.l) {
-            titleRow
-            Text(pin.pinnedOnText)
-                .pinFont(.label)
-                .foregroundStyle(.muted)
-            actionTiles
-                .padding(.top, Spacing.s)
-            PinImageCard(pin: pin)
-            noteField
-            TagEditor(tags: $pin.tags, suggestions: PinTags.all(in: allPins))
-            infoCard
-            Button("Supprimer ce pin", role: .destructive) {
-                confirmDelete = true
+        .mapControlVisibility(.hidden)
+        .frame(maxWidth: .infinity)
+        .frame(height: cardHeight)
+        .clipShape(RoundedRectangle(cornerRadius: Board.radius, style: .continuous))
+        .overlay(alignment: .bottomTrailing) {
+            CardActionButton(title: "L'image", systemImage: "arrow.triangle.2.circlepath") {
+                flip(toPlan: false)
             }
-            .pinFont(.bodyStrong)
-            .foregroundStyle(.pinOrange)
-            .padding(.top, Spacing.s)
+            .padding(14)
         }
-        .padding(.horizontal, Spacing.screen)
-        .padding(.top, Spacing.xxl)
-        .padding(.bottom, 48)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.paper, in: UnevenRoundedRectangle(topLeadingRadius: Radius.sheet,
-                                                         topTrailingRadius: Radius.sheet,
-                                                         style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Plan")
     }
 
-    private var titleRow: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Spacing.m) {
+    private func flip(toPlan: Bool) {
+        let target: Double = toPlan ? 180 : 0
+        if reduceMotion {
+            withAnimation(.easeInOut(duration: 0.25)) { flipAngle = target }
+        } else {
+            withAnimation(.spring(duration: 0.6, bounce: 0.15)) { flipAngle = target }
+        }
+    }
+
+    // MARK: - Nom, Pinlist, distance, adresse, note
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
             TextField("Nom du lieu", text: $pin.title, prompt: Text(pin.address ?? "Sans nom"), axis: .vertical)
-                .pinFont(.pinTitle)
+                .pinFont(.boardTitle)
                 .foregroundStyle(.ink)
                 .lineLimit(1...3)
                 .submitLabel(.done)
-            pinlistMenu
+
+            HStack(spacing: Spacing.m) {
+                pinlistMenu
+                if let distance = distanceText {
+                    Text(distance)
+                        .pinFont(.boardBody)
+                        .foregroundStyle(.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                if let address = pin.address {
+                    Text(address)
+                        .pinFont(.boardBody)
+                        .foregroundStyle(.muted)
+                        .textSelection(.enabled)
+                }
+                TextField("Note", text: $pin.note, prompt: Text("Ajouter une note"), axis: .vertical)
+                    .pinFont(.boardBody)
+                    .foregroundStyle(.ink)
+                    .lineLimit(1...10)
+            }
+            .padding(.top, Spacing.xs)
+
+            TagEditor(tags: $pin.tags, suggestions: PinTags.all(in: allPins))
+                .padding(.top, Spacing.s)
+
+            Text(pin.pinnedOnText)
+                .pinFont(.secondary)
+                .foregroundStyle(.muted)
+                .padding(.top, Spacing.s)
+
+            Button("Supprimer ce pin", role: .destructive) {
+                confirmDelete = true
+            }
+            .pinFont(.subtitle)
+            .foregroundStyle(.pinOrange)
+            .frame(minHeight: Spacing.tapTarget)
         }
+    }
+
+    /// « 120 m · 2 min à pied » (marche à 80 m par minute).
+    private var distanceText: String? {
+        guard let meters = location.distance(to: pin),
+              let text = DistanceText.from(location.location, to: pin) else { return nil }
+        let minutes = max(1, Int((meters / 80).rounded(.up)))
+        return minutes <= 60 ? "\(text) · \(minutes) min à pied" : text
     }
 
     /// Pastille de la Pinlist : un toucher pour changer de Pinlist.
     private var pinlistMenu: some View {
         Menu {
-            ForEach(categories) { category in
+            ForEach(orderedLists) { category in
                 Button {
                     pin.category = category
                     try? context.save()
@@ -135,119 +201,91 @@ struct PinDetailView: View {
                 }
             }
         } label: {
-            HStack(spacing: Spacing.s) {
-                Circle()
-                    .fill(.card)
-                    .frame(width: 22, height: 22)
-                Text(pin.category?.name ?? "À trier")
-                    .pinFont(.bodyStrong)
-                    .lineLimit(1)
-            }
-            .foregroundStyle(PinlistPalette.foreground(on: pin.colorHex))
-            .padding(.leading, 6)
-            .padding(.trailing, 14)
-            .frame(height: 34)
-            .background(Color(hex: pin.colorHex), in: Capsule())
-            .fixedSize()
+            Text(pin.category?.name ?? "À trier")
+                .pinFont(.bodyStrong)
+                .lineLimit(1)
+                .foregroundStyle(PinlistPalette.foreground(on: pin.colorHex))
+                .padding(.horizontal, 16)
+                .frame(minHeight: 36)
+                .background(Color(hex: pin.colorHex), in: Capsule())
+                .frame(minHeight: Spacing.tapTarget)
+                .fixedSize()
         }
         .accessibilityLabel("Pinlist : \(pin.category?.name ?? "À trier"). Changer")
     }
 
-    // MARK: - Actions
+    // MARK: - Y aller, Partager
 
-    private var actionTiles: some View {
+    private var bottomBar: some View {
         HStack(spacing: Spacing.m) {
             Button {
+                // Même itinéraire qu'avant : Plans, à partir de la position actuelle.
                 openURL(pin.directionsURL)
             } label: {
-                ActionTile(title: "Itinéraire", systemImage: "location", style: .ink)
+                Text("Y aller")
+                    .pinFont(.bodyStrong)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 60)
+                    .background(.ink, in: Capsule())
             }
             .buttonStyle(.plain)
 
-            ShareLink(item: PinPackageFile(name: pin.displayTitle, package: PinPackage(pins: [pin])),
-                      preview: SharePreview(pin.displayTitle)) {
-                ActionTile(title: "À un Pinpal", systemImage: "person.badge.plus", style: .card)
-            }
-            .buttonStyle(.plain)
-
-            ShareLink(item: SharedLink(url: pin.appleMapsURL),
-                      subject: Text(pin.displayTitle),
-                      message: Text("📍 \(pin.displayTitle)"),
-                      preview: SharePreview(pin.displayTitle)) {
-                ActionTile(title: "Lien", systemImage: "link", style: .card)
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
-    // MARK: - Photo, note, infos
-
-    private var noteField: some View {
-        TextField("Note", text: $pin.note,
-                  prompt: Text("Ajouter une note : ce qui vous a plu, à quoi penser…"),
-                  axis: .vertical)
-            .pinFont(.body)
-            .foregroundStyle(.ink)
-            .lineLimit(2...10)
-            .padding(Spacing.l)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-    }
-
-    private var infoCard: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Adresse")
-                    .pinFont(.label)
-                    .foregroundStyle(.muted)
-                Text(pin.address ?? "—")
-                    .pinFont(.body)
+            Menu {
+                ShareLink(item: PinPackageFile(name: pin.displayTitle, package: PinPackage(pins: [pin])),
+                          preview: SharePreview(pin.displayTitle)) {
+                    Label("À un Pinpal", systemImage: "person.badge.plus")
+                }
+                ShareLink(item: SharedLink(url: pin.appleMapsURL),
+                          subject: Text(pin.displayTitle),
+                          message: Text("📍 \(pin.displayTitle)"),
+                          preview: SharePreview(pin.displayTitle)) {
+                    Label("Lien Plans", systemImage: "link")
+                }
+            } label: {
+                Text("Partager")
+                    .pinFont(.bodyStrong)
                     .foregroundStyle(.ink)
-                    .textSelection(.enabled)
+                    .padding(.horizontal, 26)
+                    .frame(height: 60)
+                    .background(.white, in: Capsule())
             }
-            .padding(.vertical, 14)
-            Rectangle()
-                .fill(.rule)
-                .frame(height: 1)
-            HStack {
-                Text("Coordonnées")
-                    .pinFont(.label)
-                    .foregroundStyle(.muted)
-                Spacer()
-                Text(pin.coordinateString)
-                    .pinFont(.label)
-                    .foregroundStyle(.ink)
-                    .textSelection(.enabled)
-            }
-            .padding(.vertical, 14)
         }
-        .padding(.horizontal, Spacing.l)
-        .background(.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .padding(.horizontal, Board.margin)
+        .padding(.top, Spacing.s)
+        .padding(.bottom, Spacing.s)
+        .background(.paper)
     }
 }
 
-// MARK: - Tuile d'action
+// MARK: - Retournement
 
-struct ActionTile: View {
-    let title: String
-    let systemImage: String
-    let style: RoundStyle
+/// Un côté de la carte qui se retourne autour de l'axe vertical.
+/// Avec « Réduire les animations » : un simple fondu, sans rotation.
+private struct FlipSide: ViewModifier, Animatable {
+    var angle: Double
+    let isBack: Bool
+    let reduceMotion: Bool
 
-    var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: systemImage)
-                .font(.system(size: 19, weight: .regular))
-            Text(title)
-                .pinFont(.subtitle)
-                .fontWeight(.medium)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+    var animatableData: Double {
+        get { angle }
+        set { angle = newValue }
+    }
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        let visible = isBack ? angle >= 90 : angle < 90
+        if reduceMotion {
+            let progress = angle / 180
+            content
+                .opacity(isBack ? progress : 1 - progress)
+                .allowsHitTesting(visible)
+        } else {
+            content
+                .rotation3DEffect(.degrees(isBack ? angle - 180 : angle), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
+                .opacity(visible ? 1 : 0)
+                .allowsHitTesting(visible)
         }
-        .foregroundStyle(style.foreground)
-        .frame(maxWidth: .infinity)
-        .frame(height: 72)
-        .background(style.background, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: Radius.card))
     }
 }
 

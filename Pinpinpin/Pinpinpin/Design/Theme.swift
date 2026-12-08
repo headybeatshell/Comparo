@@ -161,6 +161,8 @@ enum PinFont {
     case pill
     /// Board : texte courant, 16 pt.
     case boardBody
+    /// Board : titre d'écran et nom d'un pin sur sa fiche, 34 pt medium.
+    case boardTitle
 
     fileprivate var size: CGFloat {
         switch self {
@@ -180,6 +182,7 @@ enum PinFont {
         case .noteCard: 20
         case .pill: 12
         case .boardBody: 16
+        case .boardTitle: 34
         }
     }
 
@@ -188,7 +191,7 @@ enum PinFont {
         case .screenTitle, .coverTitle, .pinTitle, .previewTitle, .cardTitle, .sheetTitle,
              .body, .subtitle, .secondary, .label, .noteCard, .boardBody:
             .regular
-        case .tab, .cardName:
+        case .tab, .cardName, .boardTitle:
             .medium
         case .bodyStrong, .pill:
             .semibold
@@ -203,14 +206,14 @@ enum PinFont {
     fileprivate var trackingRatio: CGFloat {
         switch self {
         case .screenTitle, .coverTitle, .pinTitle, .previewTitle, .cardTitle, .sheetTitle: -0.025
-        case .tab, .cardName: -0.015
+        case .tab, .cardName, .boardTitle: -0.015
         default: 0
         }
     }
 
     fileprivate var textStyle: Font.TextStyle {
         switch self {
-        case .screenTitle, .coverTitle, .pinTitle: .largeTitle
+        case .screenTitle, .coverTitle, .pinTitle, .boardTitle: .largeTitle
         case .previewTitle, .cardTitle, .tab: .title
         case .cardName, .noteCard: .title3
         case .pill: .caption

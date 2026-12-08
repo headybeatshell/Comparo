@@ -29,8 +29,11 @@ enum QuickPinUsage {
 final class PinLaunchRequest: ObservableObject {
     static let shared = PinLaunchRequest()
     @Published var showQuickPin = false
+    /// Pinlist à présélectionner (« Nouveau pin » ouvert depuis une Pinlist).
+    @Published var preselectedCategoryID: UUID?
 
-    func requestNewPin() {
+    func requestNewPin(in categoryID: UUID? = nil) {
+        preselectedCategoryID = categoryID
         showQuickPin = true
     }
 }

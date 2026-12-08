@@ -4,7 +4,7 @@ import UIKit
 /// État de navigation partagé (« Voir sur la carte » depuis une Pinlist…).
 @MainActor
 final class AppNavigation: ObservableObject {
-    /// Carte plein écran, ouverte par le bouton carte du board.
+    /// Demande d'affichage de la carte (« Voir sur la carte »), traitée par le board.
     @Published var isMapPresented = false
     /// Pinlist filtrée sur la carte (nil = tous les pins).
     @Published var mapFilterID: UUID?

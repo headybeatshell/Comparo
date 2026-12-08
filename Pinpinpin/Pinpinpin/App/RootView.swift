@@ -18,7 +18,7 @@ struct RootView: View {
             .tint(.ink)
             .preferredColorScheme(.light)
             .sheet(isPresented: $launch.showQuickPin) {
-                QuickPinView()
+                QuickPinView(preselectedID: launch.preselectedCategoryID)
             }
             .onOpenURL(perform: handle)
             .alert("Import", isPresented: importAlertShown) {
@@ -31,6 +31,7 @@ struct RootView: View {
                 DefaultCategories.migrateToPinpinPaletteIfNeeded(in: context)
                 DefaultCategories.seedIfNeeded(in: context)
                 DefaultCategories.markOriginalsIfNeeded(in: context)
+                DefaultCategories.migrateToSixColorsIfNeeded(in: context)
                 await refreshBadges()
             }
             .modifier(BadgeTriggers(pinCount: pins.count, pinlistCount: categories.count) {
@@ -50,15 +51,9 @@ struct RootView: View {
         badges.refresh(pins: pins)
     }
 
-    /// Le board est l'accueil ; la carte s'ouvre par-dessus, en plein écran.
+    /// Le board est l'accueil ; la carte en est un mode (bouton carte, en bas à gauche).
     private var tabs: some View {
         BoardView()
-            .fullScreenCover(isPresented: $navigation.isMapPresented) {
-                PinMapView(onClose: { navigation.isMapPresented = false })
-                    .environmentObject(navigation)
-                    .environmentObject(badges)
-                    .environmentObject(launch)
-            }
             .overlay(alignment: .top) { badgeToast }
             .animation(.spring(duration: 0.35), value: badges.announced)
     }

@@ -188,15 +188,45 @@ extension Pin {
 
     /// Image par défaut : elle suit la Pinlist (si le pin change de Pinlist, elle change aussi).
     var defaultImage: PinImage {
-        guard let category else { return .plan(colorHex: Self.toSortPlanHex) }
+        Self.defaultImage(category: category, placeKind: placeKind, name: title, id: id)
+    }
+
+    /// Image par défaut d'un pin, même avant sa création (aperçu de « Nouveau pin »).
+    static func defaultImage(category: PinCategory?, placeKind: String?, name: String, id: UUID) -> PinImage {
+        guard let category else { return .plan(colorHex: toSortPlanHex) }
         if let key = category.originKey {
-            return .illustration(Illustrations.pick(for: key, placeKind: placeKind, name: title))
+            return .illustration(Illustrations.pick(for: key, placeKind: placeKind, name: name))
         }
         switch PinImageChoice(raw: category.defaultImageRaw) {
-        case .illustration(let id)?: return .illustration(id)
+        case .illustration(let illustration)?: return .illustration(illustration)
         case .plan?: return .plan(colorHex: category.colorHex)
-        default: return bird
+        default: return .bird(color: Birds.colorName(for: category.colorHex), pose: Birds.pose(for: id))
         }
+    }
+
+    /// Image choisie, même avant la création du pin.
+    static func image(for choice: PinImageChoice, category: PinCategory?, hasPhoto: Bool,
+                      placeKind: String?, name: String, id: UUID) -> PinImage {
+        switch choice {
+        case .photo:
+            return hasPhoto ? .photo : defaultImage(category: category, placeKind: placeKind, name: name, id: id)
+        case .plan: return .plan(colorHex: category?.colorHex ?? toSortPlanHex)
+        case .bird: return .bird(color: Birds.colorName(for: category?.colorHex ?? "#FFDE00"), pose: Birds.pose(for: id))
+        case .illustration(let illustration): return .illustration(illustration)
+        }
+    }
+
+    /// Images proposées pour un pin de cette Pinlist (voir `imageOptions`).
+    static func imageOptions(category: PinCategory?, hasPhoto: Bool) -> [PinImageChoice] {
+        var options: [PinImageChoice] = hasPhoto ? [.photo] : []
+        if let key = category?.originKey {
+            options += Illustrations.ids(for: key).map { .illustration($0) } + [.plan]
+        } else if category != nil {
+            options += [.bird, .plan] + Illustrations.all.map { .illustration($0) }
+        } else {
+            options += [.plan] + Illustrations.all.map { .illustration($0) }
+        }
+        return options
     }
 
     /// L'oiseau dans la couleur de la Pinlist, dans la pose propre à ce pin.
@@ -217,15 +247,7 @@ extension Pin {
     /// Pinlist d'origine : ses 4 illustrations et le plan. Pinlist créée : l'oiseau, le plan et les 20 illustrations.
     /// À trier : le plan et les 20 illustrations. La photo en tête, s'il y en a une.
     var imageOptions: [PinImageChoice] {
-        var options: [PinImageChoice] = hasPhoto ? [.photo] : []
-        if let key = category?.originKey {
-            options += Illustrations.ids(for: key).map { .illustration($0) } + [.plan]
-        } else if category != nil {
-            options += [.bird, .plan] + Illustrations.all.map { .illustration($0) }
-        } else {
-            options += [.plan] + Illustrations.all.map { .illustration($0) }
-        }
-        return options
+        Self.imageOptions(category: category, hasPhoto: hasPhoto)
     }
 
     /// Le choix correspondant à l'image affichée (pour la cocher dans la liste).
