@@ -17,6 +17,7 @@ struct QuickPinView: View {
 
     @State private var selectedID: UUID?
     @State private var title = ""
+    @State private var tags: [String] = []
     @State private var suggestion: String?
     @State private var photo: PhotoProcessing.Result?
     @State private var photoPreview: UIImage?
@@ -51,6 +52,7 @@ struct QuickPinView: View {
                     suggestionRow(suggestion)
                 }
                 pinlistSection
+                TagEditor(tags: $tags, suggestions: PinTags.all(in: existingPins))
             }
             .padding(.horizontal, Spacing.screen)
             .padding(.bottom, Spacing.l)
@@ -334,6 +336,7 @@ struct QuickPinView: View {
                       category: selectedCategory)
         pin.photoData = photo?.full
         pin.thumbnailData = photo?.thumbnail
+        pin.tags = tags
         context.insert(pin)
         try? context.save()
         lastCategoryID = selectedCategory?.id.uuidString ?? ""

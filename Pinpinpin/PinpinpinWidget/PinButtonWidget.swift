@@ -58,9 +58,9 @@ struct PinButtonWidgetView: View {
             }
             .accessibilityLabel("Épingler ici")
         case .accessoryRectangular:
-            // Grand picto + « Pin! ».
+            // Bouton (disque, rond et pointe découpés) + « Pin! ».
             HStack(spacing: 12) {
-                BrandPinMark(width: 80)
+                BrandPinMark(width: 58, knockout: true)
                 Text("Pin!")
                     .font(.system(size: 34, weight: .bold))
                     .minimumScaleFactor(0.6)

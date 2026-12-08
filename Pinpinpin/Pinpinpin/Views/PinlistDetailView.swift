@@ -51,10 +51,6 @@ struct PinlistDetailView: View {
                              symbol: category?.symbol ?? "mappin")
                 actions
                 pinsSection
-                if category != nil {
-                    CuratorsSection()
-                        .padding(.top, Spacing.s)
-                }
             }
             .padding(.horizontal, Spacing.screen)
             .padding(.top, Spacing.s)
@@ -308,74 +304,6 @@ struct PinCard: View {
         .padding(.trailing, 8)
         .background(.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: Radius.card))
-    }
-}
-
-// MARK: - Pinlists de curateurs (données fictives en attendant le back-end)
-
-struct CuratorPinlist: Identifiable {
-    let id = UUID()
-    let name: String
-    let curator: String
-    let pinCount: Int
-    let colorHex: String
-
-    static let samples = [
-        CuratorPinlist(name: "Friperies du 18e", curator: "Nadia", pinCount: 24, colorHex: "#C3E6CE"),
-        CuratorPinlist(name: "Cafés pour bosser", curator: "Malik", pinCount: 17, colorHex: "#FFF1A1"),
-    ]
-}
-
-struct CuratorsSection: View {
-    @State private var followed: Set<UUID> = []
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("Pinlists de curateurs à suivre")
-                .pinFont(.label)
-                .foregroundStyle(.muted)
-            ForEach(CuratorPinlist.samples) { item in
-                CuratorCard(item: item, isFollowed: followed.contains(item.id)) {
-                    if followed.contains(item.id) {
-                        followed.remove(item.id)
-                    } else {
-                        followed.insert(item.id)
-                    }
-                }
-            }
-        }
-    }
-}
-
-struct CuratorCard: View {
-    let item: CuratorPinlist
-    let isFollowed: Bool
-    let onToggle: () -> Void
-
-    var body: some View {
-        HStack(spacing: 14) {
-            Text(String(item.curator.prefix(1)))
-                .pinFont(.label)
-                .fontWeight(.bold)
-                .foregroundStyle(.ink)
-                .frame(width: 52, height: 52)
-                .background(Color(hex: item.colorHex), in: Circle())
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.name)
-                    .pinFont(.bodyStrong)
-                    .foregroundStyle(.card)
-                    .lineLimit(1)
-                Text("par \(item.curator) · \(countLabel(item.pinCount, "pin"))")
-                    .pinFont(.subtitle)
-                    .foregroundStyle(.mutedOnDark)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 0)
-            Button(isFollowed ? "Suivi" : "Suivre", action: onToggle)
-                .buttonStyle(PillButtonStyle(style: .card))
-        }
-        .padding(12)
-        .background(.ink, in: RoundedRectangle(cornerRadius: Radius.card + 4, style: .continuous))
     }
 }
 

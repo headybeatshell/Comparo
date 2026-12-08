@@ -25,17 +25,29 @@ struct PinpinMarkShape: Shape {
     }
 }
 
-/// Picto Pinpin découpé dans un disque plein (variante « Pin express »).
+/// Bouton de l'écran verrouillé : disque plein où le rond et la pointe sont découpés.
+/// Dessiné d'après « Bouton verrouillé.svg » (viewBox 17,19 × 17,19). À remplir en `eoFill`.
 struct PinpinBadgeShape: Shape {
     func path(in rect: CGRect) -> Path {
         let side = min(rect.width, rect.height)
-        let disc = CGRect(x: rect.midX - side / 2, y: rect.midY - side / 2, width: side, height: side)
-        let markWidth = side * 0.64
-        let markHeight = markWidth / PinpinMarkShape.aspectRatio
-        let mark = CGRect(x: disc.midX - markWidth / 2, y: disc.midY - markHeight / 2,
-                          width: markWidth, height: markHeight)
-        var path = Path(ellipseIn: disc)
-        path.addPath(PinpinMarkShape().path(in: mark))
+        let scale = side / 17.19
+        let origin = CGPoint(x: rect.midX - side / 2, y: rect.midY - side / 2)
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: origin.x + x * scale, y: origin.y + y * scale)
+        }
+        var path = Path()
+        // Le disque.
+        path.addEllipse(in: CGRect(origin: origin, size: CGSize(width: side, height: side)))
+        // Le rond, découpé.
+        let r = 3.56 * scale
+        path.addEllipse(in: CGRect(x: p(6.22, 8.59).x - r, y: p(6.22, 8.59).y - r, width: 2 * r, height: 2 * r))
+        // La pointe, découpée.
+        path.move(to: p(14.06, 10.78))
+        path.addLine(to: p(9.77, 8.71))
+        path.addLine(to: p(13.94, 6.41))
+        path.addCurve(to: p(14.53, 8.58), control1: p(14.31, 7.08), control2: p(14.51, 7.82))
+        path.addCurve(to: p(14.06, 10.78), control1: p(14.55, 9.34), control2: p(14.39, 10.10))
+        path.closeSubpath()
         return path
     }
 }

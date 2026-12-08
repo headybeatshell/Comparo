@@ -18,6 +18,8 @@ final class Pin {
     @Attribute(.externalStorage) var photoData: Data?
     /// Vignette de la photo, pour les listes.
     var thumbnailData: Data?
+    /// Tags libres (« brunch », « terrasse »…), sans « # », dans l'ordre d'ajout.
+    var tags: [String] = []
 
     init(title: String = "",
          note: String = "",
@@ -32,6 +34,11 @@ final class Pin {
         self.address = address
         self.category = category
         self.createdAt = createdAt
+    }
+
+    /// Le pin porte-t-il ce tag (sans tenir compte des majuscules ni des accents) ?
+    func hasTag(_ tag: String) -> Bool {
+        tags.contains { PinTags.same($0, tag) }
     }
 
     var coordinate: CLLocationCoordinate2D {

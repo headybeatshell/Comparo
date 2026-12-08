@@ -12,6 +12,7 @@ struct PinDetailView: View {
     @Environment(\.openURL) private var openURL
     @EnvironmentObject private var navigation: AppNavigation
     @Query(sort: \PinCategory.name) private var categories: [PinCategory]
+    @Query private var allPins: [Pin]
 
     @State private var confirmDelete = false
 
@@ -79,6 +80,7 @@ struct PinDetailView: View {
                 .padding(.top, Spacing.s)
             photo
             noteField
+            TagEditor(tags: $pin.tags, suggestions: PinTags.all(in: allPins))
             infoCard
             Button("Supprimer ce pin", role: .destructive) {
                 confirmDelete = true

@@ -18,6 +18,7 @@ Tes pins sont ensuite visibles **sur la carte** (filtrables par catégorie) ou *
 | **Nouveau pin** | Position GPS précise (s'arrête dès ±20 m ou après 10 s), adresse automatique, nom optionnel, catégories en grille, création de catégorie à la volée. |
 | **Carte** | Tous les pins, couleur et icône de leur catégorie, filtre par catégorie, gros bouton pin flottant. |
 | **Liste** | Catégories avec compteurs, pins récents, recherche (nom, note, adresse, catégorie), suppression par balayage. |
+| **Tags** | Tags libres sur chaque pin (à la création ou sur la fiche), suggestions des tags déjà utilisés, recherche par `#tag`, inclus dans le partage. |
 | **Détail d'un pin** | Modifier nom / note / catégorie, ouvrir dans Plans, partager, supprimer. |
 | **Catégories** | Nom, 12 couleurs, 30 icônes ; modification et suppression (en gardant ou non les pins). |
 | **Partage** | *Avec un ami Pinpin* : fichier `.pinpinpin` (AirDrop, Messages…) qui, ouvert, ajoute les pins et la catégorie chez lui, sans doublons. *Avec n'importe qui* : liens Apple Plans en texte. |

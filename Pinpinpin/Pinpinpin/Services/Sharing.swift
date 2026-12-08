@@ -27,6 +27,8 @@ struct PinPackage: Codable {
         var address: String?
         var createdAt: Date
         var categoryID: UUID?
+        /// Absent des fichiers créés avant l'arrivée des tags.
+        var tags: [String]?
     }
 
     var version: Int = 1
@@ -44,7 +46,7 @@ struct PinPackage: Codable {
         self.pins = pins.map {
             PinDTO(id: $0.id, title: $0.title, note: $0.note, latitude: $0.latitude,
                    longitude: $0.longitude, address: $0.address, createdAt: $0.createdAt,
-                   categoryID: $0.category?.id)
+                   categoryID: $0.category?.id, tags: $0.tags.isEmpty ? nil : $0.tags)
         }
     }
 
@@ -111,7 +113,12 @@ struct SharedLink: Transferable {
 enum ShareText {
     @MainActor
     static func text(title: String, pins: [Pin]) -> String {
-        let lines = pins.map { "📍 \($0.displayTitle)\n\($0.appleMapsURL.absoluteString)" }
+        let lines = pins.map { pin in
+            let tags = pin.tags.map { "#\($0)" }.joined(separator: " ")
+            return ["📍 \(pin.displayTitle)", tags, pin.appleMapsURL.absoluteString]
+                .filter { !$0.isEmpty }
+                .joined(separator: "\n")
+        }
         return (["\(title) — via Pinpin"] + lines).joined(separator: "\n\n")
     }
 }
@@ -161,6 +168,7 @@ enum PinImporter {
                           category: dto.categoryID.flatMap { categoryMap[$0] },
                           createdAt: dto.createdAt)
             pin.id = dto.id
+            pin.tags = dto.tags ?? []
             context.insert(pin)
             result.newPins += 1
         }
