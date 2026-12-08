@@ -20,6 +20,8 @@ struct PinMapView: View {
     @State private var mapWidth: CGFloat = 390
     @State private var openedPin: Pin?
     @State private var locationManager = CLLocationManager()
+    /// Ferme la carte plein écran (retour au board).
+    var onClose: (() -> Void)?
 
     private var visiblePins: [Pin] {
         guard let filterID = navigation.mapFilterID else { return pins }
@@ -60,8 +62,8 @@ struct PinMapView: View {
     private var map: some View {
         mapContent
             .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
-            // Garde la mention « Plans » au-dessus de la barre d'onglets.
-            .safeAreaPadding(.bottom, 72)
+            // Garde la mention « Plans » au-dessus de la carte de pin sélectionné.
+            .safeAreaPadding(.bottom, 24)
             .onMapCameraChange(frequency: .onEnd) { context in
                 visibleRect = context.rect
             }
@@ -140,8 +142,15 @@ struct PinMapView: View {
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, 4)
             }
-            locateButton
-                .padding(.trailing, Spacing.screen)
+            HStack {
+                if let onClose {
+                    RoundButton(systemImage: "xmark", accessibilityLabel: "Fermer la carte", action: onClose)
+                        .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
+                }
+                Spacer()
+                locateButton
+            }
+            .padding(.horizontal, Spacing.screen)
         }
         .padding(.top, Spacing.s)
         .background(alignment: .top) {
@@ -185,7 +194,7 @@ struct PinMapView: View {
             }
             .padding(.horizontal, 16)
             // Au-dessus de la barre d'onglets flottante.
-            .padding(.bottom, 70)
+            .padding(.bottom, 24)
             .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }

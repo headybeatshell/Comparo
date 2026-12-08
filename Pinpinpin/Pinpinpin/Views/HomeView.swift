@@ -1,157 +1,13 @@
 import SwiftData
 import SwiftUI
 
-/// Destinations de navigation depuis l'Accueil.
+/// Destinations de navigation depuis le board.
 enum HomeRoute: Hashable {
+    case pin(Pin)
     case pinlist(PinCategory)
     case toSort
     case search
     case profile
-}
-
-/// Accueil : « Mes Pinlists », encart « à trier », pile de cartes de Pinlist.
-struct HomeView: View {
-    @Query private var categories: [PinCategory]
-    @Query private var pins: [Pin]
-
-    @State private var path: [HomeRoute] = []
-    @State private var showNewPinlist = false
-
-    /// Pinlist la plus récemment utilisée en bas, dépliée.
-    private var stack: [PinCategory] {
-        categories.sorted { $0.lastActivity < $1.lastActivity }
-    }
-
-    private var toSortCount: Int {
-        pins.filter { $0.category == nil }.count
-    }
-
-    var body: some View {
-        NavigationStack(path: $path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.xl) {
-                    header
-                    titleRow
-                    if toSortCount > 0 {
-                        toSortBanner
-                    }
-                    if stack.isEmpty {
-                        emptyState
-                    } else {
-                        pinlistStack
-                    }
-                }
-                .padding(.horizontal, Spacing.screen)
-                .padding(.top, Spacing.s)
-            }
-            .contentMargins(.bottom, Spacing.tabBarClearance, for: .scrollContent)
-            .background(.paper)
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: HomeRoute.self) { route in
-                switch route {
-                case .pinlist(let category):
-                    PinlistDetailView(scope: .category(category))
-                case .toSort:
-                    PinlistDetailView(scope: .toSort)
-                case .search:
-                    SearchView()
-                case .profile:
-                    ProfileView()
-                }
-            }
-            .sheet(isPresented: $showNewPinlist) {
-                CategoryEditorView(category: nil)
-            }
-        }
-    }
-
-    // MARK: - Sections
-
-    private var header: some View {
-        HStack(spacing: Spacing.s) {
-            Image("Logo")
-                .resizable()
-                .scaledToFit()
-                .frame(height: 30)
-                .accessibilityLabel("Pinpin")
-            Spacer()
-            RoundButton(systemImage: "magnifyingglass", accessibilityLabel: "Rechercher") {
-                path.append(.search)
-            }
-            RoundButton(systemImage: "person", accessibilityLabel: "Mon profil") {
-                path.append(.profile)
-            }
-        }
-    }
-
-    private var titleRow: some View {
-        HStack(alignment: .bottom) {
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                Text("Mes Pinlists")
-                    .pinFont(.screenTitle)
-                    .foregroundStyle(.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text("\(countLabel(pins.count, "pin")) · \(countLabel(categories.count, "Pinlist"))")
-                    .pinFont(.label)
-                    .foregroundStyle(.muted)
-            }
-            Spacer()
-            RoundButton(systemImage: "plus", style: .ink, accessibilityLabel: "Nouvelle Pinlist") {
-                showNewPinlist = true
-            }
-        }
-    }
-
-    private var toSortBanner: some View {
-        NavigationLink(value: HomeRoute.toSort) {
-            HStack(spacing: Spacing.m) {
-                PinGlyph(size: 20)
-                    .foregroundStyle(.ink)
-                    .frame(width: 40, height: 40)
-                    .background(.lilac, in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(countLabel(toSortCount, "pin")) à trier")
-                        .pinFont(.bodyStrong)
-                        .foregroundStyle(.ink)
-                    Text("Rangez-les dans une Pinlist")
-                        .pinFont(.subtitle)
-                        .foregroundStyle(.muted)
-                }
-                Spacer(minLength: 0)
-                RoundIcon(systemImage: "arrow.right", style: .yellow, size: 36)
-            }
-            .padding(Spacing.m)
-            .background(.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// Cartes qui se chevauchent, comme une pile de playlists.
-    private var pinlistStack: some View {
-        VStack(spacing: -PinlistCard.overlap) {
-            ForEach(Array(stack.enumerated()), id: \.element.id) { index, category in
-                NavigationLink(value: HomeRoute.pinlist(category)) {
-                    PinlistCard(category: category, isExpanded: index == stack.count - 1)
-                }
-                .buttonStyle(.plain)
-                .zIndex(Double(index))
-            }
-        }
-    }
-
-    private var emptyState: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("Aucune Pinlist pour l'instant.")
-                .pinFont(.bodyStrong)
-                .foregroundStyle(.ink)
-            Text("Créez-en une avec le bouton +, ou épinglez un lieu : il ira dans « À trier ».")
-                .pinFont(.subtitle)
-                .foregroundStyle(.muted)
-        }
-        .padding(Spacing.xl)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.card, in: RoundedRectangle(cornerRadius: Radius.pinlistCard, style: .continuous))
-    }
 }
 
 // MARK: - Recherche
@@ -257,8 +113,8 @@ struct PinRow: View {
 }
 
 #if DEBUG
-#Preview("Accueil") {
-    HomeView()
+#Preview("Recherche") {
+    NavigationStack { SearchView() }
         .environmentObject(AppNavigation())
         .environmentObject(BadgeCenter())
         .modelContainer(PreviewData.container)

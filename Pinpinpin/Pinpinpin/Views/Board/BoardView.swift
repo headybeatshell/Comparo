@@ -1,0 +1,426 @@
+import SwiftData
+import SwiftUI
+
+/// Accueil : le board. Un pin = une carte, une Pinlist = un board.
+/// En haut : logo, profil (badges), recherche, puis les Pinlists qui défilent.
+/// En bas : carte, Pin, près de moi.
+struct BoardView: View {
+    @Query(sort: \Pin.createdAt, order: .reverse) private var pins: [Pin]
+    @Query(sort: \PinCategory.createdAt, order: .reverse) private var categories: [PinCategory]
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openURL) private var openURL
+    @EnvironmentObject private var launch: PinLaunchRequest
+    @EnvironmentObject private var navigation: AppNavigation
+
+    @StateObject private var location = BoardLocation()
+    @State private var path: [HomeRoute] = []
+    @State private var filter: BoardFilter = .all
+    @State private var nearMe = false
+    @State private var showNewPinlist = false
+    @State private var editing: PinCategory?
+    @State private var deleting: PinCategory?
+    @State private var showLocationDenied = false
+
+    // MARK: Données
+
+    /// Pinlists créées (les plus récentes d'abord), puis les cinq d'origine dans leur ordre.
+    private var orderedLists: [PinCategory] {
+        let created = categories.filter { $0.originKey == nil }
+        let originals = categories
+            .filter { $0.originKey != nil }
+            .sorted { (DefaultCategories.order(of: $0.originKey) ?? 0) < (DefaultCategories.order(of: $1.originKey) ?? 0) }
+        return created + originals
+    }
+
+    private var selectedCategory: PinCategory? {
+        guard case .pinlist(let id) = filter else { return nil }
+        return categories.first { $0.id == id }
+    }
+
+    private var toSortCount: Int {
+        pins.filter { $0.category == nil }.count
+    }
+
+    /// Pins du board : récents d'abord, ou du plus proche au plus lointain en mode « près de moi ».
+    private var visiblePins: [Pin] {
+        var list = pins
+        if let category = selectedCategory {
+            list = list.filter { $0.category?.id == category.id }
+        }
+        if nearMe, location.location != nil {
+            list.sort { (location.distance(to: $0) ?? .infinity) < (location.distance(to: $1) ?? .infinity) }
+        }
+        return list
+    }
+
+    // MARK: Vue
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    header
+                        .padding(.horizontal, Board.margin)
+                    BoardTabs(lists: orderedLists, selection: filterBinding,
+                              onNew: { showNewPinlist = true },
+                              onEdit: { editing = $0 },
+                              onShowOnMap: { navigation.showOnMap($0) },
+                              onDelete: { deleting = $0 })
+                        .padding(.top, Spacing.l)
+                    content
+                        .padding(.horizontal, Board.margin)
+                        .padding(.top, Spacing.l)
+                }
+                .padding(.top, Spacing.s)
+            }
+            .contentMargins(.bottom, Spacing.tabBarClearance + 20, for: .scrollContent)
+            .background(.paper)
+            .overlay(alignment: .bottom) { floatingButtons }
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: HomeRoute.self) { route in
+                switch route {
+                case .pin(let pin):
+                    PinDetailView(pin: pin)
+                case .pinlist(let category):
+                    PinlistDetailView(scope: .category(category))
+                case .toSort:
+                    PinlistDetailView(scope: .toSort)
+                case .search:
+                    SearchView()
+                case .profile:
+                    ProfileView()
+                }
+            }
+        }
+        .sheet(isPresented: $showNewPinlist) {
+            CategoryEditorView(category: nil) { created in
+                setFilter(.pinlist(created.id))
+            }
+        }
+        .sheet(item: $editing) { category in
+            CategoryEditorView(category: category)
+        }
+        .confirmationDialog("Supprimer « \(deleting?.name ?? "") » ?",
+                            isPresented: deleteDialogShown, titleVisibility: .visible,
+                            presenting: deleting) { category in
+            Button("Supprimer la Pinlist seulement", role: .destructive) {
+                delete(category, includingPins: false)
+            }
+            Button("Supprimer la Pinlist et ses \(countLabel(category.pinCount, "pin"))", role: .destructive) {
+                delete(category, includingPins: true)
+            }
+        } message: { _ in
+            Text("Si vous gardez les pins, ils passeront dans « À trier ».")
+        }
+        .alert("Position désactivée", isPresented: $showLocationDenied) {
+            Button("Ouvrir les Réglages") {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            Button("Annuler", role: .cancel) {}
+        } message: {
+            Text("Pour classer vos pins du plus proche au plus lointain, Pinpin a besoin de votre position. Autorisez-la dans Réglages › Pinpin › Position.")
+        }
+        .task { location.start() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { location.start() } else { location.stop() }
+        }
+        .onChange(of: categories.map(\.id)) { _, ids in
+            // Pinlist supprimée : retour à « Tout ».
+            if case .pinlist(let id) = filter, !ids.contains(id) { setFilter(.all) }
+        }
+    }
+
+    // MARK: En-tête
+
+    private var header: some View {
+        HStack(spacing: Spacing.m) {
+            Image("Logo")
+                .resizable()
+                .scaledToFit()
+                .frame(height: 34)
+                .accessibilityLabel("Pinpin")
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            RoundButton(systemImage: "person", size: 50, accessibilityLabel: "Mon profil et mes badges") {
+                path.append(.profile)
+            }
+            RoundButton(systemImage: "magnifyingglass", size: 50, accessibilityLabel: "Rechercher") {
+                path.append(.search)
+            }
+        }
+    }
+
+    // MARK: Contenu
+
+    @ViewBuilder
+    private var content: some View {
+        if let category = selectedCategory {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                PinlistBanner(category: category, pins: visiblePins) {
+                    navigation.showOnMap(category)
+                }
+                pinlistBar(category)
+                if visiblePins.isEmpty {
+                    Text("Le premier pin se posera ici.")
+                        .pinFont(.boardBody)
+                        .foregroundStyle(.muted)
+                        .padding(.top, Spacing.l)
+                } else {
+                    grid(showToSort: false)
+                }
+            }
+        } else if pins.isEmpty {
+            emptyBoard
+        } else {
+            grid(showToSort: toSortCount > 0)
+        }
+    }
+
+    private func grid(showToSort: Bool) -> some View {
+        MasonryLayout(columns: 2, spacing: Board.gap) {
+            if showToSort {
+                Button {
+                    path.append(.toSort)
+                } label: {
+                    ToSortCard(count: toSortCount)
+                }
+                .buttonStyle(BoardCardButtonStyle())
+                .transition(.opacity)
+            }
+            ForEach(visiblePins) { pin in
+                Button {
+                    path.append(.pin(pin))
+                } label: {
+                    BoardPinCard(pin: pin, distance: distanceText(for: pin))
+                }
+                .buttonStyle(BoardCardButtonStyle())
+                .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            }
+        }
+    }
+
+    private func pinlistBar(_ category: PinCategory) -> some View {
+        HStack {
+            Text(countLabel(visiblePins.count, "pin"))
+                .pinFont(.boardBody)
+                .foregroundStyle(.muted)
+            Spacer()
+            Menu {
+                ShareLink(item: PinPackageFile(name: category.name,
+                                               package: PinPackage(pins: visiblePins, categories: [category])),
+                          preview: SharePreview(category.name)) {
+                    Label("Avec un ami Pinpin", systemImage: "square.and.arrow.up")
+                }
+                ShareLink(item: SharedText(text: ShareText.text(title: category.name, pins: visiblePins)),
+                          preview: SharePreview(category.name)) {
+                    Label("En liens Plans", systemImage: "link")
+                }
+            } label: {
+                Label("Partager", systemImage: "square.and.arrow.up")
+                    .pinFont(.bodyStrong)
+                    .foregroundStyle(.ink)
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: Spacing.tapTarget)
+                    .background(.white, in: Capsule())
+            }
+        }
+    }
+
+    private var emptyBoard: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            Text("Votre board est vide.")
+                .pinFont(.cardName)
+                .foregroundStyle(.ink)
+            Text("Touchez le bouton jaune pour épingler l'endroit où vous êtes. Chaque pin devient une carte ici.")
+                .pinFont(.boardBody)
+                .foregroundStyle(.muted)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.white, in: RoundedRectangle(cornerRadius: Board.radius, style: .continuous))
+    }
+
+    // MARK: Boutons flottants
+
+    private var floatingButtons: some View {
+        HStack(spacing: 28) {
+            RoundButton(systemImage: "map", size: 56, accessibilityLabel: "Carte") {
+                navigation.showOnMap(selectedCategory)
+            }
+            Button {
+                launch.requestNewPin()
+            } label: {
+                BrandPinMark(width: 42)
+                    .foregroundStyle(Color.ink)
+                    .frame(width: 84, height: 84)
+                    .background(.pinYellow, in: Circle())
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.8), lineWidth: 4))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Nouveau pin")
+            Button(action: toggleNearMe) {
+                Image(systemName: "location")
+                    .font(.system(size: 20, weight: .regular))
+                    .foregroundStyle(nearMe ? Color.white : Color.ink)
+                    .frame(width: 56, height: 56)
+                    .background(nearMe ? Color.ink : Color.white, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Près de moi")
+            .accessibilityAddTraits(nearMe ? .isSelected : [])
+        }
+        .padding(.bottom, Spacing.s)
+        .frame(maxWidth: .infinity)
+        .background(alignment: .bottom) {
+            // Fondu : les cartes passent doucement sous les boutons.
+            LinearGradient(colors: [Color.paper.opacity(0), Color.paper], startPoint: .top, endPoint: .bottom)
+                .frame(height: 150)
+                .ignoresSafeArea(edges: .bottom)
+                .allowsHitTesting(false)
+        }
+    }
+
+    // MARK: Actions
+
+    private var filterBinding: Binding<BoardFilter> {
+        Binding(get: { filter }, set: { setFilter($0) })
+    }
+
+    /// Change de Pinlist : les cartes se réorganisent en douceur (sans animation si réduite).
+    private func setFilter(_ newValue: BoardFilter) {
+        guard newValue != filter else { return }
+        if reduceMotion {
+            filter = newValue
+        } else {
+            withAnimation(.spring(duration: 0.45, bounce: 0.12)) { filter = newValue }
+        }
+    }
+
+    private func toggleNearMe() {
+        switch location.status {
+        case .notDetermined:
+            location.requestAccess()
+            nearMe = true
+        case .denied, .restricted:
+            showLocationDenied = true
+        default:
+            location.start()
+            if reduceMotion {
+                nearMe.toggle()
+            } else {
+                withAnimation(.spring(duration: 0.45, bounce: 0.12)) { nearMe.toggle() }
+            }
+        }
+    }
+
+    private func distanceText(for pin: Pin) -> String? {
+        DistanceText.from(location.location, to: pin)
+    }
+
+    private var deleteDialogShown: Binding<Bool> {
+        Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })
+    }
+
+    private func delete(_ category: PinCategory, includingPins: Bool) {
+        if includingPins { (category.pins ?? []).forEach { context.delete($0) } }
+        if selectedCategory?.id == category.id { setFilter(.all) }
+        context.delete(category)
+        try? context.save()
+    }
+}
+
+/// Léger enfoncement au toucher, sans changer de couleur.
+struct BoardCardButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+// MARK: - Onglets de Pinlists
+
+/// Tout, les Pinlists créées, les cinq d'origine, puis « + ». Appui long : modifier, voir sur la carte, supprimer.
+struct BoardTabs: View {
+    let lists: [PinCategory]
+    @Binding var selection: BoardFilter
+    let onNew: () -> Void
+    let onEdit: (PinCategory) -> Void
+    let onShowOnMap: (PinCategory) -> Void
+    let onDelete: (PinCategory) -> Void
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 22) {
+                    tab(title: "Tout", filter: .all, circle: .pinGreen, wedge: .pinYellow)
+                        .id(BoardFilter.all)
+                    ForEach(lists) { category in
+                        tab(title: category.name, filter: .pinlist(category.id),
+                            circle: Color(hex: category.colorHex), wedge: .ink)
+                            .id(BoardFilter.pinlist(category.id))
+                            .contextMenu {
+                                Button { onEdit(category) } label: {
+                                    Label("Modifier la Pinlist", systemImage: "pencil")
+                                }
+                                Button { onShowOnMap(category) } label: {
+                                    Label("Voir sur la carte", systemImage: "map")
+                                }
+                                Button(role: .destructive) { onDelete(category) } label: {
+                                    Label("Supprimer la Pinlist", systemImage: "trash")
+                                }
+                            }
+                    }
+                    Button(action: onNew) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 20, weight: .regular))
+                            .foregroundStyle(.ink)
+                            .frame(width: Spacing.tapTarget, height: Spacing.tapTarget)
+                            .background(.white, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Nouvelle Pinlist")
+                }
+                .padding(.horizontal, Board.margin)
+            }
+            .onChange(of: selection) { _, newValue in
+                withAnimation { proxy.scrollTo(newValue, anchor: .center) }
+            }
+        }
+    }
+
+    private func tab(title: String, filter: BoardFilter, circle: Color, wedge: Color) -> some View {
+        let isSelected = selection == filter
+        return Button {
+            selection = filter
+        } label: {
+            HStack(spacing: Spacing.s) {
+                if isSelected {
+                    TwoToneMark(circle: circle, wedge: wedge, width: 32)
+                        .transition(.scale.combined(with: .opacity))
+                }
+                Text(title)
+                    .pinFont(.tab)
+                    .foregroundStyle(isSelected ? Color.ink : Color.muted.opacity(0.75))
+                    .lineLimit(1)
+            }
+            .frame(minHeight: Spacing.tapTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+#if DEBUG
+#Preview("Board") {
+    BoardView()
+        .environmentObject(AppNavigation())
+        .environmentObject(BadgeCenter())
+        .environmentObject(PinLaunchRequest.shared)
+        .modelContainer(PreviewData.container)
+}
+#endif

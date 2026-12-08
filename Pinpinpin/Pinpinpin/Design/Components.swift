@@ -249,57 +249,6 @@ struct ClusterMarker: View {
     }
 }
 
-// MARK: - Barre d'onglets flottante
-
-enum AppTab {
-    case map, pinlists
-}
-
-struct FloatingTabBar: View {
-    @Binding var selection: AppTab
-    let onPin: () -> Void
-
-    var body: some View {
-        HStack(spacing: Spacing.s) {
-            tab(.map, title: "Carte", systemImage: "map")
-            Button(action: onPin) {
-                PinGlyph(size: 24)
-                    .foregroundStyle(.ink)
-                    .frame(width: 56, height: 56)
-                    .background(.pinYellow, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Nouveau pin")
-            tab(.pinlists, title: "Pinlists", systemImage: "list.bullet")
-        }
-        .padding(.horizontal, Spacing.s)
-        .frame(width: 260, height: 64)
-        .background(.ink, in: Capsule())
-        .shadow(color: .black.opacity(0.2), radius: 16, y: 8)
-    }
-
-    private func tab(_ tab: AppTab, title: String, systemImage: String) -> some View {
-        let isSelected = selection == tab
-        return Button {
-            selection = tab
-        } label: {
-            VStack(spacing: 2) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .regular))
-                Text(title)
-                    .font(.system(size: 11, weight: .medium))
-            }
-            .foregroundStyle(isSelected ? Color.card : Color.mutedOnDark)
-            .frame(maxWidth: .infinity)
-            .frame(height: 48)
-            .background(isSelected ? Color.inkRaised : Color.clear, in: Capsule())
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
 // MARK: - Vignette de pin
 
 /// Carré arrondi : la photo du pin, sinon l'icône de sa Pinlist.

@@ -21,8 +21,10 @@ extension ShapeStyle where Self == Color {
     static var lilac: Color { Color(hex: "#D9B8F3") }
     /// Teinte douce vert-jaune.
     static var lime: Color { Color(hex: "#DFF37D") }
-    /// Texte principal, barre d'onglets, boutons sombres.
+    /// Texte principal, boutons principaux, carte « à trier ».
     static var ink: Color { Color(hex: "#292B2D") }
+    /// Texte posé sur l'orange et le vert.
+    static var inkDeep: Color { Color(hex: "#17181A") }
     /// Onglet actif dans la barre d'onglets.
     static var inkRaised: Color { Color(hex: "#3E4145") }
     /// Fond des écrans.
@@ -50,10 +52,10 @@ enum PinlistPalette {
         "#292B2D", "#FFF1A1", "#C3E6CE", "#EDDDF9", "#C9CFF1", "#F8C5B6",
     ]
 
-    /// Couleurs foncées sur lesquelles le texte passe en `card` (clair).
-    private static let darkColors: Set<String> = [
-        "#00983A", "#4558C8", "#EE5E37", "#292B2D",
-    ]
+    /// Couleurs foncées sur lesquelles le texte passe en blanc.
+    private static let darkColors: Set<String> = ["#4558C8", "#292B2D"]
+    /// Couleurs vives sur lesquelles le texte passe en `inkDeep` (#17181A).
+    private static let deepInkColors: Set<String> = ["#EE5E37", "#00983A"]
 
     /// Les 12 icônes proposées (SF Symbols, trait régulier).
     /// « mappin » est dessiné avec le picto Pinpin (voir `PinlistSymbol`).
@@ -66,6 +68,7 @@ enum PinlistPalette {
     static func foreground(on hex: String) -> Color {
         let key = hex.uppercased()
         if darkColors.contains(key) { return .card }
+        if deepInkColors.contains(key) { return .inkDeep }
         if colors.contains(key) { return .ink }
         // Couleur hors palette (anciennes données) : on se fie à la luminance.
         let (r, g, b) = Color.components(hex: hex)
@@ -148,6 +151,16 @@ enum PinFont {
     case secondary
     /// Repères et étiquettes en SF Mono, 12 pt (à poser en `muted`).
     case label
+    /// Board : onglets de Pinlist, 26 pt medium.
+    case tab
+    /// Board : nom en grand sur une carte « plan », 24 pt medium.
+    case cardName
+    /// Board : texte d'une carte « note », 20 pt.
+    case noteCard
+    /// Board : pastilles des cartes, 12 pt semibold.
+    case pill
+    /// Board : texte courant, 16 pt.
+    case boardBody
 
     fileprivate var size: CGFloat {
         switch self {
@@ -162,15 +175,22 @@ enum PinFont {
         case .subtitle: 15
         case .secondary: 13
         case .label: 12
+        case .tab: 26
+        case .cardName: 24
+        case .noteCard: 20
+        case .pill: 12
+        case .boardBody: 16
         }
     }
 
     fileprivate var weight: Font.Weight {
         switch self {
         case .screenTitle, .coverTitle, .pinTitle, .previewTitle, .cardTitle, .sheetTitle,
-             .body, .subtitle, .secondary, .label:
+             .body, .subtitle, .secondary, .label, .noteCard, .boardBody:
             .regular
-        case .bodyStrong:
+        case .tab, .cardName:
+            .medium
+        case .bodyStrong, .pill:
             .semibold
         }
     }
@@ -183,6 +203,7 @@ enum PinFont {
     fileprivate var trackingRatio: CGFloat {
         switch self {
         case .screenTitle, .coverTitle, .pinTitle, .previewTitle, .cardTitle, .sheetTitle: -0.025
+        case .tab, .cardName: -0.015
         default: 0
         }
     }
@@ -190,7 +211,10 @@ enum PinFont {
     fileprivate var textStyle: Font.TextStyle {
         switch self {
         case .screenTitle, .coverTitle, .pinTitle: .largeTitle
-        case .previewTitle, .cardTitle: .title
+        case .previewTitle, .cardTitle, .tab: .title
+        case .cardName, .noteCard: .title3
+        case .pill: .caption
+        case .boardBody: .body
         case .sheetTitle: .title2
         case .body, .bodyStrong: .body
         case .subtitle: .subheadline
@@ -238,6 +262,16 @@ enum Radius {
     static let sheet: CGFloat = 34
 }
 
+/// Mesures du board (maquettes « boards », écran de 390 × 844).
+enum Board {
+    /// Marges latérales.
+    static let margin: CGFloat = 16
+    /// Espace entre les cartes.
+    static let gap: CGFloat = 10
+    /// Coins des cartes.
+    static let radius: CGFloat = 26
+}
+
 enum Spacing {
     static let xs: CGFloat = 4
     static let s: CGFloat = 8
@@ -249,8 +283,8 @@ enum Spacing {
     static let screen: CGFloat = 20
     /// Taille minimale d'un bouton rond.
     static let tapTarget: CGFloat = 44
-    /// Hauteur réservée en bas des écrans pour la barre d'onglets flottante.
-    static let tabBarClearance: CGFloat = 110
+    /// Hauteur réservée en bas des écrans pour les boutons flottants du board.
+    static let tabBarClearance: CGFloat = 120
 }
 
 /// Accord « pin / pins » à la française (0 et 1 au singulier).

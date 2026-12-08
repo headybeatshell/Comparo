@@ -13,6 +13,9 @@ final class PinCategory {
     var createdAt: Date = Date()
     /// Valeur brute de `PinlistVisibility` (« private », « shared », « public »).
     var visibilityRaw: String = PinlistVisibility.private.rawValue
+    /// Clé des cinq Pinlists d'origine (« restos », « bars », « nature », « a_voir », « shopping »),
+    /// `nil` pour une Pinlist créée par l'utilisateur. Ne change pas si la Pinlist est renommée.
+    var originKey: String?
 
     /// Supprimer une Pinlist ne supprime pas ses pins (ils passent dans « À trier »).
     @Relationship(deleteRule: .nullify, inverse: \Pin.category)
@@ -77,13 +80,20 @@ enum PinlistVisibility: String, CaseIterable, Identifiable {
 }
 
 enum DefaultCategories {
-    private static let defaults: [(name: String, symbol: String, color: String)] = [
-        ("Restos", "fork.knife", "#F8C5B6"),
-        ("Bars", "wineglass", "#D9B8F3"),
-        ("Nature", "leaf", "#DFF37D"),
-        ("À voir", "binoculars", "#4558C8"),
-        ("Shopping", "bag", "#FFDE00"),
+    /// Les cinq Pinlists d'origine, dans l'ordre du board.
+    static let defaults: [(key: String, name: String, symbol: String, color: String)] = [
+        ("restos", "Restos", "fork.knife", "#EE5E37"),
+        ("bars", "Bars", "wineglass", "#D9B8F3"),
+        ("nature", "Nature", "leaf", "#DFF37D"),
+        ("a_voir", "À voir", "binoculars", "#4558C8"),
+        ("shopping", "Shopping", "bag", "#FFDE00"),
     ]
+
+    /// Rang d'une Pinlist d'origine dans le board (nil pour une Pinlist créée).
+    static func order(of key: String?) -> Int? {
+        guard let key else { return nil }
+        return defaults.firstIndex { $0.key == key }
+    }
 
     /// Couleurs des Pinlists par défaut dans la charte précédente (Pinpinpin).
     private static let legacyDefaults: [String: String] = [
@@ -99,10 +109,13 @@ enum DefaultCategories {
         UserDefaults.standard.set(true, forKey: key)
         UserDefaults.standard.set(true, forKey: paletteKey)
         UserDefaults.standard.set(true, forKey: pinpinPaletteKey)
+        UserDefaults.standard.set(true, forKey: originsKey)
         guard (try? context.fetchCount(FetchDescriptor<PinCategory>())) == 0 else { return }
 
         for item in defaults {
-            context.insert(PinCategory(name: item.name, symbol: item.symbol, colorHex: item.color))
+            let category = PinCategory(name: item.name, symbol: item.symbol, colorHex: item.color)
+            category.originKey = item.key
+            context.insert(category)
         }
         try? context.save()
     }
@@ -151,5 +164,28 @@ enum DefaultCategories {
             }
         }
         try? context.save()
+    }
+
+    private static let originsKey = "didMarkOriginalPinlists"
+
+    /// Une seule fois (version « boards ») : reconnaît les cinq Pinlists d'origine à leur nom,
+    /// les marque pour de bon (`originKey`) et leur donne les couleurs du board.
+    /// Ne supprime rien et ne touche pas aux Pinlists créées par l'utilisateur.
+    @MainActor
+    static func markOriginalsIfNeeded(in context: ModelContext) {
+        guard !UserDefaults.standard.bool(forKey: originsKey) else { return }
+        guard let categories = try? context.fetch(FetchDescriptor<PinCategory>(sortBy: [SortDescriptor(\.createdAt)]))
+        else { return }
+
+        for item in defaults where !categories.contains(where: { $0.originKey == item.key }) {
+            // En cas de doublon de nom, la plus ancienne est l'originale.
+            guard let match = categories.first(where: {
+                $0.originKey == nil && $0.name.compare(item.name, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+            }) else { continue }
+            match.originKey = item.key
+            match.colorHex = item.color
+        }
+        try? context.save()
+        UserDefaults.standard.set(true, forKey: originsKey)
     }
 }

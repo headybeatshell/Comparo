@@ -12,8 +12,10 @@ enum PreviewData {
         let context = container.mainContext
         let base = CLLocationCoordinate2D(latitude: 48.91647, longitude: 2.27720)
 
-        func pinlist(_ name: String, _ symbol: String, _ color: String, daysAgo: Double) -> PinCategory {
+        func pinlist(_ name: String, _ symbol: String, _ color: String, daysAgo: Double,
+                     key: String? = nil) -> PinCategory {
             let category = PinCategory(name: name, symbol: symbol, colorHex: color)
+            category.originKey = key
             category.createdAt = .now.addingTimeInterval(-daysAgo * 86_400)
             context.insert(category)
             return category
@@ -29,11 +31,11 @@ enum PreviewData {
             context.insert(pin)
         }
 
-        let restos = pinlist("Restos", "fork.knife", "#F8C5B6", daysAgo: 30)
-        let bars = pinlist("Bars", "wineglass", "#D9B8F3", daysAgo: 29)
-        let nature = pinlist("Nature", "leaf", "#DFF37D", daysAgo: 28)
-        _ = pinlist("À voir", "binoculars", "#4558C8", daysAgo: 27)
-        let shopping = pinlist("Shopping", "bag", "#FFDE00", daysAgo: 26)
+        let restos = pinlist("Restos", "fork.knife", "#EE5E37", daysAgo: 30, key: "restos")
+        let bars = pinlist("Bars", "wineglass", "#D9B8F3", daysAgo: 29, key: "bars")
+        let nature = pinlist("Nature", "leaf", "#DFF37D", daysAgo: 28, key: "nature")
+        _ = pinlist("À voir", "binoculars", "#4558C8", daysAgo: 27, key: "a_voir")
+        let shopping = pinlist("Shopping", "bag", "#FFDE00", daysAgo: 26, key: "shopping")
 
         pin("Le Petit Bouillon", restos, minutesAgo: 9_000, dLat: 0.002, dLon: -0.003, tags: ["pas cher", "terrasse"])
         pin("Le Comptoir", bars, minutesAgo: 8_000, dLat: 0.003, dLon: -0.004, tags: ["terrasse"])

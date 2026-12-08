@@ -1,14 +1,15 @@
 import SwiftUI
 import UIKit
 
-/// État de navigation partagé entre les onglets (« Voir sur la carte » depuis une Pinlist…).
+/// État de navigation partagé (« Voir sur la carte » depuis une Pinlist…).
 @MainActor
 final class AppNavigation: ObservableObject {
-    @Published var tab: AppTab = .pinlists
+    /// Carte plein écran, ouverte par le bouton carte du board.
+    @Published var isMapPresented = false
     /// Pinlist filtrée sur la carte (nil = tous les pins).
     @Published var mapFilterID: UUID?
 
-    /// Nombre d'écrans affichés qui masquent la barre d'onglets (fiche pin…).
+    /// Nombre d'écrans affichés qui masquent les boutons flottants (fiche pin…).
     @Published private var tabBarHideRequests = 0
 
     var isTabBarHidden: Bool { tabBarHideRequests > 0 }
@@ -21,9 +22,9 @@ final class AppNavigation: ObservableObject {
         tabBarHideRequests = max(0, tabBarHideRequests - 1)
     }
 
-    func showOnMap(_ category: PinCategory) {
-        mapFilterID = category.id
-        tab = .map
+    func showOnMap(_ category: PinCategory?) {
+        mapFilterID = category?.id
+        isMapPresented = true
     }
 }
 

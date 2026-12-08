@@ -37,6 +37,7 @@ struct ProfileView: View {
                     .foregroundStyle(.muted)
                     .padding(.top, Spacing.l)
                 QuickSaveOption()
+                backupButton
             }
             .padding(.horizontal, Spacing.screen)
             .padding(.top, Spacing.s)
@@ -48,6 +49,36 @@ struct ProfileView: View {
             await badges.checkInstalledWidgets()
             badges.refresh(pins: pins)
         }
+    }
+
+    /// Sauvegarde de tous les pins et Pinlists dans un fichier Pinpin (à garder dans Fichiers).
+    /// Rouvrir ce fichier réimporte ce qui manque, sans doublons.
+    private var backupButton: some View {
+        ShareLink(item: PinPackageFile(name: "Sauvegarde Pinpin",
+                                       package: PinPackage(pins: pins, categories: categories)),
+                  preview: SharePreview("Sauvegarde Pinpin")) {
+            HStack(spacing: Spacing.m) {
+                Image(systemName: "externaldrive")
+                    .font(.system(size: 18, weight: .regular))
+                    .foregroundStyle(.card)
+                    .frame(width: 40, height: 40)
+                    .background(.ink, in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Sauvegarder tous mes pins")
+                        .pinFont(.bodyStrong)
+                        .foregroundStyle(.ink)
+                    Text("\(countLabel(pins.count, "pin")) et \(countLabel(categories.count, "Pinlist")), dans un fichier à garder dans Fichiers.")
+                        .pinFont(.subtitle)
+                        .foregroundStyle(.muted)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(Spacing.m)
+            .background(.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(pins.isEmpty && categories.isEmpty)
     }
 
     private var topBar: some View {

@@ -30,6 +30,7 @@ struct RootView: View {
                 DefaultCategories.migrateToBrandPaletteIfNeeded(in: context)
                 DefaultCategories.migrateToPinpinPaletteIfNeeded(in: context)
                 DefaultCategories.seedIfNeeded(in: context)
+                DefaultCategories.markOriginalsIfNeeded(in: context)
                 await refreshBadges()
             }
             .modifier(BadgeTriggers(pinCount: pins.count, pinlistCount: categories.count) {
@@ -49,32 +50,17 @@ struct RootView: View {
         badges.refresh(pins: pins)
     }
 
-    /// Les deux onglets restent en mémoire (position de la carte, navigation).
+    /// Le board est l'accueil ; la carte s'ouvre par-dessus, en plein écran.
     private var tabs: some View {
-        ZStack {
-            PinMapView()
-                .opacity(navigation.tab == .map ? 1 : 0)
-                .allowsHitTesting(navigation.tab == .map)
-                .accessibilityHidden(navigation.tab != .map)
-            HomeView()
-                .opacity(navigation.tab == .pinlists ? 1 : 0)
-                .allowsHitTesting(navigation.tab == .pinlists)
-                .accessibilityHidden(navigation.tab != .pinlists)
-        }
-        .overlay(alignment: .bottom) {
-            if !navigation.isTabBarHidden {
-                FloatingTabBar(selection: $navigation.tab) {
-                    launch.requestNewPin()
-                }
-                .padding(.bottom, 28)
-                .frame(maxHeight: .infinity, alignment: .bottom)
-                .ignoresSafeArea(edges: .bottom)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+        BoardView()
+            .fullScreenCover(isPresented: $navigation.isMapPresented) {
+                PinMapView(onClose: { navigation.isMapPresented = false })
+                    .environmentObject(navigation)
+                    .environmentObject(badges)
+                    .environmentObject(launch)
             }
-        }
-        .animation(.easeInOut(duration: 0.25), value: navigation.isTabBarHidden)
-        .overlay(alignment: .top) { badgeToast }
-        .animation(.spring(duration: 0.35), value: badges.announced)
+            .overlay(alignment: .top) { badgeToast }
+            .animation(.spring(duration: 0.35), value: badges.announced)
     }
 
     @ViewBuilder

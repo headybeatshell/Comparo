@@ -6,6 +6,10 @@ struct PinpinMarkShape: Shape {
     /// Proportion largeur / hauteur du picto.
     static let aspectRatio: CGFloat = 12.24 / 7.33
 
+    enum Part { case all, circle, wedge }
+    /// Partie à dessiner (le rond et la pointe peuvent avoir deux couleurs).
+    var part: Part = .all
+
     func path(in rect: CGRect) -> Path {
         let sx = rect.width / 12.24
         let sy = rect.height / 7.33
@@ -14,7 +18,10 @@ struct PinpinMarkShape: Shape {
         }
         var path = Path()
         // Le rond.
-        path.addEllipse(in: CGRect(x: rect.minX, y: rect.minY, width: 7.32 * sx, height: 7.32 * sy))
+        if part != .wedge {
+            path.addEllipse(in: CGRect(x: rect.minX, y: rect.minY, width: 7.32 * sx, height: 7.32 * sy))
+        }
+        guard part != .circle else { return path }
         // La pointe : sommet à gauche, bord arrondi à droite.
         path.move(to: p(7.33, 3.78))
         path.addLine(to: p(11.63, 1.41))
