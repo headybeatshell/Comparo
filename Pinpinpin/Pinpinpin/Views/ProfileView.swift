@@ -38,6 +38,7 @@ struct ProfileView: View {
                     .foregroundStyle(.muted)
                     .padding(.top, Spacing.l)
                 QuickSaveOption()
+                LockScreenSortTest()
                 backupButton
             }
             .padding(.horizontal, Spacing.screen)
@@ -137,6 +138,77 @@ struct QuickSaveOption: View {
         }
         .padding(Spacing.l)
         .background(.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+    }
+}
+
+// MARK: - Essai « Ranger depuis l'écran verrouillé »
+
+/// Active l'activité « C'est pinné » après un Pin express, et montre le journal de l'essai.
+struct LockScreenSortTest: View {
+    @AppStorage(SortActivitySettings.enabledKey) private var isEnabled = false
+    @AppStorage(QuickSaveSettings.enabledKey) private var quickSaveEnabled = false
+    @State private var entries: [String] = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            Toggle(isOn: $isEnabled) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Ranger depuis l'écran verrouillé")
+                        .pinFont(.bodyStrong)
+                        .foregroundStyle(.ink)
+                    Text("Essai")
+                        .pinFont(.label)
+                        .foregroundStyle(.muted)
+                }
+            }
+            .tint(.pinGreen)
+            Text(quickSaveEnabled
+                 ? "Après un Pin express, l'écran verrouillé affiche « C'est pinné » et des pastilles pour ranger le pin. Chaque étape est notée ci-dessous."
+                 : "Activez d'abord Pin express juste au-dessus.")
+                .pinFont(.subtitle)
+                .foregroundStyle(.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            if isEnabled {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("Journal")
+                            .pinFont(.label)
+                            .foregroundStyle(.muted)
+                        Spacer()
+                        if !entries.isEmpty {
+                            ShareLink(item: entries.joined(separator: "\n")) {
+                                Text("Partager").pinFont(.subtitle)
+                            }
+                            Button("Effacer") {
+                                TestLog.clear()
+                                entries = []
+                            }
+                            .pinFont(.subtitle)
+                            .padding(.leading, Spacing.s)
+                        }
+                    }
+                    if entries.isEmpty {
+                        Text("Rien pour l'instant. Verrouillez l'iPhone, touchez Pin express, puis une pastille.")
+                            .pinFont(.secondary)
+                            .foregroundStyle(.muted)
+                    } else {
+                        ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
+                            Text(entry)
+                                .pinFont(.secondary)
+                                .foregroundStyle(.ink)
+                                .textSelection(.enabled)
+                        }
+                    }
+                }
+                .padding(.top, Spacing.xs)
+            }
+        }
+        .padding(Spacing.l)
+        .background(.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .task { entries = TestLog.entries }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            entries = TestLog.entries
+        }
     }
 }
 

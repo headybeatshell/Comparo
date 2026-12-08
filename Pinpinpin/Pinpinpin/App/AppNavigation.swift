@@ -8,6 +8,8 @@ final class AppNavigation: ObservableObject {
     @Published var isMapPresented = false
     /// Pinlist filtrée sur la carte (nil = tous les pins).
     @Published var mapFilterID: UUID?
+    /// Demande d'ouverture de la pile « À trier » (activité de l'écran verrouillé), traitée par le board.
+    @Published var isSortRequested = false
 
     /// Nombre d'écrans affichés qui masquent les boutons flottants (fiche pin…).
     @Published private var tabBarHideRequests = 0

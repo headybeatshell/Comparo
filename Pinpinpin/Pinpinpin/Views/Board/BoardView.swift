@@ -138,6 +138,13 @@ struct BoardView: View {
             Text("Pour vous situer sur la carte, Pinpin a besoin de votre position. Autorisez-la dans Réglages › Pinpin › Position.")
         }
         .task { location.start() }
+        .onChange(of: navigation.isSortRequested) { _, requested in
+            // Activité « C'est pinné » touchée : la pile « À trier ».
+            guard requested else { return }
+            navigation.isSortRequested = false
+            showsMap = false
+            path = [.toSort]
+        }
         .onChange(of: navigation.isMapPresented) { _, requested in
             // « Voir sur la carte » (appui long sur une Pinlist…) : la carte, filtrée.
             guard requested else { return }

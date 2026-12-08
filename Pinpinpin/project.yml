@@ -59,6 +59,7 @@ targets:
         UIRequiresFullScreen: true
         NSCameraUsageDescription: "Pinpin utilise l'appareil photo pour ajouter une photo à vos pins."
         NSLocationWhenInUseUsageDescription: "Pinpin utilise votre position pour épingler l'endroit où vous vous trouvez."
+        NSSupportsLiveActivities: true
         LSSupportsOpeningDocumentsInPlace: false
         CFBundleURLTypes:
           - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)

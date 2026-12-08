@@ -78,6 +78,10 @@ struct RootView: View {
                 BadgeEvent.usedWidget.record()
                 launch.requestNewPin()
             }
+            // pinpinpin://sort — en touchant l'activité « C'est pinné »
+            if url.host() == "sort" {
+                navigation.isSortRequested = true
+            }
             return
         }
         guard url.isFileURL else { return }

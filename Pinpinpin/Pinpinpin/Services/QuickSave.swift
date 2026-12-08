@@ -5,6 +5,8 @@ import SwiftData
 @MainActor
 enum QuickSave {
     static func run() async throws {
+        let testing = SortActivityService.isEnabled
+        if testing { TestLog.add("Pin express lancé (\(SortActivityService.lockState)).") }
         guard UserDefaults.standard.bool(forKey: QuickSaveSettings.enabledKey) else {
             throw QuickSaveError.disabled
         }
@@ -12,6 +14,7 @@ enum QuickSave {
         case .authorizedWhenInUse, .authorizedAlways:
             break
         default:
+            if testing { TestLog.add("Position non autorisée.") }
             throw QuickSaveError.locationNotAuthorized
         }
 
@@ -20,14 +23,21 @@ enum QuickSave {
         defer { session.invalidate() }
 
         guard let location = await bestLocation() else {
+            if testing { TestLog.add("Position introuvable.") }
             throw QuickSaveError.noLocation
         }
+        if testing { TestLog.add("Position obtenue (± \(Int(location.horizontalAccuracy.rounded())) m).") }
         let address = await LocationService.address(for: location)
 
         let context = ModelContext(PinStore.container)
-        context.insert(Pin(coordinate: location.coordinate, address: address))
+        let pin = Pin(coordinate: location.coordinate, address: address)
+        context.insert(pin)
         try context.save()
         BadgeEvent.usedWidget.record()
+        if testing { TestLog.add("Pin enregistré dans « À trier ».") }
+
+        // Essai : l'activité « C'est pinné » pour ranger le pin depuis l'écran verrouillé.
+        SortActivityService.start(for: pin, in: context)
     }
 
     /// Première position précise (≤ 30 m), ou la meilleure obtenue en 10 secondes.
