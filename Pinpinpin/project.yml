@@ -11,8 +11,15 @@ options:
     icon:
       file: true
       buildPhase: resources
+    # Manifestes de confidentialité demandés par Apple (PrivacyInfo.xcprivacy).
+    xcprivacy:
+      file: true
+      buildPhase: resources
 settings:
   base:
+    # ⚠️ Identifiant unique de l'app (à choisir une fois pour toutes, ex. com.tonnom.pinpin).
+    # Le widget prend automatiquement « <identifiant>.widget ».
+    APP_BUNDLE_ID: com.example.pinpinpin
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
@@ -31,7 +38,7 @@ targets:
       - target: PinpinpinWidget
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.pinpinpin
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
         # Code réservé à l'app dans les fichiers partagés avec le widget (Pin express).
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) PINPINPIN_APP"
         # « AppIcon » : AppIcon.icon (plat, sans effet verre) sur iOS 26,
@@ -42,6 +49,8 @@ targets:
       path: Pinpinpin/Info.plist
       properties:
         CFBundleDisplayName: Pinpin
+        # L'app n'utilise que le chiffrement d'iOS (HTTPS) : pas de déclaration d'export à fournir.
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         # Pas de mode sombre pour l'instant (charte claire uniquement).
         UIUserInterfaceStyle: Light
@@ -52,10 +61,10 @@ targets:
         NSLocationWhenInUseUsageDescription: "Pinpin utilise votre position pour épingler l'endroit où vous vous trouvez."
         LSSupportsOpeningDocumentsInPlace: false
         CFBundleURLTypes:
-          - CFBundleURLName: com.example.pinpinpin
+          - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
             CFBundleURLSchemes: [pinpinpin]
         UTExportedTypeDeclarations:
-          - UTTypeIdentifier: com.example.pinpinpin.package
+          - UTTypeIdentifier: app.pinpin.package
             UTTypeDescription: Pins Pinpin
             UTTypeConformsTo: [public.json, public.data]
             UTTypeTagSpecification:
@@ -64,7 +73,7 @@ targets:
           - CFBundleTypeName: Pins Pinpin
             CFBundleTypeRole: Editor
             LSHandlerRank: Owner
-            LSItemContentTypes: [com.example.pinpinpin.package]
+            LSItemContentTypes: [app.pinpin.package]
   PinpinpinWidget:
     type: app-extension
     platform: iOS
@@ -73,7 +82,7 @@ targets:
       - path: Shared
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.pinpinpin.widget
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).widget
     info:
       path: PinpinpinWidget/Info.plist
       properties:

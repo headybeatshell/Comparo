@@ -43,7 +43,7 @@ open Pinpinpin.xcodeproj
 
 Dans Xcode :
 1. Cible **Pinpinpin** et **PinpinpinWidget** → *Signing & Capabilities* → choisis ton équipe (un compte Apple gratuit suffit pour tester sur ton iPhone).
-2. Si besoin, remplace `com.example` par ton propre préfixe dans `project.yml` (bundle IDs et type de fichier), puis relance `xcodegen`.
+2. Si besoin, change `APP_BUNDLE_ID` dans `project.yml` (identifiant unique de l'app), puis relance `xcodegen`.
 3. Lance sur ton iPhone.
 
 ### Ajouter le bouton sur l'écran verrouillé

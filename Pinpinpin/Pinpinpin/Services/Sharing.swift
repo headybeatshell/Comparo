@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 extension UTType {
     /// Fichier « .pinpinpin » (JSON) déclaré dans l'Info.plist.
-    static let pinpinpin = UTType(exportedAs: "com.example.pinpinpin.package")
+    static let pinpinpin = UTType(exportedAs: "app.pinpin.package")
 }
 
 // MARK: - Format d'échange
