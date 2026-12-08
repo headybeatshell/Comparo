@@ -28,9 +28,11 @@ struct PinImageCard: View {
     }
 
     var body: some View {
-        PinImageView(pin: pin, image: shownImage, small: false)
+        // Le cadre impose la taille ; l'image (en « remplir ») s'y loge sans élargir la fiche.
+        Color.clear
             .frame(maxWidth: .infinity)
             .frame(height: height)
+            .overlay { PinImageView(pin: pin, image: shownImage, small: false) }
             .clipShape(RoundedRectangle(cornerRadius: Board.radius, style: .continuous))
             .overlay(alignment: .bottom) {
                 if isPicking {

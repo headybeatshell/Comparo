@@ -190,9 +190,9 @@ struct SortCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PinImageView(pin: pin, image: pin.image, small: false)
-                .frame(maxWidth: .infinity)
-                .frame(maxHeight: .infinity)
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay { PinImageView(pin: pin, image: pin.image, small: false) }
                 .clipped()
                 .overlay(alignment: .bottom) {
                     LinearGradient(colors: [.white.opacity(0), .white], startPoint: .top, endPoint: .bottom)
