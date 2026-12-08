@@ -20,14 +20,15 @@ struct ProfileView: View {
                     .foregroundStyle(.ink)
                     .accessibilityAddTraits(.isHeader)
                 stats
-                OnboardingCard(done: badges.onboardingProgress,
-                               total: Badge.onboarding.count,
-                               next: badges.nextOnboardingBadge)
                 Text("Mes badges")
-                    .pinFont(.label)
-                    .foregroundStyle(.muted)
-                    .padding(.top, Spacing.s)
-                LazyVGrid(columns: columns, spacing: Spacing.l) {
+                    .pinFont(.boardTitle)
+                    .foregroundStyle(.ink)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, Spacing.l)
+                if let next = badges.nextBadge {
+                    NextBadgeCard(badge: next)
+                }
+                LazyVGrid(columns: columns, spacing: Spacing.xl) {
                     ForEach(Badge.allCases) { badge in
                         BadgeMedal(badge: badge, isUnlocked: badges.isUnlocked(badge))
                     }
@@ -162,55 +163,39 @@ struct StatTile: View {
     }
 }
 
-// MARK: - Parcours d'accueil
+// MARK: - Prochain badge
 
-struct OnboardingCard: View {
-    let done: Int
-    let total: Int
-    let next: Badge?
-
-    private var fraction: CGFloat {
-        total == 0 ? 0 : CGFloat(done) / CGFloat(total)
-    }
+struct NextBadgeCard: View {
+    let badge: Badge
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            HStack {
-                Text("Parcours d'accueil")
-                    .pinFont(.bodyStrong)
-                    .foregroundStyle(.card)
-                Spacer()
-                Text("\(done) / \(total)")
-                    .pinFont(.label)
-                    .foregroundStyle(.mutedOnDark)
-            }
-            Capsule()
-                .fill(.inkRaised)
-                .frame(height: 8)
-                .overlay(alignment: .leading) {
-                    GeometryReader { proxy in
-                        Capsule()
-                            .fill(.pinGreen)
-                            .frame(width: proxy.size.width * fraction)
-                    }
-                }
+        HStack(spacing: Spacing.l) {
+            Image(badge.imageName(unlocked: false))
+                .resizable()
+                .scaledToFit()
+                .frame(width: 104, height: 104)
                 .accessibilityHidden(true)
-            Text(nextText)
-                .pinFont(.subtitle)
-                .foregroundStyle(.mutedOnDark)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("Prochain badge")
+                    .pinFont(.subtitle)
+                    .foregroundStyle(.muted)
+                Text(badge.title)
+                    .pinFont(.cardName)
+                    .foregroundStyle(.ink)
+                Text(badge.summary)
+                    .pinFont(.subtitle)
+                    .foregroundStyle(.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
         }
-        .padding(Spacing.xl)
-        .background(.ink, in: RoundedRectangle(cornerRadius: Radius.pinlistCard, style: .continuous))
+        .padding(Spacing.l)
+        .background(.white, in: RoundedRectangle(cornerRadius: Board.radius, style: .continuous))
         .accessibilityElement(children: .combine)
-    }
-
-    private var nextText: String {
-        guard let next else { return "Parcours terminé. Bravo !" }
-        return "Prochain : \(next.hint) pour débloquer « \(next.title) »."
     }
 }
 
-// MARK: - Badge (pin's émaillé)
+// MARK: - Badge en 3D
 
 struct BadgeMedal: View {
     let badge: Badge
@@ -218,9 +203,12 @@ struct BadgeMedal: View {
 
     var body: some View {
         VStack(spacing: Spacing.s) {
-            medal
+            Image(badge.imageName(unlocked: isUnlocked))
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: 112)
             Text(badge.title)
-                .pinFont(isUnlocked ? .bodyStrong : .body)
+                .pinFont(isUnlocked ? .bodyStrong : .subtitle)
                 .foregroundStyle(isUnlocked ? Color.ink : Color.muted)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
@@ -229,71 +217,73 @@ struct BadgeMedal: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isUnlocked
-                            ? "\(badge.title), débloqué"
-                            : "\(badge.title), verrouillé. Pour l'obtenir : \(badge.hint).")
-    }
-
-    @ViewBuilder
-    private var medal: some View {
-        if isUnlocked {
-            // Émail de couleur, filet blanc, bord de couleur.
-            Image(systemName: badge.systemImage)
-                .font(.system(size: 24, weight: .regular))
-                .foregroundStyle(badge.onColor)
-                .frame(width: 68, height: 68)
-                .background(badge.color, in: Circle())
-                .overlay {
-                    Circle()
-                        .strokeBorder(.white, lineWidth: 3)
-                        .padding(4)
-                }
-                .shadow(color: badge.color.opacity(0.35), radius: 8, y: 4)
-        } else {
-            Image(systemName: badge.systemImage)
-                .font(.system(size: 22, weight: .regular))
-                .foregroundStyle(.muted)
-                .frame(width: 64, height: 64)
-                .background(Color.disabledFill, in: Circle())
-                .overlay {
-                    Circle()
-                        .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
-                        .foregroundStyle(Color.mutedOnDark)
-                }
-                .padding(2)
-        }
+                            ? "\(badge.title), débloqué. \(badge.summary)."
+                            : "\(badge.title), pas encore obtenu. Pour l'obtenir : \(badge.summary.lowercased()).")
     }
 }
 
-// MARK: - Bandeau « Badge débloqué »
+// MARK: - Écran « Nouveau badge »
 
-struct BadgeToast: View {
+/// Plein écran dans la couleur du badge, qui se balance doucement (immobile si les animations sont réduites).
+struct BadgeUnlockedView: View {
     let badge: Badge
+    let onContinue: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
+    @State private var swing = false
 
     var body: some View {
-        HStack(spacing: Spacing.m) {
-            Image(systemName: badge.systemImage)
-                .font(.system(size: 16, weight: .regular))
-                .foregroundStyle(badge.onColor)
-                .frame(width: 36, height: 36)
-                .background(badge.color, in: Circle())
-                .overlay(Circle().strokeBorder(.white, lineWidth: 2).padding(2))
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Badge débloqué")
-                    .pinFont(.label)
-                    .foregroundStyle(.mutedOnDark)
-                Text(badge.title)
+        VStack(spacing: 0) {
+            Spacer(minLength: Spacing.xl)
+            Image(badge.imageName(unlocked: true, small: false))
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: 320)
+                .padding(.horizontal, 40)
+                .rotationEffect(.degrees(reduceMotion ? 0 : (swing ? 4 : -4)), anchor: .center)
+                .offset(y: reduceMotion ? 0 : (swing ? -6 : 6))
+                .scaleEffect(appeared || reduceMotion ? 1 : 0.6)
+                .accessibilityHidden(true)
+            VStack(spacing: Spacing.s) {
+                Text("Nouveau badge")
                     .pinFont(.bodyStrong)
-                    .foregroundStyle(.card)
+                Text(badge.title)
+                    .font(.system(size: 46, weight: .medium))
+                    .tracking(-1)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                Text(badge.summary)
+                    .pinFont(.boardBody)
+                    .multilineTextAlignment(.center)
             }
-            Spacer(minLength: 0)
+            .foregroundStyle(badge.onColor)
+            .padding(.horizontal, Spacing.xl)
+            .padding(.top, Spacing.xxl)
+            Spacer(minLength: Spacing.xl)
+            Button(action: onContinue) {
+                Text("Continuer")
+                    .pinFont(.bodyStrong)
+                    .foregroundStyle(.ink)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 64)
+                    .background(.white, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, Board.margin)
+            .padding(.bottom, Spacing.s)
         }
-        .padding(10)
-        .padding(.trailing, 8)
-        .background(.ink, in: Capsule())
-        .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
-        .padding(.horizontal, Spacing.screen)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isStaticText)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(badge.color.ignoresSafeArea())
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .sensoryFeedback(.success, trigger: appeared)
+        .onAppear {
+            guard !reduceMotion else { appeared = true; return }
+            withAnimation(.spring(duration: 0.6, bounce: 0.35)) { appeared = true }
+            withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) { swing = true }
+        }
     }
 }
 

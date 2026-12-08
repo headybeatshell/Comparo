@@ -40,21 +40,61 @@ enum Badge: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Couleur d'émail : jaune, bleu et vert en alternance, comme le logo.
-    var color: Color {
+    /// Nom des images 3D (`badge-<nom>`, `-small`, `-a-debloquer`).
+    private var slug: String {
         switch self {
-        case .firstPin, .sharer, .regular: .pinYellow
-        case .alwaysReady, .pinpal, .globePinner: .pinBlue
-        case .tidy, .curious, .nightOwl: .pinGreen
+        case .firstPin: "premier-pin"
+        case .alwaysReady: "toujours-pret"
+        case .tidy: "bien-range"
+        case .sharer: "passeur"
+        case .pinpal: "pinpal"
+        case .curious: "curieux"
+        case .regular: "regulier"
+        case .globePinner: "globe-pinner"
+        case .nightOwl: "noctambule"
         }
     }
 
-    /// Couleur de l'icône posée sur l'émail (foncée sur le jaune).
-    var onColor: Color {
+    /// Image 3D : en couleur une fois débloqué, en pâte grise avant.
+    func imageName(unlocked: Bool, small: Bool = true) -> String {
+        unlocked ? "badge-\(slug)\(small ? "-small" : "")" : "badge-\(slug)-a-debloquer"
+    }
+
+    /// Couleur du fond du badge, reprise par l'écran « Nouveau badge ».
+    var colorHex: String {
         switch self {
-        case .firstPin, .sharer, .regular: .ink
-        default: .white
+        case .firstPin, .regular: "#D9B8F3"
+        case .alwaysReady, .nightOwl: "#4558C8"
+        case .tidy: "#DFF37D"
+        case .sharer, .globePinner: "#EE5E37"
+        case .pinpal: "#FFDE00"
+        case .curious: "#00983A"
         }
+    }
+
+    var color: Color { Color(hex: colorHex) }
+
+    /// Texte posé sur la couleur du badge.
+    var onColor: Color { PinlistPalette.foreground(on: colorHex) }
+
+    /// Ce que récompense le badge (« Partager un pin ou une Pinlist »).
+    var summary: String {
+        switch self {
+        case .firstPin: "Pinner son premier lieu"
+        case .alwaysReady: "Ajouter le widget à l'écran verrouillé"
+        case .tidy: "Créer sa première Pinlist"
+        case .sharer: "Partager un pin ou une Pinlist"
+        case .pinpal: "Ajouter un premier ami"
+        case .curious: "Suivre une Pinlist publique"
+        case .regular: "Pinner chaque semaine pendant un mois"
+        case .globePinner: "Pinner dans trois villes différentes"
+        case .nightOwl: "Pinner après minuit"
+        }
+    }
+
+    /// Badges qui attendent le serveur (amis, Pinlists publiques) : jamais proposés comme « prochain ».
+    var isComingSoon: Bool {
+        self == .pinpal || self == .curious
     }
 
     /// Ce qu'il faut faire pour le débloquer (« partager un pin »).
@@ -169,6 +209,12 @@ final class BadgeCenter: ObservableObject {
     /// Prochain badge du parcours d'accueil à débloquer.
     var nextOnboardingBadge: Badge? {
         Badge.onboarding.first { !isUnlocked($0) }
+    }
+
+    /// Prochain badge qu'on peut obtenir dès maintenant (parcours d'accueil d'abord).
+    var nextBadge: Badge? {
+        let order = Badge.onboarding + Badge.allCases.filter { !Badge.onboarding.contains($0) }
+        return order.first { !isUnlocked($0) && !$0.isComingSoon }
     }
 
     func refresh(pins: [Pin]) {

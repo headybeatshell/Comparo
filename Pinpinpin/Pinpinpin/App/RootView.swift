@@ -54,21 +54,20 @@ struct RootView: View {
     /// Le board est l'accueil ; la carte en est un mode (bouton carte, en bas à gauche).
     private var tabs: some View {
         BoardView()
-            .overlay(alignment: .top) { badgeToast }
-            .animation(.spring(duration: 0.35), value: badges.announced)
+            .overlay { badgeScreen }
+            .animation(.easeInOut(duration: 0.3), value: badges.announced)
     }
 
+    /// Un badge débloqué : écran plein dans sa couleur ; « Continuer » passe au suivant.
     @ViewBuilder
-    private var badgeToast: some View {
+    private var badgeScreen: some View {
         if let badge = badges.announced {
-            BadgeToast(badge: badge)
-                .padding(.top, Spacing.s)
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .onTapGesture { badges.dismissAnnouncement() }
-                .task(id: badge) {
-                    try? await Task.sleep(for: .seconds(3))
-                    badges.dismissAnnouncement()
-                }
+            BadgeUnlockedView(badge: badge) {
+                badges.dismissAnnouncement()
+            }
+            .id(badge)
+            .transition(.opacity)
+            .zIndex(1)
         }
     }
 

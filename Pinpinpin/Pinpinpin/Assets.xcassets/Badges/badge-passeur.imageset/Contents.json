@@ -1,0 +1,12 @@
+{
+  "images": [
+    {
+      "filename": "badge-passeur.png",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

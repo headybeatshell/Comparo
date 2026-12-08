@@ -1,0 +1,12 @@
+{
+  "images": [
+    {
+      "filename": "badge-toujours-pret.png",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
