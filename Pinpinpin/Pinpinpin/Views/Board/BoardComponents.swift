@@ -74,49 +74,125 @@ struct SeededGenerator: RandomNumberGenerator {
 
 // MARK: - Plan stylisé
 
-/// Plan dessiné (des rues, pas de vraies données cartographiques), dans la couleur de la Pinlist.
+/// Plan dessiné (des rues, pas de vraies données cartographiques), dans la couleur de la Pinlist,
+/// comme sur la maquette : rues claires en pâtés irréguliers, quelques pâtés plus foncés autour
+/// du picto, une bande pâle ondulée en haut, et un dégradé qui efface le plan en bas (sous le nom).
 /// Le tracé dépend du pin : il change d'un pin à l'autre mais reste le même pour un pin donné.
 struct StylizedPlan: View {
     let colorHex: String
     let seed: UInt64
+    /// Position du picto (les pâtés foncés l'entourent).
+    var focus = UnitPoint(x: 0.5, y: 0.38)
+    /// Dégradé vers la couleur unie en bas, pour poser le nom et la pastille.
+    var fadesBottom = true
 
     var body: some View {
+        let base = Color(hex: colorHex)
         Canvas { context, size in
-            var rng = SeededGenerator(seed: seed)
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(hex: colorHex)))
-
-            let diagonal = hypot(size.width, size.height)
-            context.translateBy(x: size.width / 2, y: size.height / 2)
-            context.rotate(by: .degrees(Double.random(in: -32 ... -12, using: &rng)))
-            let half = diagonal / 2 + 20
-
-            var streets = Path()
-            for vertical in [true, false] {
-                var offset = -half + CGFloat.random(in: 0...20, using: &rng)
-                while offset < half {
-                    if vertical {
-                        streets.move(to: CGPoint(x: offset, y: -half))
-                        streets.addLine(to: CGPoint(x: offset, y: half))
-                    } else {
-                        streets.move(to: CGPoint(x: -half, y: offset))
-                        streets.addLine(to: CGPoint(x: half, y: offset))
-                    }
-                    offset += CGFloat.random(in: 22...38, using: &rng)
-                }
+            Self.draw(in: &context, size: size, hex: colorHex, seed: seed, focus: focus)
+        }
+        .overlay {
+            if fadesBottom {
+                LinearGradient(stops: [
+                    .init(color: base.opacity(0), location: 0.45),
+                    .init(color: base, location: 0.8),
+                ], startPoint: .top, endPoint: .bottom)
             }
-            context.stroke(streets, with: .color(.white.opacity(0.42)), lineWidth: 2.5)
-
-            // Deux grands axes.
-            var avenues = Path()
-            let first = CGFloat.random(in: -half / 2 ... half / 2, using: &rng)
-            avenues.move(to: CGPoint(x: first, y: -half))
-            avenues.addLine(to: CGPoint(x: first, y: half))
-            let second = CGFloat.random(in: -half / 2 ... half / 2, using: &rng)
-            avenues.move(to: CGPoint(x: -half, y: second))
-            avenues.addLine(to: CGPoint(x: half, y: second))
-            context.stroke(avenues, with: .color(.white.opacity(0.55)), lineWidth: 9)
         }
         .accessibilityHidden(true)
+    }
+
+    /// Couleur de base mélangée vers le blanc (`toward` 1) ou le noir (`toward` 0).
+    private static func shade(_ hex: String, toward target: Double, amount: Double) -> Color {
+        let (r, g, b) = Color.components(hex: hex)
+        func mix(_ value: Double) -> Double { value + (target - value) * amount }
+        return Color(red: mix(r), green: mix(g), blue: mix(b))
+    }
+
+    private static func draw(in context: inout GraphicsContext, size: CGSize, hex: String,
+                             seed: UInt64, focus: UnitPoint) {
+        var rng = SeededGenerator(seed: seed)
+        func random(_ range: ClosedRange<CGFloat>) -> CGFloat { CGFloat.random(in: range, using: &rng) }
+
+        let w = size.width, h = size.height
+        context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(hex: hex)))
+
+        // Quadrillage de rues autour du picto : tourné et cisaillé, écarts irréguliers.
+        var grid = context
+        grid.translateBy(x: w * focus.x, y: h * focus.y)
+        grid.rotate(by: .radians(Double(random(-0.45 ... -0.2))))
+        grid.concatenate(CGAffineTransform(a: 1, b: 0, c: random(-0.3 ... 0.3), d: 1, tx: 0, ty: 0))
+        let reach = hypot(w, h) * 1.2
+
+        func lines() -> [CGFloat] {
+            var after: [CGFloat] = []
+            var p = random(8 ... 18)
+            while p < reach { after.append(p); p += random(24 ... 40) }
+            var before: [CGFloat] = []
+            var n = -random(10 ... 20)
+            while n > -reach { before.append(n); n -= random(24 ... 40) }
+            return before.reversed() + after
+        }
+        let xs = lines(), ys = lines()
+        // Le picto est au point (0, 0) : il tombe dans la case (ix, iy).
+        let ix = (xs.firstIndex { $0 > 0 } ?? 1) - 1
+        let iy = (ys.firstIndex { $0 > 0 } ?? 1) - 1
+
+        // Pâtés plus foncés autour du picto.
+        var blocks = Path()
+        for (dx, dy) in [(0, -1), (1, -1), (1, 0), (0, -2), (1, -2), (2, -1)] where random(0 ... 1) < 0.7 {
+            let i = ix + dx, j = iy + dy
+            guard xs.indices.contains(i), xs.indices.contains(i + 1),
+                  ys.indices.contains(j), ys.indices.contains(j + 1) else { continue }
+            blocks.addRect(CGRect(x: xs[i], y: ys[j], width: xs[i + 1] - xs[i], height: ys[j + 1] - ys[j]))
+        }
+        grid.fill(blocks, with: .color(shade(hex, toward: 0, amount: 0.075)))
+
+        // Rues, et petites rues qui coupent certains pâtés.
+        var streets = Path()
+        for x in xs { streets.move(to: CGPoint(x: x, y: -reach)); streets.addLine(to: CGPoint(x: x, y: reach)) }
+        for y in ys { streets.move(to: CGPoint(x: -reach, y: y)); streets.addLine(to: CGPoint(x: reach, y: y)) }
+        var lanes = Path()
+        for i in 0 ..< max(xs.count - 1, 0) {
+            for j in 0 ..< max(ys.count - 1, 0) where random(0 ... 1) < 0.22 {
+                if random(0 ... 1) < 0.5 {
+                    let x = random(xs[i] ... xs[i + 1])
+                    lanes.move(to: CGPoint(x: x, y: ys[j])); lanes.addLine(to: CGPoint(x: x, y: ys[j + 1]))
+                } else {
+                    let y = random(ys[j] ... ys[j + 1])
+                    lanes.move(to: CGPoint(x: xs[i], y: y)); lanes.addLine(to: CGPoint(x: xs[i + 1], y: y))
+                }
+            }
+        }
+        let streetColor = shade(hex, toward: 1, amount: 0.45)
+        grid.stroke(streets, with: .color(streetColor), lineWidth: 2.5)
+        grid.stroke(lanes, with: .color(streetColor), lineWidth: 1.5)
+
+        // Deux grands axes.
+        var avenues = Path()
+        let ax = ix + 2 + Int(random(0 ... 1.99)), ay = iy + 2 + Int(random(0 ... 1.99))
+        if xs.indices.contains(ax) {
+            avenues.move(to: CGPoint(x: xs[ax], y: -reach)); avenues.addLine(to: CGPoint(x: xs[ax], y: reach))
+        }
+        if ys.indices.contains(ay) {
+            avenues.move(to: CGPoint(x: -reach, y: ys[ay])); avenues.addLine(to: CGPoint(x: reach, y: ys[ay]))
+        }
+        grid.stroke(avenues, with: .color(shade(hex, toward: 1, amount: 0.4)), lineWidth: 7)
+
+        // Bande pâle ondulée en haut (rivière ou parc), avec un liseré.
+        let y1 = h * random(0.05 ... 0.1), y2 = h * random(0.05 ... 0.12)
+        let control = CGPoint(x: w * 0.5, y: (y1 + y2) / 2 + h * random(-0.06 ... 0.06))
+        var band = Path()
+        band.move(to: .zero)
+        band.addLine(to: CGPoint(x: w, y: 0))
+        band.addLine(to: CGPoint(x: w, y: y2))
+        band.addQuadCurve(to: CGPoint(x: 0, y: y1), control: control)
+        band.closeSubpath()
+        context.fill(band, with: .color(shade(hex, toward: 1, amount: 0.6)))
+        var edge = Path()
+        edge.move(to: CGPoint(x: w, y: y2 + 3))
+        edge.addQuadCurve(to: CGPoint(x: 0, y: y1 + 3), control: CGPoint(x: control.x, y: control.y + 3))
+        context.stroke(edge, with: .color(shade(hex, toward: 1, amount: 0.35)), lineWidth: 4)
     }
 }
 
@@ -267,17 +343,24 @@ struct BoardPinCard: View {
 
     // Plan
 
+    private static let planFocus = UnitPoint(x: 0.5, y: 0.36)
+
     private var planCard: some View {
         let foreground = pin.category == nil ? Color.ink : PinlistPalette.foreground(on: pin.colorHex)
         return Color.clear
             .aspectRatio(1 / 1.12, contentMode: .fit)
             .overlay {
-                StylizedPlan(colorHex: pin.category == nil ? "#DCDEE6" : pin.colorHex, seed: pin.id.stableSeed)
+                StylizedPlan(colorHex: pin.category == nil ? "#DCDEE6" : pin.colorHex,
+                             seed: pin.id.stableSeed, focus: Self.planFocus)
             }
-            .overlay(alignment: .center) {
-                BrandPinMark(width: 46)
-                    .foregroundStyle(Color.ink)
-                    .offset(y: -28)
+            .overlay {
+                // Le picto, posé au même point que le centre du quadrillage.
+                GeometryReader { proxy in
+                    BrandPinMark(width: 50)
+                        .foregroundStyle(Color.ink)
+                        .position(x: proxy.size.width * Self.planFocus.x,
+                                  y: proxy.size.height * Self.planFocus.y)
+                }
             }
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: Spacing.s) {
@@ -374,7 +457,8 @@ struct PinlistBanner: View {
     var body: some View {
         Group {
             if pins.isEmpty {
-                StylizedPlan(colorHex: category.colorHex, seed: category.id.stableSeed)
+                StylizedPlan(colorHex: category.colorHex, seed: category.id.stableSeed,
+                             focus: UnitPoint(x: 0.5, y: 0.5), fadesBottom: false)
             } else {
                 Map(initialPosition: .automatic, interactionModes: []) {
                     ForEach(pins) { pin in
