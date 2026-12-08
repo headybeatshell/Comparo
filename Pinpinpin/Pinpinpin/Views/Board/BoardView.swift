@@ -159,16 +159,13 @@ struct BoardView: View {
     private var content: some View {
         if let category = selectedCategory {
             VStack(alignment: .leading, spacing: Spacing.m) {
-                PinlistBanner(category: category, pins: visiblePins) {
-                    navigation.showOnMap(category)
-                }
-                pinlistBar(category)
                 if visiblePins.isEmpty {
-                    Text("Le premier pin se posera ici.")
-                        .pinFont(.boardBody)
-                        .foregroundStyle(.muted)
-                        .padding(.top, Spacing.l)
+                    emptyPinlist(category)
                 } else {
+                    PinlistBanner(category: category, pins: visiblePins) {
+                        navigation.showOnMap(category)
+                    }
+                    pinlistBar(category)
                     grid(showToSort: false)
                 }
             }
@@ -202,9 +199,26 @@ struct BoardView: View {
         }
     }
 
+    /// Pinlist vide : son image, et l'endroit où se posera le premier pin.
+    private func emptyPinlist(_ category: PinCategory) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            ImageArt(image: category.coverImage, seed: category.id.stableSeed, small: false)
+                .frame(maxWidth: .infinity)
+                .frame(height: 260)
+                .clipShape(RoundedRectangle(cornerRadius: Board.radius, style: .continuous))
+                .accessibilityHidden(true)
+            Text(category.visibility.label)
+                .pinFont(.boardBody)
+                .foregroundStyle(.muted)
+            Text("Le premier pin se posera ici.")
+                .pinFont(.cardName)
+                .foregroundStyle(.ink)
+        }
+    }
+
     private func pinlistBar(_ category: PinCategory) -> some View {
         HStack {
-            Text(countLabel(visiblePins.count, "pin"))
+            Text("\(countLabel(visiblePins.count, "pin")) · \(category.visibility.label)")
                 .pinFont(.boardBody)
                 .foregroundStyle(.muted)
             Spacer()

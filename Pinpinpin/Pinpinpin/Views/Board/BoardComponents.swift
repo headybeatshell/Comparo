@@ -381,6 +381,20 @@ struct PinImageView: View {
             } else {
                 FullPhoto(pin: pin)
             }
+        case .illustration, .bird, .plan:
+            ImageArt(image: image, seed: pin.id.stableSeed, small: small)
+        }
+    }
+}
+
+/// Illustration, oiseau ou plan stylisé (avec le picto), sans pin : sert aussi aux aperçus de Pinlist.
+struct ImageArt: View {
+    let image: PinImage
+    var seed: UInt64 = 0
+    var small = true
+
+    var body: some View {
+        switch image {
         case .illustration, .bird:
             if let name = image.assetName(small: small) {
                 Image(name)
@@ -389,8 +403,7 @@ struct PinImageView: View {
                     .accessibilityHidden(true)
             }
         case .plan(let hex):
-            StylizedPlan(colorHex: hex, seed: pin.id.stableSeed, focus: UnitPoint(x: 0.5, y: 0.45),
-                         fadesBottom: false)
+            StylizedPlan(colorHex: hex, seed: seed, focus: UnitPoint(x: 0.5, y: 0.45), fadesBottom: false)
                 .overlay {
                     GeometryReader { proxy in
                         BrandPinMark(width: min(proxy.size.width * 0.28, 90))
@@ -398,6 +411,8 @@ struct PinImageView: View {
                             .position(x: proxy.size.width * 0.5, y: proxy.size.height * 0.45)
                     }
                 }
+        case .photo:
+            Color.paper
         }
     }
 }

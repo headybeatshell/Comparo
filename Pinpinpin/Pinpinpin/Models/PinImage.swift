@@ -238,3 +238,33 @@ extension Pin {
         }
     }
 }
+
+// MARK: - Image d'une Pinlist
+
+extension PinCategory {
+    /// Image par défaut choisie pour une Pinlist créée (l'oiseau si rien n'est choisi).
+    var defaultImageChoice: PinImageChoice {
+        PinImageChoice(raw: defaultImageRaw) ?? .bird
+    }
+
+    /// Image de la Pinlist (aperçu, Pinlist vide) : la première illustration pour une Pinlist d'origine,
+    /// sinon son image par défaut.
+    var coverImage: PinImage {
+        if let key = originKey, let first = Illustrations.ids(for: key).first {
+            return .illustration(first)
+        }
+        return Self.image(for: defaultImageChoice, colorHex: colorHex)
+    }
+
+    /// Ce que donne un choix d'image par défaut dans une couleur (aperçu de la feuille de création).
+    static func image(for choice: PinImageChoice, colorHex: String) -> PinImage {
+        switch choice {
+        case .bird, .photo: .bird(color: Birds.colorName(for: colorHex), pose: "gauche")
+        case .plan: .plan(colorHex: colorHex)
+        case .illustration(let id): .illustration(id)
+        }
+    }
+
+    /// Images par défaut proposées à la création : l'oiseau, le plan et les 20 illustrations.
+    static let defaultImageOptions: [PinImageChoice] = [.bird, .plan] + Illustrations.all.map { .illustration($0) }
+}

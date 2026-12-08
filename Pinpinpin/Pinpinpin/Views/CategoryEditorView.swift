@@ -1,8 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// Feuille « Nouvelle Pinlist » (ou « Modifier ») : aperçu en direct, nom,
-/// couleur, icône et visibilité.
+/// Feuille « Nouvelle Pinlist » (ou « Modifier ») : aperçu en direct, image par défaut,
+/// nom, privée ou publique, six couleurs. Pour une Pinlist d'origine : nom et visibilité seulement.
 struct CategoryEditorView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -12,50 +12,61 @@ struct CategoryEditorView: View {
 
     @State private var name: String
     @State private var colorHex: String
-    @State private var symbol: String
+    @State private var imageChoice: PinImageChoice
     @State private var visibility: PinlistVisibility
     @FocusState private var nameFocused: Bool
+
+    /// Les six couleurs des Pinlists : orange, lilas, citron, bleu, jaune, vert.
+    static let colors = ["#EE5E37", "#D9B8F3", "#DFF37D", "#4558C8", "#FFDE00", "#00983A"]
 
     init(category: PinCategory?, onSave: @escaping (PinCategory) -> Void = { _ in }) {
         self.category = category
         self.onSave = onSave
         _name = State(initialValue: category?.name ?? "")
-        _colorHex = State(initialValue: category?.colorHex ?? PinlistPalette.colors.randomElement()!)
-        _symbol = State(initialValue: category?.symbol ?? "mappin")
+        _colorHex = State(initialValue: category?.colorHex ?? "#00983A")
+        _imageChoice = State(initialValue: category?.defaultImageChoice ?? .bird)
         _visibility = State(initialValue: category?.visibility ?? .private)
     }
+
+    private var isOriginal: Bool { category?.originKey != nil }
 
     private var trimmedName: String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private let colorColumns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 6)
+    private var previewImage: PinImage {
+        if isOriginal, let category { return category.coverImage }
+        return PinCategory.image(for: imageChoice, colorHex: colorHex)
+    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.l) {
+            VStack(spacing: Spacing.l) {
                 SheetGrabber()
-                    .frame(maxWidth: .infinity)
                     .padding(.top, Spacing.s)
-                SheetHeader(title: category == nil ? "Nouvelle Pinlist" : "Modifier",
-                            onCancel: { dismiss() },
-                            primaryTitle: category == nil ? "Créer" : "OK",
-                            primaryDisabled: trimmedName.isEmpty,
-                            onPrimary: save)
-                PinlistPreviewCard(name: trimmedName.isEmpty ? "Nouvelle Pinlist" : trimmedName,
-                                   colorHex: colorHex,
-                                   symbol: symbol,
-                                   visibility: visibility)
-                nameField
-                colorSection
-                iconSection
-                visibilitySection
+                preview
+                if !isOriginal {
+                    imageStrip
+                }
+                HStack(spacing: Spacing.m) {
+                    nameField
+                    visibilityButton
+                }
+                .padding(.horizontal, Spacing.screen)
+                if !isOriginal {
+                    colorRow
+                        .padding(.horizontal, Spacing.screen)
+                    Text("L'image par défaut de la Pinlist.\nChaque pin peut en changer.")
+                        .pinFont(.subtitle)
+                        .foregroundStyle(.muted)
+                        .multilineTextAlignment(.center)
+                }
             }
-            .padding(.horizontal, Spacing.screen)
-            .padding(.bottom, Spacing.xxl)
+            .padding(.bottom, Spacing.l)
         }
         .scrollDismissesKeyboard(.interactively)
         .background(.paper)
+        .safeAreaInset(edge: .bottom) { saveButton }
         .presentationDragIndicator(.hidden)
         .presentationCornerRadius(Radius.sheet)
         .presentationBackground(.paper)
@@ -64,60 +75,144 @@ struct CategoryEditorView: View {
         }
     }
 
-    // MARK: - Sections
+    // MARK: - Aperçu
+
+    private var preview: some View {
+        let shownName = trimmedName.isEmpty ? "Nouvelle Pinlist" : trimmedName
+        let isArtwork: Bool = {
+            if case .illustration = previewImage { return true }
+            return false
+        }()
+        return ImageArt(image: previewImage, seed: category?.id.stableSeed ?? 1, small: false)
+            .frame(width: 214, height: 236)
+            .clipShape(RoundedRectangle(cornerRadius: Board.radius, style: .continuous))
+            .overlay(alignment: .bottomLeading) {
+                Group {
+                    if isArtwork {
+                        Text(shownName)
+                            .pinFont(.bodyStrong)
+                            .foregroundStyle(.ink)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 32)
+                            .background(.white, in: Capsule())
+                    } else {
+                        Text(shownName)
+                            .pinFont(.tab)
+                            .foregroundStyle(PinlistPalette.foreground(on: colorHex))
+                    }
+                }
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .padding(16)
+            }
+            .animation(.snappy, value: previewImage)
+            .animation(.snappy, value: colorHex)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Aperçu : \(shownName)")
+    }
+
+    // MARK: - Image par défaut
+
+    private var imageStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Spacing.s) {
+                ForEach(PinCategory.defaultImageOptions, id: \.self) { option in
+                    let isSelected = option == imageChoice
+                    Button {
+                        imageChoice = option
+                    } label: {
+                        ImageArt(image: PinCategory.image(for: option, colorHex: colorHex), seed: 1, small: true)
+                            .frame(width: 60, height: 60)
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .strokeBorder(isSelected ? Color.ink : Color.clear, lineWidth: 3)
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(PinImageCard.label(for: option))
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, Spacing.screen)
+            .padding(.vertical, 2)
+        }
+    }
+
+    // MARK: - Nom, visibilité, couleurs
 
     private var nameField: some View {
         TextField("Nom de la Pinlist", text: $name)
-            .pinFont(.body)
+            .pinFont(.boardBody)
             .foregroundStyle(.ink)
             .focused($nameFocused)
             .submitLabel(.done)
-            .padding(.horizontal, Spacing.l)
-            .frame(height: 52)
-            .background(.card, in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous))
+            .padding(.horizontal, 22)
+            .frame(height: 58)
+            .background(.white, in: Capsule())
     }
 
-    private var colorSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            sectionLabel("Couleur")
-            LazyVGrid(columns: colorColumns, spacing: 12) {
-                ForEach(PinlistPalette.colors, id: \.self) { hex in
-                    ColorSwatch(hex: hex, isSelected: hex == colorHex) {
-                        colorHex = hex
-                    }
+    /// Privée ou publique, d'un toucher.
+    private var visibilityButton: some View {
+        Button {
+            visibility = visibility == .public ? .private : .public
+        } label: {
+            Text(visibility.label)
+                .pinFont(.bodyStrong)
+                .foregroundStyle(.ink)
+                .padding(.horizontal, 20)
+                .frame(minWidth: 110)
+                .frame(height: 58)
+                .background(.white, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Visibilité : \(visibility.label)")
+        .accessibilityHint(visibility.help)
+    }
+
+    private var colorRow: some View {
+        HStack(spacing: 0) {
+            ForEach(Self.colors, id: \.self) { hex in
+                let isSelected = hex == colorHex.uppercased()
+                Button {
+                    colorHex = hex
+                } label: {
+                    Circle()
+                        .fill(Color(hex: hex))
+                        .frame(width: 46, height: 46)
+                        .padding(4)
+                        .overlay {
+                            Circle().strokeBorder(isSelected ? Color.ink : Color.clear, lineWidth: 3)
+                        }
                 }
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity)
+                .accessibilityLabel(Self.colorName(hex))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
     }
 
-    private var iconSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            sectionLabel("Icône")
-            LazyVGrid(columns: colorColumns, spacing: 10) {
-                ForEach(PinlistPalette.symbols, id: \.self) { item in
-                    IconSwatch(symbol: item, colorHex: colorHex, isSelected: item == symbol) {
-                        symbol = item
-                    }
-                }
-            }
-        }
+    static func colorName(_ hex: String) -> String {
+        ["#EE5E37": "Orange", "#D9B8F3": "Lilas", "#DFF37D": "Citron",
+         "#4558C8": "Bleu", "#FFDE00": "Jaune", "#00983A": "Vert"][hex] ?? "Couleur"
     }
 
-    private var visibilitySection: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            sectionLabel("Visibilité")
-            VisibilityPicker(selection: $visibility)
-            Text(visibility.help)
-                .pinFont(.subtitle)
-                .foregroundStyle(.muted)
+    private var saveButton: some View {
+        Button(action: save) {
+            Text(category == nil ? "Créer la Pinlist" : "Enregistrer")
+                .pinFont(.bodyStrong)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 62)
+                .background(.ink, in: Capsule())
         }
-    }
-
-    private func sectionLabel(_ text: String) -> some View {
-        Text(text)
-            .pinFont(.label)
-            .foregroundStyle(.muted)
-            .padding(.top, Spacing.s)
+        .buttonStyle(.plain)
+        .disabled(trimmedName.isEmpty)
+        .opacity(trimmedName.isEmpty ? 0.4 : 1)
+        .padding(.horizontal, Spacing.screen)
+        .padding(.top, Spacing.s)
+        .background(.paper)
     }
 
     // MARK: - Enregistrement
@@ -133,9 +228,11 @@ struct CategoryEditorView: View {
             BadgeEvent.createdPinlist.record()
         }
         result.name = trimmedName
-        result.colorHex = colorHex
-        result.symbol = symbol
         result.visibility = visibility
+        if !isOriginal {
+            result.colorHex = colorHex
+            result.defaultImageRaw = imageChoice == .bird ? nil : imageChoice.raw
+        }
         try? context.save()
         onSave(result)
         dismiss()
