@@ -91,6 +91,7 @@ struct BoardView: View {
                 }
             }
             .background(.paper)
+            .overlay { bottomFade }
             .overlay(alignment: .bottom) { floatingButtons }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: HomeRoute.self) { route in
@@ -349,14 +350,21 @@ struct BoardView: View {
         }
         .padding(.bottom, Spacing.s)
         .frame(maxWidth: .infinity)
-        .background(alignment: .bottom) {
-            // Fondu : les cartes passent doucement sous les boutons.
-            LinearGradient(colors: [Color.paper.opacity(0), Color.paper], startPoint: .top, endPoint: .bottom)
-                .frame(height: 150)
-                .opacity(showsMap ? 0 : 1)
-                .ignoresSafeArea(edges: .bottom)
-                .allowsHitTesting(false)
-        }
+    }
+
+    /// Fondu : les cartes passent doucement sous les boutons, jusqu'au bas de l'écran
+    /// (barre d'accueil comprise).
+    private var bottomFade: some View {
+        LinearGradient(stops: [.init(color: Color.paper.opacity(0), location: 0),
+                               .init(color: Color.paper.opacity(0.9), location: 0.55),
+                               .init(color: Color.paper, location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(height: 140)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .ignoresSafeArea(edges: .bottom)
+            .opacity(showsMap ? 0 : 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     // MARK: Actions
