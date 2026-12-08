@@ -8,6 +8,6 @@ struct PinpinpinWidgetBundle: WidgetBundle {
         PinControl()         // Bouton de l'écran verrouillé / Centre de contrôle / bouton Action
         PinExpressWidget()   // Essai : épingle en un toucher, sans ouvrir l'app
         PinExpressControl()  // Essai : idem, en bouton
-        SortLiveActivity()   // Essai : « C'est pinné », ranger depuis l'écran verrouillé
+        SortLiveActivity()   // « C'est pinné » : ranger depuis l'écran verrouillé
     }
 }

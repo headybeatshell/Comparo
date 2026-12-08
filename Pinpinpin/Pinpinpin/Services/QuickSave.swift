@@ -4,17 +4,23 @@ import SwiftData
 /// Enregistrement « Pin express », exécuté dans l'app (voir `QuickSaveIntent`).
 @MainActor
 enum QuickSave {
+    /// Un second Pin express lancé moins de 5 secondes après le premier (double appui) est ignoré.
+    private static let doubleTapInterval: TimeInterval = 5
+    private static let lastRunKey = "quickSave.lastRun"
+
     static func run() async throws {
-        let testing = SortActivityService.isEnabled
-        if testing { TestLog.add("Pin express lancé (\(SortActivityService.lockState)).") }
         guard UserDefaults.standard.bool(forKey: QuickSaveSettings.enabledKey) else {
             throw QuickSaveError.disabled
         }
+        let now = Date.now.timeIntervalSince1970
+        let lastRun = UserDefaults.standard.double(forKey: lastRunKey)
+        guard now - lastRun >= doubleTapInterval else { return }
+        UserDefaults.standard.set(now, forKey: lastRunKey)
+
         switch CLLocationManager().authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways:
             break
         default:
-            if testing { TestLog.add("Position non autorisée.") }
             throw QuickSaveError.locationNotAuthorized
         }
 
@@ -23,10 +29,8 @@ enum QuickSave {
         defer { session.invalidate() }
 
         guard let location = await bestLocation() else {
-            if testing { TestLog.add("Position introuvable.") }
             throw QuickSaveError.noLocation
         }
-        if testing { TestLog.add("Position obtenue (± \(Int(location.horizontalAccuracy.rounded())) m).") }
         let address = await LocationService.address(for: location)
 
         let context = ModelContext(PinStore.container)
@@ -34,9 +38,8 @@ enum QuickSave {
         context.insert(pin)
         try context.save()
         BadgeEvent.usedWidget.record()
-        if testing { TestLog.add("Pin enregistré dans « À trier ».") }
 
-        // Essai : l'activité « C'est pinné » pour ranger le pin depuis l'écran verrouillé.
+        // Activité « C'est pinné » : ranger le pin depuis l'écran verrouillé.
         SortActivityService.start(for: pin, in: context)
     }
 

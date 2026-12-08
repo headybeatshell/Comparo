@@ -3,7 +3,7 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-/// Activité en direct « C'est pinné » (essai) : sur l'écran verrouillé et dans la Dynamic Island,
+/// Activité en direct « C'est pinné » : sur l'écran verrouillé et dans la Dynamic Island,
 /// des pastilles pour ranger le pin posé par Pin express, et « Plus tard ».
 struct SortLiveActivity: Widget {
     var body: some WidgetConfiguration {

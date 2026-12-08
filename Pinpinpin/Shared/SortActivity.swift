@@ -25,9 +25,7 @@ struct SortActivityAttributes: ActivityAttributes {
     let pinlists: [Pinlist]
 }
 
-/// Réglage de l'essai (désactivé par défaut, dans Mon profil).
 enum SortActivitySettings {
-    static let enabledKey = "settings.lockScreenSortEnabled"
     /// Lien ouvert en touchant l'activité : la pile « À trier ».
     static let sortURL = URL(string: "pinpinpin://sort")!
 }
