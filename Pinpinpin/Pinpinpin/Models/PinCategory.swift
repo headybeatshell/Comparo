@@ -16,6 +16,8 @@ final class PinCategory {
     /// Clé des cinq Pinlists d'origine (« restos », « bars », « nature », « a_voir », « shopping »),
     /// `nil` pour une Pinlist créée par l'utilisateur. Ne change pas si la Pinlist est renommée.
     var originKey: String?
+    /// Image par défaut des pins d'une Pinlist créée (voir `PinImageChoice`). `nil` : l'oiseau.
+    var defaultImageRaw: String?
 
     /// Supprimer une Pinlist ne supprime pas ses pins (ils passent dans « À trier »).
     @Relationship(deleteRule: .nullify, inverse: \Pin.category)

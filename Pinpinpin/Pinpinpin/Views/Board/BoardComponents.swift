@@ -76,7 +76,7 @@ struct SeededGenerator: RandomNumberGenerator {
 
 /// Plan dessiné (des rues, pas de vraies données cartographiques), dans la couleur de la Pinlist,
 /// comme sur la maquette : rues claires en pâtés irréguliers, quelques pâtés plus foncés autour
-/// du picto, une bande pâle ondulée en haut, et un dégradé qui efface le plan en bas (sous le nom).
+/// du picto, et un dégradé qui efface le plan en bas (sous le nom).
 /// Le tracé dépend du pin : il change d'un pin à l'autre mais reste le même pour un pin donné.
 struct StylizedPlan: View {
     let colorHex: String
@@ -178,21 +178,6 @@ struct StylizedPlan: View {
             avenues.move(to: CGPoint(x: -reach, y: ys[ay])); avenues.addLine(to: CGPoint(x: reach, y: ys[ay]))
         }
         grid.stroke(avenues, with: .color(shade(hex, toward: 1, amount: 0.4)), lineWidth: 7)
-
-        // Bande pâle ondulée en haut (rivière ou parc), avec un liseré.
-        let y1 = h * random(0.05 ... 0.1), y2 = h * random(0.05 ... 0.12)
-        let control = CGPoint(x: w * 0.5, y: (y1 + y2) / 2 + h * random(-0.06 ... 0.06))
-        var band = Path()
-        band.move(to: .zero)
-        band.addLine(to: CGPoint(x: w, y: 0))
-        band.addLine(to: CGPoint(x: w, y: y2))
-        band.addQuadCurve(to: CGPoint(x: 0, y: y1), control: control)
-        band.closeSubpath()
-        context.fill(band, with: .color(shade(hex, toward: 1, amount: 0.6)))
-        var edge = Path()
-        edge.move(to: CGPoint(x: w, y: y2 + 3))
-        edge.addQuadCurve(to: CGPoint(x: 0, y: y1 + 3), control: CGPoint(x: control.x, y: control.y + 3))
-        context.stroke(edge, with: .color(shade(hex, toward: 1, amount: 0.35)), lineWidth: 4)
     }
 }
 
@@ -269,20 +254,23 @@ struct BoardPill: View {
 
 // MARK: - Carte d'un pin
 
-/// Une carte du board. Trois sortes (pour l'instant) :
-/// la photo du pin, sa note sur fond blanc, ou un plan stylisé avec le nom en grand.
+/// Une carte du board : l'image du pin (photo, illustration ou oiseau) avec la pastille,
+/// sa note sur fond blanc, ou un plan stylisé avec le nom en grand.
 struct BoardPinCard: View {
     let pin: Pin
     /// « 240 m », si la position est connue.
     let distance: String?
 
-    private enum Kind { case photo, note, plan }
+    private enum Kind: Equatable { case picture, note, plan(String) }
 
+    /// Une note s'affiche en carte « note » tant que le pin n'a ni photo ni image choisie à la main.
     private var kind: Kind {
-        // La vignette suffit à savoir s'il y a une photo (elles sont enregistrées ensemble).
-        if pin.thumbnailData != nil { return .photo }
-        if !pin.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return .note }
-        return .plan
+        if !pin.hasPhoto, pin.imageChoice == nil,
+           !pin.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return .note
+        }
+        if case .plan(let hex) = pin.image { return .plan(hex) }
+        return .picture
     }
 
     /// Hauteurs variées pour le rythme de la grille, stables pour un même pin.
@@ -293,9 +281,9 @@ struct BoardPinCard: View {
     var body: some View {
         Group {
             switch kind {
-            case .photo: photoCard
+            case .picture: photoCard
             case .note: noteCard
-            case .plan: planCard
+            case .plan(let hex): planCard(hex)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: Board.radius, style: .continuous))
@@ -317,7 +305,7 @@ struct BoardPinCard: View {
     private var photoCard: some View {
         Color.clear
             .aspectRatio(1 / photoRatio, contentMode: .fit)
-            .overlay { BoardPhoto(pin: pin) }
+            .overlay { PinImageView(pin: pin, image: pin.image, small: true) }
             .overlay(alignment: .bottomLeading) {
                 BoardPill(dotHex: pin.colorHex, text: pin.displayTitle)
                     .padding(10)
@@ -345,13 +333,12 @@ struct BoardPinCard: View {
 
     private static let planFocus = UnitPoint(x: 0.5, y: 0.36)
 
-    private var planCard: some View {
-        let foreground = pin.category == nil ? Color.ink : PinlistPalette.foreground(on: pin.colorHex)
+    private func planCard(_ hex: String) -> some View {
+        let foreground = pin.category == nil ? Color.ink : PinlistPalette.foreground(on: hex)
         return Color.clear
             .aspectRatio(1 / 1.12, contentMode: .fit)
             .overlay {
-                StylizedPlan(colorHex: pin.category == nil ? "#DCDEE6" : pin.colorHex,
-                             seed: pin.id.stableSeed, focus: Self.planFocus)
+                StylizedPlan(colorHex: hex, seed: pin.id.stableSeed, focus: Self.planFocus)
             }
             .overlay {
                 // Le picto, posé au même point que le centre du quadrillage.
@@ -376,6 +363,58 @@ struct BoardPinCard: View {
                 .padding(10)
                 .padding(.leading, 4)
             }
+    }
+}
+
+/// L'image d'un pin, remplissant son cadre : photo, illustration, oiseau ou plan stylisé.
+/// `small` : version légère (grille). Sinon la grande (fiche).
+struct PinImageView: View {
+    let pin: Pin
+    let image: PinImage
+    var small = true
+
+    var body: some View {
+        switch image {
+        case .photo:
+            if small {
+                BoardPhoto(pin: pin)
+            } else {
+                FullPhoto(pin: pin)
+            }
+        case .illustration, .bird:
+            if let name = image.assetName(small: small) {
+                Image(name)
+                    .resizable()
+                    .scaledToFill()
+                    .accessibilityHidden(true)
+            }
+        case .plan(let hex):
+            StylizedPlan(colorHex: hex, seed: pin.id.stableSeed, focus: UnitPoint(x: 0.5, y: 0.45),
+                         fadesBottom: false)
+                .overlay {
+                    GeometryReader { proxy in
+                        BrandPinMark(width: min(proxy.size.width * 0.28, 90))
+                            .foregroundStyle(Color.ink)
+                            .position(x: proxy.size.width * 0.5, y: proxy.size.height * 0.45)
+                    }
+                }
+        }
+    }
+}
+
+/// Photo en grande taille (fiche).
+struct FullPhoto: View {
+    let pin: Pin
+
+    var body: some View {
+        if let data = pin.photoData ?? pin.thumbnailData, let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .accessibilityLabel("Photo du lieu")
+        } else {
+            Color(hex: pin.colorHex)
+        }
     }
 }
 

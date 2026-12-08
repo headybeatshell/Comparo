@@ -29,6 +29,9 @@ struct PinPackage: Codable {
         var categoryID: UUID?
         /// Absent des fichiers créés avant l'arrivée des tags.
         var tags: [String]?
+        /// Image choisie à la main (sauf la photo, qui n'est pas partagée) et type de lieu.
+        var imageChoice: String?
+        var placeKind: String?
     }
 
     var version: Int = 1
@@ -46,7 +49,9 @@ struct PinPackage: Codable {
         self.pins = pins.map {
             PinDTO(id: $0.id, title: $0.title, note: $0.note, latitude: $0.latitude,
                    longitude: $0.longitude, address: $0.address, createdAt: $0.createdAt,
-                   categoryID: $0.category?.id, tags: $0.tags.isEmpty ? nil : $0.tags)
+                   categoryID: $0.category?.id, tags: $0.tags.isEmpty ? nil : $0.tags,
+                   imageChoice: $0.imageChoice == .photo ? nil : $0.imageChoiceRaw,
+                   placeKind: $0.placeKind)
         }
     }
 
@@ -169,6 +174,8 @@ enum PinImporter {
                           createdAt: dto.createdAt)
             pin.id = dto.id
             pin.tags = dto.tags ?? []
+            pin.imageChoiceRaw = dto.imageChoice
+            pin.placeKind = dto.placeKind
             context.insert(pin)
             result.newPins += 1
         }

@@ -78,7 +78,7 @@ struct PinDetailView: View {
                 .foregroundStyle(.muted)
             actionTiles
                 .padding(.top, Spacing.s)
-            photo
+            PinImageCard(pin: pin)
             noteField
             TagEditor(tags: $pin.tags, suggestions: PinTags.all(in: allPins))
             infoCard
@@ -181,19 +181,6 @@ struct PinDetailView: View {
     }
 
     // MARK: - Photo, note, infos
-
-    @ViewBuilder
-    private var photo: some View {
-        if let data = pin.photoData, let image = UIImage(data: data) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(height: 220)
-                .frame(maxWidth: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                .accessibilityLabel("Photo du lieu")
-        }
-    }
 
     private var noteField: some View {
         TextField("Note", text: $pin.note,

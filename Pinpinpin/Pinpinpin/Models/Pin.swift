@@ -20,6 +20,10 @@ final class Pin {
     var thumbnailData: Data?
     /// Tags libres (« brunch », « terrasse »…), sans « # », dans l'ordre d'ajout.
     var tags: [String] = []
+    /// Image choisie à la main (voir `PinImageChoice`). `nil` : image par défaut, qui suit la Pinlist.
+    var imageChoiceRaw: String?
+    /// Type de lieu Apple Plans quand il est connu (`MKPointOfInterestCategory.rawValue`).
+    var placeKind: String?
 
     init(title: String = "",
          note: String = "",

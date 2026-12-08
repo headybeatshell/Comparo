@@ -19,6 +19,8 @@ struct QuickPinView: View {
     @State private var title = ""
     @State private var tags: [String] = []
     @State private var suggestion: String?
+    /// Lieu suggéré, avec son type (pour choisir l'illustration du pin).
+    @State private var suggestedPlace: PlaceSuggestion.Place?
     @State private var photo: PhotoProcessing.Result?
     @State private var photoPreview: UIImage?
     @State private var photoItem: PhotosPickerItem?
@@ -337,6 +339,10 @@ struct QuickPinView: View {
         pin.photoData = photo?.full
         pin.thumbnailData = photo?.thumbnail
         pin.tags = tags
+        // Type de lieu : seulement si le pin porte le nom du lieu suggéré (ou pas de nom).
+        if let place = suggestedPlace, pin.title.isEmpty || pin.title == place.name {
+            pin.placeKind = place.category
+        }
         context.insert(pin)
         try? context.save()
         lastCategoryID = selectedCategory?.id.uuidString ?? ""
@@ -356,7 +362,8 @@ struct QuickPinView: View {
     private func findSuggestion() {
         guard let location = locator.location else { return }
         Task {
-            suggestion = await PlaceSuggestion.nearestName(to: location)
+            suggestedPlace = await PlaceSuggestion.nearest(to: location)
+            suggestion = suggestedPlace?.name
         }
     }
 
