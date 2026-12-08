@@ -134,7 +134,7 @@ struct BoardView: View {
             }
             Button("Annuler", role: .cancel) {}
         } message: {
-            Text("Pour classer vos pins du plus proche au plus lointain, Pinpin a besoin de votre position. Autorisez-la dans Réglages › Pinpin › Position.")
+            Text("Pour vous situer sur la carte, Pinpin a besoin de votre position. Autorisez-la dans Réglages › Pinpin › Position.")
         }
         .task { location.start() }
         .onChange(of: navigation.isMapPresented) { _, requested in
@@ -201,13 +201,37 @@ struct BoardView: View {
                         navigation.showOnMap(category)
                     }
                     pinlistBar(category)
-                    grid(showToSort: false)
+                    pinsView(showToSort: false)
                 }
             }
         } else if pins.isEmpty {
             emptyBoard
         } else {
-            grid(showToSort: toSortCount > 0)
+            pinsView(showToSort: toSortCount > 0)
+        }
+    }
+
+    /// La grille, ou « Près de moi » : par distance, ou pourquoi ce n'est pas possible.
+    @ViewBuilder
+    private func pinsView(showToSort: Bool) -> some View {
+        if nearMe {
+            if location.status == .denied || location.status == .restricted {
+                NearMeLocationOff(onOpenSettings: openSettings, onBack: { setNearMe(false) })
+                    .transition(.opacity)
+            } else if let here = location.location {
+                NearMeBoard(pins: visiblePins, location: here) { pin in
+                    path.append(.pin(pin))
+                }
+            } else {
+                VStack(alignment: .leading, spacing: Spacing.m) {
+                    Label("Recherche de votre position…", systemImage: "location")
+                        .pinFont(.boardBody)
+                        .foregroundStyle(.muted)
+                    grid(showToSort: showToSort)
+                }
+            }
+        } else {
+            grid(showToSort: showToSort)
         }
     }
 
@@ -356,24 +380,38 @@ struct BoardView: View {
     }
 
     private func toggleNearMe() {
-        if showsMap, location.isAuthorized {
-            recenterRequest += 1
+        // Sur la carte, le bouton recentre sur la position.
+        if showsMap {
+            switch location.status {
+            case .notDetermined: location.requestAccess()
+            case .denied, .restricted: showLocationDenied = true
+            default: recenterRequest += 1
+            }
             return
         }
-        switch location.status {
-        case .notDetermined:
-            location.requestAccess()
-            nearMe = true
-        case .denied, .restricted:
-            showLocationDenied = true
-        default:
-            location.start()
-            if reduceMotion {
-                nearMe.toggle()
-            } else {
-                withAnimation(.spring(duration: 0.45, bounce: 0.12)) { nearMe.toggle() }
-            }
+        if nearMe {
+            setNearMe(false)
+            return
         }
+        // Sans autorisation, « Près de moi » s'ouvre quand même et explique pourquoi.
+        if location.status == .notDetermined {
+            location.requestAccess()
+        } else {
+            location.start()
+        }
+        setNearMe(true)
+    }
+
+    private func setNearMe(_ value: Bool) {
+        if reduceMotion {
+            nearMe = value
+        } else {
+            withAnimation(.spring(duration: 0.45, bounce: 0.12)) { nearMe = value }
+        }
+    }
+
+    private func openSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
     }
 
     private func distanceText(for pin: Pin) -> String? {

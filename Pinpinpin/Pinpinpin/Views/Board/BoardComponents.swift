@@ -235,6 +235,8 @@ struct BoardPill: View {
     let text: String
     /// Sans fond blanc (carte « note », déjà blanche).
     var plain = false
+    /// Précision après le nom, en maigre (« 60 m »).
+    var detail: String?
 
     var body: some View {
         HStack(spacing: 6) {
@@ -245,6 +247,14 @@ struct BoardPill: View {
                 .pinFont(.pill)
                 .foregroundStyle(.ink)
                 .lineLimit(1)
+            if let detail {
+                Text(detail)
+                    .pinFont(.pill)
+                    .fontWeight(.regular)
+                    .foregroundStyle(.ink)
+                    .lineLimit(1)
+                    .layoutPriority(1)
+            }
         }
         .padding(.horizontal, plain ? 0 : 10)
         .frame(minHeight: 26)
@@ -256,15 +266,30 @@ struct BoardPill: View {
 
 /// Une carte du board : l'image du pin (photo, illustration ou oiseau) avec la pastille,
 /// sa note sur fond blanc, ou un plan stylisé avec le nom en grand.
+/// Présentation d'une carte : board habituel, ou « Près de moi » (la pastille donne la distance).
+enum BoardCardMode {
+    /// Board : la pastille porte le nom.
+    case board
+    /// Près de moi, deux colonnes : la pastille porte la distance.
+    case near
+    /// Près de moi, le plus proche en pleine largeur : nom et distance.
+    case hero
+    /// Près de moi, trois colonnes pour les lointains : image carrée et distance.
+    case compact
+}
+
 struct BoardPinCard: View {
     let pin: Pin
     /// « 240 m », si la position est connue.
     let distance: String?
+    var mode: BoardCardMode = .board
 
     private enum Kind: Equatable { case picture, note, plan(String) }
 
     /// Une note s'affiche en carte « note » tant que le pin n'a ni photo ni image choisie à la main.
+    /// En grand (le plus proche) et en petit (les lointains), toujours l'image.
     private var kind: Kind {
+        if mode == .hero || mode == .compact { return .picture }
         if !pin.hasPhoto, pin.imageChoice == nil,
            !pin.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return .note
@@ -275,7 +300,11 @@ struct BoardPinCard: View {
 
     /// Hauteurs variées pour le rythme de la grille, stables pour un même pin.
     private var photoRatio: CGFloat {
-        [1.0, 1.18, 1.36][Int(pin.id.stableSeed % 3)]
+        switch mode {
+        case .hero: 0.7
+        case .compact: 1.0
+        case .board, .near: [1.0, 1.18, 1.36][Int(pin.id.stableSeed % 3)]
+        }
     }
 
     var body: some View {
@@ -305,11 +334,23 @@ struct BoardPinCard: View {
     private var photoCard: some View {
         Color.clear
             .aspectRatio(1 / photoRatio, contentMode: .fit)
-            .overlay { PinImageView(pin: pin, image: pin.image, small: true) }
+            .overlay { PinImageView(pin: pin, image: pin.image, small: mode != .hero) }
             .overlay(alignment: .bottomLeading) {
-                BoardPill(dotHex: pin.colorHex, text: pin.displayTitle)
-                    .padding(10)
+                photoPill
+                    .padding(mode == .compact ? 8 : 10)
             }
+    }
+
+    @ViewBuilder
+    private var photoPill: some View {
+        switch mode {
+        case .board:
+            BoardPill(dotHex: pin.colorHex, text: pin.displayTitle)
+        case .hero:
+            BoardPill(dotHex: pin.colorHex, text: pin.displayTitle, detail: distance)
+        case .near, .compact:
+            BoardPill(dotHex: pin.colorHex, text: distance ?? pin.displayTitle)
+        }
     }
 
     // Note
@@ -322,7 +363,8 @@ struct BoardPinCard: View {
                 .lineLimit(7)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 0)
-            BoardPill(dotHex: pin.colorHex, text: pin.displayTitle, plain: true)
+            BoardPill(dotHex: pin.colorHex, text: pin.displayTitle, plain: true,
+                      detail: mode == .board ? nil : distance)
         }
         .padding(16)
         .frame(minHeight: 160)
