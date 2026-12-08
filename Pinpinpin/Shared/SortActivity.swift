@@ -60,6 +60,8 @@ struct FilePinIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Ranger le pin"
     static let openAppWhenRun = false
     static let isDiscoverable = false
+    /// Utilisable sans déverrouiller l'iPhone (range seulement le pin qui vient d'être posé).
+    static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
     @Parameter(title: "Pin") var pinID: String
     @Parameter(title: "Pinlist") var pinlistID: String
@@ -84,6 +86,8 @@ struct SortLaterIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Ranger plus tard"
     static let openAppWhenRun = false
     static let isDiscoverable = false
+    /// Utilisable sans déverrouiller l'iPhone (ferme seulement l'activité).
+    static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
     @Parameter(title: "Pin") var pinID: String
 

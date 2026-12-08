@@ -15,6 +15,8 @@ struct QuickSaveIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Pin express"
     static let description = IntentDescription("Épingle l'endroit où vous êtes dans « À trier », sans ouvrir l'app. À activer dans Pinpin › Mon profil.")
     static let openAppWhenRun = false
+    /// Utilisable sans déverrouiller l'iPhone (n'ouvre rien, ne montre aucune donnée).
+    static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
     init() {}
 
