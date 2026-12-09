@@ -46,7 +46,6 @@ final class ProximityReminders {
         guard let monitor else { return }
         if refreshing { refreshAgain = true; return }
         refreshing = true
-        defer { refreshing = false }
 
         let enabled = ReminderStore.enabledPinlists
         let pins = coveredPins(in: enabled)
@@ -86,6 +85,7 @@ final class ProximityReminders {
 
         saveSnapshot(sorted: sorted, here: here, hasReminders: !enabled.isEmpty)
 
+        refreshing = false
         if refreshAgain {
             refreshAgain = false
             await refresh()
