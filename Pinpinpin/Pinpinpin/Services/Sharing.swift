@@ -1,6 +1,7 @@
 import CoreTransferable
 import Foundation
 import SwiftData
+import UIKit
 import UniformTypeIdentifiers
 
 extension UTType {
@@ -36,6 +37,8 @@ struct PinPackage: Codable {
         /// Image choisie à la main (sauf la photo, qui n'est pas partagée) et type de lieu.
         var imageChoice: String?
         var placeKind: String?
+        /// Photo du lieu en JPEG (absente des anciens fichiers). Ajoutée au moment de l'envoi.
+        var photo: Data?
     }
 
     var version: Int = 1
@@ -75,11 +78,22 @@ struct PinPackage: Codable {
     }()
 }
 
+/// Taille des photos mises dans un fichier Pinpin.
+enum PhotoExport {
+    /// Partage à un ami : 1 000 px, nette sur la fiche et légère à envoyer.
+    case share
+    /// Sauvegarde : la photo telle qu'elle est gardée (1 600 px).
+    case backup
+
+    static let shareMaxSide: CGFloat = 1000
+}
+
 /// Fichier à partager (AirDrop, Messages, Mail…). L'ami qui a Pinpin
 /// l'ouvre et les pins / catégories sont ajoutés chez lui.
 struct PinPackageFile: Transferable {
     let name: String
     let package: PinPackage
+    var photos: PhotoExport = .share
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .pinpinpin) { file in
@@ -90,9 +104,42 @@ struct PinPackageFile: Transferable {
             let url = FileManager.default.temporaryDirectory
                 .appendingPathComponent(safeName.isEmpty ? "Pins" : safeName)
                 .appendingPathExtension("pinpinpin")
-            try PinPackage.encoder.encode(file.package).write(to: url, options: .atomic)
+            // Les photos ne sont lues qu'ici, au moment de l'envoi (pas à chaque affichage du bouton).
+            let package = file.package.withPhotos(file.photos)
+            try PinPackage.encoder.encode(package).write(to: url, options: .atomic)
             return SentTransferredFile(url)
         }
+    }
+}
+
+extension PinPackage {
+    /// Le paquet avec les photos des pins, lues dans la base (hors du fil principal).
+    func withPhotos(_ export: PhotoExport) -> PinPackage {
+        let ids = pins.map(\.id)
+        let context = ModelContext(PinStore.container)
+        let stored = (try? context.fetch(FetchDescriptor<Pin>(predicate: #Predicate { ids.contains($0.id) }))) ?? []
+        var photos: [UUID: Data] = [:]
+        for pin in stored {
+            guard let data = pin.photoData ?? pin.thumbnailData else { continue }
+            switch export {
+            case .backup:
+                photos[pin.id] = data
+            case .share:
+                // Déjà assez petite : envoyée telle quelle, sinon réduite à 1 000 px.
+                guard let image = UIImage(data: data),
+                      max(image.size.width, image.size.height) > PhotoExport.shareMaxSide else {
+                    photos[pin.id] = data
+                    continue
+                }
+                photos[pin.id] = image.resized(maxSide: PhotoExport.shareMaxSide)
+                    .jpegData(compressionQuality: 0.7) ?? data
+            }
+        }
+        var copy = self
+        for index in copy.pins.indices {
+            copy.pins[index].photo = photos[copy.pins[index].id]
+        }
+        return copy
     }
 }
 
@@ -187,6 +234,10 @@ enum PinImporter {
             pin.tags = dto.tags ?? []
             pin.imageChoiceRaw = dto.imageChoice
             pin.placeKind = dto.placeKind
+            if let photo = dto.photo, let image = UIImage(data: photo) {
+                pin.photoData = photo
+                pin.thumbnailData = image.resized(maxSide: 240).jpegData(compressionQuality: 0.7)
+            }
             context.insert(pin)
             result.newPins += 1
         }

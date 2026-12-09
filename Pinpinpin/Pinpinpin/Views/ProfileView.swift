@@ -56,7 +56,8 @@ struct ProfileView: View {
     /// Rouvrir ce fichier réimporte ce qui manque, sans doublons.
     private var backupButton: some View {
         ShareLink(item: PinPackageFile(name: "Sauvegarde Pinpin",
-                                       package: PinPackage(pins: pins, categories: categories)),
+                                       package: PinPackage(pins: pins, categories: categories),
+                                       photos: .backup),
                   preview: SharePreview("Sauvegarde Pinpin")) {
             HStack(spacing: Spacing.m) {
                 Image(systemName: "externaldrive")
