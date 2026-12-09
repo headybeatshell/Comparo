@@ -11,7 +11,8 @@ import WidgetKit
 final class ProximityReminders {
     static let shared = ProximityReminders()
 
-    private static let monitorName = "pinpin.reminders"
+    /// Lettres et chiffres seulement : iOS refuse les noms avec un point (« Monitor name is not valid »).
+    private static let monitorName = "PinpinReminders"
     private static let anchorID = "anchor"
     private static let pinPrefix = "pin:"
     /// La surveillance a déjà servi : il faut la reprendre à chaque lancement (zones encore enregistrées).
