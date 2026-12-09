@@ -14,6 +14,8 @@ final class ProximityReminders {
     private static let monitorName = "pinpin.reminders"
     private static let anchorID = "anchor"
     private static let pinPrefix = "pin:"
+    /// La surveillance a déjà servi : il faut la reprendre à chaque lancement (zones encore enregistrées).
+    private static let startedKey = "reminders.monitorStarted"
 
     private var monitor: CLMonitor?
     private var listening: Task<Void, Never>?
@@ -27,8 +29,12 @@ final class ProximityReminders {
     }
 
     /// À appeler au lancement de l'app (y compris quand iOS la relance en arrière-plan pour une zone).
+    /// Ne fait rien tant qu'aucune cloche n'est active, ou sans l'accès « Toujours ».
     func start() {
-        guard listening == nil else { return }
+        guard listening == nil,
+              !ReminderStore.enabledPinlists.isEmpty || UserDefaults.standard.bool(forKey: Self.startedKey),
+              Self.hasAlwaysAccess else { return }
+        UserDefaults.standard.set(true, forKey: Self.startedKey)
         listening = Task { [weak self] in
             let monitor = await CLMonitor(Self.monitorName)
             self?.monitor = monitor
@@ -43,7 +49,11 @@ final class ProximityReminders {
 
     /// Recalcule les zones : les 19 pins couverts les plus proches, et la zone autour de l'utilisateur.
     func refresh() async {
-        guard let monitor else { return }
+        guard let monitor else {
+            // Première cloche activée : la surveillance démarre (et fera le calcul).
+            start()
+            return
+        }
         if refreshing { refreshAgain = true; return }
         refreshing = true
 
