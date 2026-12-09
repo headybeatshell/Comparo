@@ -69,8 +69,18 @@ enum PlaceFinder {
         }
         result.readText = pieces.joined(separator: "\n")
 
+        // Comptes Instagram mentionnés : leur nom affiché (« @baladessonores » → « Balades Sonores »).
+        var names: [String: String] = [:]
+        if resolvedLinks.contains(where: { $0.host()?.lowercased().hasSuffix("instagram.com") == true }) {
+            for handle in mentions(in: captions(in: result.readText)).prefix(3) {
+                guard let profile = URL(string: "https://www.instagram.com/\(handle)/") else { continue }
+                let texts = await preview(of: profile).texts
+                if let name = texts.lazy.compactMap({ displayName(in: $0) }).first { names[handle.lowercased()] = name }
+            }
+        }
+
         // 3. Recherche de lieux d'Apple avec les noms et adresses trouvés.
-        result.queries = candidates(in: result.readText)
+        result.queries = candidates(in: result.readText, names: names)
         for query in result.queries {
             // Un nom ne doit pas tomber sur une rue qui lui ressemble (« Fondation » → « Rue de la Fondation ») :
             // seules les adresses écrites comme telles cherchent aussi parmi les rues.
@@ -221,17 +231,41 @@ enum PlaceFinder {
     /// recherche, ou l'inverse (« papiertigram » ↔ « Papier Tigre »). Écarte les résultats sans rapport
     /// que la recherche d'Apple renvoie faute de mieux (un aéroport au Mexique pour une légende vague).
     static func matches(_ query: String, _ place: Place) -> Bool {
-        let stop: Set<String> = ["rue", "avenue", "boulevard", "place", "quai", "les", "des", "the", "and",
-                                 "chez", "paris", "france", "restaurant", "cafe", "bar", "shop", "store"]
-        func words(_ text: String) -> [String] {
+        func folded(_ text: String) -> String {
             text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-                .components(separatedBy: CharacterSet.alphanumerics.inverted)
-                .filter { $0.count >= 4 && !stop.contains($0) }
         }
-        let asked = words(query)
-        let found = words([place.name, place.address].compactMap { $0 }.joined(separator: " "))
-        guard !asked.isEmpty else { return true }
-        return asked.contains { a in found.contains { f in a == f || a.contains(f) || f.contains(a) } }
+        if looksLikeAddress(query) {
+            // Une adresse : même numéro (« 3 av. Trudaine » n'est pas « 39 Avenue Trudaine ») et même voie.
+            let number = firstMatch(#"(\d{1,4})"#, in: query)?.first
+            let address = folded([place.name, place.address].compactMap { $0 }.joined(separator: " "))
+            if let number, firstMatch(#"(?<!\d)"# + number + #"(?!\d)"#, in: address) == nil { return false }
+            let stop: Set<String> = ["rue", "avenue", "boulevard", "place", "quai", "les", "des", "paris"]
+            let words = folded(query).components(separatedBy: CharacterSet.letters.inverted)
+                .filter { $0.count >= 4 && !stop.contains($0) }
+            return words.isEmpty || words.contains { address.contains($0) }
+        }
+        // Un nom : les deux noms, sans espaces ni accents, ont une longue partie commune
+        // (« papiertigram » ↔ « Papier Tigre » oui ; « Bom Bom » ↔ « Phở Bờm » non).
+        let asked = folded(query).filter { $0.isLetter || $0.isNumber }
+        let name = folded(place.name).filter { $0.isLetter || $0.isNumber }
+        guard !asked.isEmpty, !name.isEmpty else { return false }
+        if asked.contains(name) || name.contains(asked) { return min(asked.count, name.count) >= 3 }
+        let common = longestCommonRun(Array(asked), Array(name))
+        return common >= 5 && Double(common) >= 0.6 * Double(min(asked.count, name.count))
+    }
+
+    private static func longestCommonRun(_ a: [Character], _ b: [Character]) -> Int {
+        var best = 0
+        var previous = [Int](repeating: 0, count: b.count + 1)
+        for i in 1...a.count {
+            var current = [Int](repeating: 0, count: b.count + 1)
+            for j in 1...b.count where a[i - 1] == b[j - 1] {
+                current[j] = previous[j - 1] + 1
+                best = max(best, current[j])
+            }
+            previous = current
+        }
+        return best
     }
 
     /// Une adresse écrite (« 22 rue de Colombes, Asnières »).
@@ -242,15 +276,38 @@ enum PlaceFinder {
         firstMatch("(?i)" + addressPattern, in: query) != nil
     }
 
-    static func candidates(in text: String) -> [String] {
+    /// Nom affiché d'un compte (« Fondation Louis Vuitton (@fondationlv) • Instagram… » → « Fondation Louis Vuitton »).
+    static func displayName(in line: String) -> String? {
+        firstMatch(#"^\s*([^()•|@\n]{3,60}?)\s*\(@[A-Za-z0-9_.]+\)"#, in: line)?.first
+            .map { $0.trimmingCharacters(in: .whitespaces.union(.symbols).union(.punctuationCharacters)) }
+            .flatMap { $0.count >= 3 ? $0 : nil }
+    }
+
+    /// Comptes mentionnés, sans les crédits photo (« 📸 @compte », « photo @compte »).
+    static func mentions(in caption: String) -> [String] {
+        var list: [String] = []
+        for match in allMatches(#"(?i)(📸|📷|🎥|photo\w*\s*:?|credit\w*\s*:?|crédit\w*\s*:?|\bby)?\s*@([A-Za-z0-9_.]{3,30})"#, in: caption, groups: [1, 2]) {
+            guard match[0].isEmpty else { continue }
+            let handle = match[1].trimmingCharacters(in: CharacterSet(charactersIn: "."))
+            if !list.contains(where: { $0.caseInsensitiveCompare(handle) == .orderedSame }) { list.append(handle) }
+        }
+        return list
+    }
+
+    static func candidates(in text: String, names: [String: String] = [:]) -> [String] {
         var list: [String] = []
         func add(_ value: String?) {
-            guard var value = value?.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters)),
+            guard var value = value?.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters).union(.symbols)),
                   value.count >= 3 else { return }
             if value.count > 80 { value = String(value.prefix(80)) }
             if !list.contains(where: { $0.caseInsensitiveCompare(value) == .orderedSame }) { list.append(value) }
         }
         let caption = captions(in: text)
+        let lines = caption.components(separatedBy: .newlines)
+
+        // Page d'un compte (pas un post) : son nom est le meilleur indice.
+        let isProfile = text.contains("Photos et vidéos Instagram") || text.contains("Instagram photos and videos")
+        if isProfile { for line in lines { add(displayName(in: line)) } }
 
         // Après 📍 ou 📌 : presque toujours le lieu.
         for line in caption.components(separatedBy: .newlines) {
@@ -262,17 +319,18 @@ enum PlaceFinder {
                 }
             }
         }
-        // Nom affiché d'un compte (« Fondation Louis Vuitton (@fondationlv) • Instagram… »).
-        for line in caption.components(separatedBy: .newlines) {
-            add(firstMatch(#"^\s*([^()•|@\n]{3,60}?)\s*\(@[A-Za-z0-9_.]+\)"#, in: line)?.first)
-        }
+        // Nom affiché d'un compte.
+        for line in lines { add(displayName(in: line)) }
         // Une adresse (« 22 rue de Colombes, Asnières »).
         for match in allMatches(addressPattern, in: caption) { add(match) }
         // « chez X », « at X », « @ X ».
         for match in allMatches(#"(?i)(?:chez|at|@)\s+([A-ZÀ-Ý][\p{L}'’&\- ]{2,40})"#, in: caption, group: 1) { add(match) }
-        // Comptes mentionnés (@lapetitefabrique → « lapetitefabrique »).
-        for match in allMatches(#"@([A-Za-z0-9_.]{4,30})"#, in: caption, group: 1) {
-            add(match.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: ".", with: " "))
+        // Comptes mentionnés : leur nom affiché s'il est connu, sinon le compte (@la_fabrique → « la fabrique »).
+        for handle in mentions(in: caption) {
+            add(names[handle.lowercased()])
+            if handle.count >= 4 {
+                add(handle.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: ".", with: " "))
+            }
         }
         // Dernier recours : la première ligne de la légende.
         add(caption.components(separatedBy: .newlines).first { $0.count >= 4 })
@@ -364,6 +422,13 @@ enum PlaceFinder {
               let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) else { return nil }
         return (1..<max(match.numberOfRanges, 1)).compactMap { index in
             Range(match.range(at: index), in: text).map { String(text[$0]) }
+        }
+    }
+
+    private static func allMatches(_ pattern: String, in text: String, groups: [Int]) -> [[String]] {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        return regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).map { match in
+            groups.map { Range(match.range(at: $0), in: text).map { String(text[$0]) } ?? "" }
         }
     }
 
