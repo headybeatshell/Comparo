@@ -638,3 +638,36 @@ final class BoardLocation: NSObject, ObservableObject, CLLocationManagerDelegate
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
 }
+
+// MARK: - Message passager
+
+/// Message de 3 secondes au-dessus des boutons du bas (« Tu seras prévenu… »), sur fond encre.
+struct ToastMessage: View {
+    let text: String
+    var systemImage = "bell"
+
+    var body: some View {
+        HStack(spacing: Spacing.m) {
+            Image(systemName: systemImage)
+                .font(.system(size: 14, weight: .regular))
+                .foregroundStyle(.ink)
+                .frame(width: 32, height: 32)
+                .background(.pinYellow, in: Circle())
+                .accessibilityHidden(true)
+            Text(text)
+                .pinFont(.boardBody)
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(.ink, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .padding(.horizontal, Board.margin)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.updatesFrequently)
+        .onAppear {
+            UIAccessibility.post(notification: .announcement, argument: text)
+        }
+    }
+}

@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct PinpinpinApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var launch = PinLaunchRequest.shared
 
     var body: some Scene {

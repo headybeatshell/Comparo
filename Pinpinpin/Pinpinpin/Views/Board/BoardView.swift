@@ -26,6 +26,17 @@ struct BoardView: View {
     @State private var editing: PinCategory?
     @State private var deleting: PinCategory?
     @State private var showLocationDenied = false
+    /// Carte centrée sur ce pin (« Y aller » d'un rappel).
+    @State private var mapFocusID: UUID?
+    /// Pinlists dont la cloche est active (rappels, gardés sur l'iPhone).
+    @State private var remindersOn: Set<UUID> = ReminderStore.enabledPinlists
+    /// Message de 3 secondes au-dessus des boutons du bas.
+    @State private var toast: String?
+    /// Pinlist dont on demande les accès, après la phrase d'explication.
+    @State private var askingReminders: PinCategory?
+    @State private var showRemindersBlocked = false
+    @State private var permission = ReminderPermission()
+    @ObservedObject private var router = PinRouter.shared
 
     // MARK: Données
 
@@ -68,7 +79,7 @@ struct BoardView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         topBar
                         BoardMapView(pins: visiblePins, location: location.location,
-                                     recenterRequest: recenterRequest) { pin in
+                                     recenterRequest: recenterRequest, focusPinID: mapFocusID) { pin in
                             path.append(.pin(pin))
                         }
                         .padding(.top, Spacing.m)
@@ -92,7 +103,16 @@ struct BoardView: View {
             }
             .background(.paper)
             .overlay { bottomFade }
-            .overlay(alignment: .bottom) { floatingButtons }
+            .overlay(alignment: .bottom) {
+                VStack(spacing: Spacing.m) {
+                    if let toast {
+                        ToastMessage(text: toast)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                    floatingButtons
+                }
+                .animation(reduceMotion ? nil : .spring(duration: 0.35), value: toast)
+            }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: HomeRoute.self) { route in
                 switch route {
@@ -138,6 +158,41 @@ struct BoardView: View {
             Text("Pour vous situer sur la carte, Pinpin a besoin de votre position. Autorisez-la dans Réglages › Pinpin › Position.")
         }
         .task { location.start() }
+        .task(id: toast) {
+            guard toast != nil else { return }
+            try? await Task.sleep(for: .seconds(3))
+            toast = nil
+        }
+        .alert("Te prévenir en passant", isPresented: askingRemindersShown, presenting: askingReminders) { category in
+            Button("Continuer") { Task { await askAccessAndEnable(category) } }
+            Button("Pas maintenant", role: .cancel) {}
+        } message: { _ in
+            Text("Quand tu passes à moins de \(Int(ReminderRules.radius)) m d'un pin de cette Pinlist, Pinpin t'envoie une notification. Pour cela, il a besoin de ta position « Toujours », même app fermée. Tout se calcule sur ton iPhone : ta position n'est envoyée nulle part.")
+        }
+        .alert("Rappels indisponibles", isPresented: $showRemindersBlocked) {
+            Button("Ouvrir les Réglages", action: openSettings)
+            Button("Annuler", role: .cancel) {}
+        } message: {
+            Text("Les rappels ont besoin de la position « Toujours » et des notifications. Autorise-les dans Réglages › Pinpin.")
+        }
+        .onReceive(router.$openPin) { id in
+            // Notification ou widget : la fiche du pin.
+            guard let id else { return }
+            router.openPin = nil
+            if let pin = pins.first(where: { $0.id == id }) {
+                showsMap = false
+                path = [.pin(pin)]
+            }
+        }
+        .onReceive(router.$showOnMap) { id in
+            // « Y aller » d'un rappel : la carte, centrée sur le pin.
+            guard let id else { return }
+            router.showOnMap = nil
+            path.removeAll()
+            setFilter(.all)
+            mapFocusID = id
+            setShowsMap(true)
+        }
         .onChange(of: navigation.isSortRequested) { _, requested in
             // Activité « C'est pinné » touchée : la pile « À trier ».
             guard requested else { return }
@@ -289,6 +344,7 @@ struct BoardView: View {
                 .pinFont(.boardBody)
                 .foregroundStyle(.muted)
             Spacer()
+            reminderBell(category)
             Menu {
                 ShareLink(item: PinPackageFile(name: category.name,
                                                package: PinPackage(pins: visiblePins, categories: [category])),
@@ -391,6 +447,7 @@ struct BoardView: View {
     }
 
     private func setShowsMap(_ value: Bool) {
+        if !value { mapFocusID = nil }
         if reduceMotion { showsMap = value } else { withAnimation(.easeInOut(duration: 0.25)) { showsMap = value } }
     }
 
@@ -425,6 +482,56 @@ struct BoardView: View {
         }
     }
 
+    // MARK: Rappels
+
+    private func reminderBell(_ category: PinCategory) -> some View {
+        let isOn = remindersOn.contains(category.id)
+        return RoundButton(systemImage: "bell", style: isOn ? .yellow : .card, size: Spacing.tapTarget,
+                           accessibilityLabel: isOn ? "Rappels actifs" : "Rappels coupés") {
+            Task { await toggleReminders(category) }
+        }
+        .accessibilityHint(isOn ? "Coupe les rappels de cette Pinlist"
+                                : "Te prévient quand tu passes près d'un de ces pins")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private var askingRemindersShown: Binding<Bool> {
+        Binding(get: { askingReminders != nil }, set: { if !$0 { askingReminders = nil } })
+    }
+
+    private func toggleReminders(_ category: PinCategory) async {
+        if remindersOn.contains(category.id) {
+            setReminders(false, for: category)
+            return
+        }
+        switch await permission.state() {
+        case .ready: setReminders(true, for: category)
+        case .needsAsking: askingReminders = category
+        case .blocked: showRemindersBlocked = true
+        }
+    }
+
+    private func askAccessAndEnable(_ category: PinCategory) async {
+        switch await permission.request() {
+        case .ready: setReminders(true, for: category)
+        default: showRemindersBlocked = true
+        }
+    }
+
+    private func setReminders(_ on: Bool, for category: PinCategory) {
+        ReminderStore.setEnabled(on, for: category.id)
+        remindersOn = ReminderStore.enabledPinlists
+        let count = category.pinCount
+        if on {
+            toast = count == 1
+                ? "Tu seras prévenu en passant à moins de \(Int(ReminderRules.radius)) m de ce pin."
+                : "Tu seras prévenu en passant à moins de \(Int(ReminderRules.radius)) m de ces \(count) pins."
+        } else {
+            toast = "Plus de rappels pour \(category.name)."
+        }
+        Task { await ProximityReminders.shared.refresh() }
+    }
+
     private func openSettings() {
         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
     }
@@ -440,6 +547,8 @@ struct BoardView: View {
     private func delete(_ category: PinCategory, includingPins: Bool) {
         if includingPins { (category.pins ?? []).forEach { context.delete($0) } }
         if selectedCategory?.id == category.id { setFilter(.all) }
+        ReminderStore.setEnabled(false, for: category.id)
+        remindersOn = ReminderStore.enabledPinlists
         context.delete(category)
         try? context.save()
     }

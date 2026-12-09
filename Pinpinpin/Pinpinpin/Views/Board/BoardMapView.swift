@@ -8,6 +8,8 @@ struct BoardMapView: View {
     let location: CLLocation?
     /// Incrémenté par le bouton « près de moi » : recentre sur la position.
     let recenterRequest: Int
+    /// Pin à sélectionner et centrer à l'ouverture (« Y aller » d'un rappel).
+    var focusPinID: UUID? = nil
     let onOpen: (Pin) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -48,8 +50,15 @@ struct BoardMapView: View {
                 .padding(.bottom, Spacing.tabBarClearance)
         }
         .onChange(of: pins.map(\.id)) {
+            if let focused = pins.first(where: { $0.id == focusPinID }) {
+                select(focused)
+                return
+            }
             selectedID = nil
             animate { position = .automatic }
+        }
+        .task(id: focusPinID) {
+            if let focused = pins.first(where: { $0.id == focusPinID }) { select(focused) }
         }
         .onChange(of: recenterRequest) {
             animate { position = .userLocation(fallback: .automatic) }

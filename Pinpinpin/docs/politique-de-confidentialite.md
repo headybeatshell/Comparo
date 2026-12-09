@@ -11,6 +11,7 @@ Pinpin est une app pour épingler des lieux. Elle a été conçue pour garder vo
 ## Données utilisées sur votre iPhone
 
 - **Votre position** : utilisée uniquement quand vous épinglez un lieu, pour en enregistrer les coordonnées et l'adresse (l'adresse est obtenue via le service de cartes d'Apple).
+- **Rappels (si vous les activez)** : quand une Pinlist a sa cloche active, votre iPhone surveille, même app fermée, si vous passez à moins de 150 m de ses pins, et affiche une notification. Ce calcul se fait entièrement sur votre iPhone : votre position n'est envoyée à aucun serveur.
 - **Vos photos et l'appareil photo** : uniquement si vous ajoutez une photo à un pin.
 - **Vos pins, Pinlists, notes et tags** : enregistrés sur votre iPhone, dans l'app.
 

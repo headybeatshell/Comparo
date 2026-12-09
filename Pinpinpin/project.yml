@@ -45,6 +45,11 @@ targets:
         # AppIcon.appiconset (Assets.xcassets) sur les versions précédentes.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    entitlements:
+      path: Pinpinpin/Pinpinpin.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.$(APP_BUNDLE_ID)
     info:
       path: Pinpinpin/Info.plist
       properties:
@@ -60,6 +65,8 @@ targets:
         NSCameraUsageDescription: "Pinpin utilise l'appareil photo pour ajouter une photo à vos pins."
         NSLocationWhenInUseUsageDescription: "Pinpin utilise votre position pour épingler l'endroit où vous vous trouvez."
         NSSupportsLiveActivities: true
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Pinpin utilise ta position, même quand l'app est fermée, pour te prévenir quand tu passes près d'un pin d'une Pinlist avec rappel. Elle reste sur ton iPhone."
+        PinpinAppGroup: group.$(APP_BUNDLE_ID)
         LSSupportsOpeningDocumentsInPlace: false
         CFBundleURLTypes:
           - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
@@ -84,10 +91,17 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).widget
+    entitlements:
+      path: PinpinpinWidget/PinpinpinWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.$(APP_BUNDLE_ID)
     info:
       path: PinpinpinWidget/Info.plist
       properties:
         CFBundleDisplayName: Pinpin
+        NSWidgetWantsLocation: true
+        PinpinAppGroup: group.$(APP_BUNDLE_ID)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 # Un seul schéma, celui de l'app (le widget est inclus automatiquement).

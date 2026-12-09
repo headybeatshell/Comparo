@@ -37,6 +37,10 @@ struct RootView: View {
             .modifier(BadgeTriggers(pinCount: pins.count, pinlistCount: categories.count) {
                 await refreshBadges()
             })
+            // Rappels : nouvelles zones quand un pin arrive, part ou change de Pinlist.
+            .onChange(of: reminderSignature) {
+                Task { await ProximityReminders.shared.refresh() }
+            }
     }
 
     private var importAlertShown: Binding<Bool> {
@@ -44,6 +48,18 @@ struct RootView: View {
             get: { importMessage != nil },
             set: { if !$0 { importMessage = nil } }
         )
+    }
+
+    /// Change dès qu'un pin est ajouté, supprimé, déplacé ou change de Pinlist.
+    private var reminderSignature: Int {
+        var hasher = Hasher()
+        for pin in pins {
+            hasher.combine(pin.id)
+            hasher.combine(pin.category?.id)
+            hasher.combine(pin.latitude)
+            hasher.combine(pin.longitude)
+        }
+        return hasher.finalize()
     }
 
     private func refreshBadges() async {
@@ -77,6 +93,10 @@ struct RootView: View {
             if url.host() == "new" {
                 BadgeEvent.usedWidget.record()
                 launch.requestNewPin()
+            }
+            // pinpinpin://pin/<id> — widget « À 60 mètres »
+            if url.host() == "pin", let id = UUID(uuidString: url.lastPathComponent) {
+                PinRouter.shared.openPin = id
             }
             // pinpinpin://sort — en touchant l'activité « C'est pinné »
             if url.host() == "sort" {

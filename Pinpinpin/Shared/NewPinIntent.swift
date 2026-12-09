@@ -15,6 +15,7 @@ enum WidgetKinds {
     static let control = "com.example.pinpinpin.control"
     static let express = "PinExpressWidget"
     static let expressControl = "com.example.pinpinpin.express"
+    static let nearby = "NearbyPinWidget"
 }
 
 /// Clé du badge « Toujours prêt » : le geste rapide a été utilisé.
