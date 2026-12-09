@@ -68,7 +68,9 @@ enum PlaceFinder {
         // 3. Recherche de lieux d'Apple avec les noms et adresses trouvés.
         result.queries = candidates(in: result.readText)
         for query in result.queries {
-            let places = await search(query, near: near)
+            // Un nom ne doit pas tomber sur une rue qui lui ressemble (« Fondation » → « Rue de la Fondation ») :
+            // seules les adresses écrites comme telles cherchent aussi parmi les rues.
+            let places = await search(query, near: near, includeAddresses: looksLikeAddress(query))
             if !places.isEmpty {
                 result.places = Array(places.prefix(4))
                 result.method = .search
@@ -209,6 +211,14 @@ enum PlaceFinder {
     // MARK: - Noms et adresses dans un texte
 
     /// Ce qu'on va chercher, du plus sûr au moins sûr.
+    /// Une adresse écrite (« 22 rue de Colombes, Asnières »).
+    private static let addressPattern = #"\d{1,4}\s?(?:bis|ter)?,?\s+(?:rue|avenue|av\.?|boulevard|bd|place|pl\.?|quai|allée|chemin|impasse|cours|passage|route|street|st\.?|road|calle|rua|via)\s+[^\n#@|•]{3,60}"#
+
+    /// La recherche porte sur une adresse : elle peut alors renvoyer une rue.
+    static func looksLikeAddress(_ query: String) -> Bool {
+        firstMatch("(?i)" + addressPattern, in: query) != nil
+    }
+
     static func candidates(in text: String) -> [String] {
         var list: [String] = []
         func add(_ value: String?) {
@@ -229,9 +239,12 @@ enum PlaceFinder {
                 }
             }
         }
+        // Nom affiché d'un compte (« Fondation Louis Vuitton (@fondationlv) • Instagram… »).
+        for line in caption.components(separatedBy: .newlines) {
+            add(firstMatch(#"^\s*([^()•|@\n]{3,60}?)\s*\(@[A-Za-z0-9_.]+\)"#, in: line)?.first)
+        }
         // Une adresse (« 22 rue de Colombes, Asnières »).
-        let address = #"\d{1,4}\s?(?:bis|ter)?,?\s+(?:rue|avenue|av\.?|boulevard|bd|place|pl\.?|quai|allée|chemin|impasse|cours|passage|route|street|st\.?|road|calle|rua|via)\s+[^\n#@|•]{3,60}"#
-        for match in allMatches(address, in: caption) { add(match) }
+        for match in allMatches(addressPattern, in: caption) { add(match) }
         // « chez X », « at X », « @ X ».
         for match in allMatches(#"(?i)(?:chez|at|@)\s+([A-ZÀ-Ý][\p{L}'’&\- ]{2,40})"#, in: caption, group: 1) { add(match) }
         // Comptes mentionnés (@lapetitefabrique → « lapetitefabrique »).
@@ -261,10 +274,11 @@ enum PlaceFinder {
 
     // MARK: - Recherche de lieux d'Apple
 
-    static func search(_ query: String, near: CLLocation?, radius: CLLocationDistance = 50_000) async -> [Place] {
+    static func search(_ query: String, near: CLLocation?, radius: CLLocationDistance = 50_000,
+                       includeAddresses: Bool = true) async -> [Place] {
         let request = MKLocalSearch.Request()
         request.naturalLanguageQuery = query
-        request.resultTypes = [.pointOfInterest, .address]
+        request.resultTypes = includeAddresses ? [.pointOfInterest, .address] : [.pointOfInterest]
         if let near {
             request.region = MKCoordinateRegion(center: near.coordinate,
                                                 latitudinalMeters: radius, longitudinalMeters: radius)
