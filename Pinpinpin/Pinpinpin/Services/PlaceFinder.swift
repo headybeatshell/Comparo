@@ -1,0 +1,355 @@
+import CoreLocation
+import Foundation
+import LinkPresentation
+import MapKit
+
+/// Retrouve un lieu à partir de ce qu'une autre app partage : un lien (Apple Plans, Google Maps,
+/// Instagram, TikTok…) et parfois du texte. Sert à l'extension « Ajouter à Pinpin ».
+///
+/// 1. Lien de carte : le lieu est dans le lien (après redirection pour les liens courts).
+/// 2. Sinon : on lit l'aperçu du lien (titre, légende), on y cherche un nom ou une adresse,
+///    puis on lance la recherche de lieux d'Apple.
+enum PlaceFinder {
+    struct Place: Hashable {
+        let name: String
+        let address: String?
+        let latitude: Double
+        let longitude: Double
+        /// Type de lieu Apple (`MKPointOfInterestCategory`), pour suggérer la Pinlist.
+        let category: String?
+
+        var coordinate: CLLocationCoordinate2D { .init(latitude: latitude, longitude: longitude) }
+    }
+
+    enum Method: String {
+        case appleMaps = "lien Apple Plans"
+        case googleMaps = "lien Google Maps"
+        case search = "recherche dans le texte"
+    }
+
+    struct Result {
+        /// Le lieu retenu, puis jusqu'à 3 autres possibles (« Pas le bon ? »).
+        var places: [Place] = []
+        var method: Method?
+        /// Image de l'aperçu (photo du post), si elle existe.
+        var imageURL: URL?
+        /// Le texte lu (titre, légende), et les recherches essayées : pour comprendre un échec.
+        var readText: String = ""
+        var queries: [String] = []
+
+        var place: Place? { places.first }
+    }
+
+    /// Cherche le lieu. `near` : la position de l'utilisateur, pour privilégier les résultats proches.
+    static func find(url: URL?, text: String?, near: CLLocation? = nil) async -> Result {
+        var result = Result()
+        let links = ([url].compactMap { $0 } + detectLinks(in: text ?? ""))
+
+        // 1. Liens de carte : le lieu est dans le lien.
+        for link in links {
+            let resolved = await resolveRedirects(link)
+            if let found = await placeFromMapLink(resolved, near: near) {
+                result.places = found.places
+                result.method = found.method
+                return result
+            }
+        }
+
+        // 2. Aperçu du lien : titre et légende du post.
+        var pieces: [String] = []
+        if let text, !text.isEmpty { pieces.append(text) }
+        if let link = links.first {
+            let preview = await preview(of: link)
+            pieces += preview.texts
+            result.imageURL = preview.imageURL
+        }
+        result.readText = pieces.joined(separator: "\n")
+
+        // 3. Recherche de lieux d'Apple avec les noms et adresses trouvés.
+        result.queries = candidates(in: result.readText)
+        for query in result.queries {
+            let places = await search(query, near: near)
+            if !places.isEmpty {
+                result.places = Array(places.prefix(4))
+                result.method = .search
+                return result
+            }
+        }
+        return result
+    }
+
+    // MARK: - Liens de carte
+
+    private static func placeFromMapLink(_ url: URL, near: CLLocation?) async -> (places: [Place], method: Method)? {
+        guard let host = url.host()?.lowercased() else { return nil }
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        func item(_ name: String) -> String? {
+            items.first { $0.name == name }?.value?.trimmingCharacters(in: .whitespaces)
+        }
+
+        if host.contains("maps.apple") {
+            let name = item("name") ?? item("q")
+            let address = item("address")
+            if let coordinate = coordinate(from: item("coordinate") ?? item("ll") ?? item("sll")) {
+                let places = await placesAround(coordinate, name: name, address: address)
+                return (places, .appleMaps)
+            }
+            if let query = [name, address].compactMap({ $0 }).joined(separator: " ").nilIfEmpty {
+                let places = await search(query, near: near)
+                return places.isEmpty ? nil : (Array(places.prefix(4)), .appleMaps)
+            }
+            return nil
+        }
+
+        if host.contains("google.") && (url.path().contains("/maps") || host.hasPrefix("maps.")) {
+            let path = url.absoluteString.removingPercentEncoding ?? url.absoluteString
+            // Nom : /maps/place/<Nom>/…
+            var name: String?
+            if let range = path.range(of: "/place/") {
+                name = path[range.upperBound...].split(separator: "/").first
+                    .map { $0.replacingOccurrences(of: "+", with: " ") }
+            }
+            name = name ?? item("q").flatMap { coordinate(from: $0) == nil ? $0 : nil } ?? item("query")
+            // Coordonnées du lieu (!3d…!4d…), sinon du centre de la carte (@lat,lon), sinon q=lat,lon.
+            let placeCoordinate = firstMatch(#"!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)"#, in: path)
+                .flatMap { coordinate(from: "\($0[0]),\($0[1])") }
+            let viewCoordinate = firstMatch(#"@(-?\d+\.\d+),(-?\d+\.\d+)"#, in: path)
+                .flatMap { coordinate(from: "\($0[0]),\($0[1])") }
+            if let coordinate = placeCoordinate ?? coordinate(from: item("q") ?? item("query")) ?? viewCoordinate {
+                let places = await placesAround(coordinate, name: name, address: nil)
+                return (places, .googleMaps)
+            }
+            if let name, !name.isEmpty {
+                let places = await search(name, near: near)
+                return places.isEmpty ? nil : (Array(places.prefix(4)), .googleMaps)
+            }
+        }
+        return nil
+    }
+
+    /// Un lieu à ces coordonnées : on cherche le nom autour pour avoir l'adresse et le type,
+    /// sinon on garde le point tel quel.
+    private static func placesAround(_ coordinate: CLLocationCoordinate2D, name: String?, address: String?) async -> [Place] {
+        let here = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
+        if let name, !name.isEmpty {
+            let found = await search(name, near: here, radius: 2_000)
+                .filter { here.distance(from: CLLocation(latitude: $0.latitude, longitude: $0.longitude)) < 300 }
+            if !found.isEmpty { return Array(found.prefix(4)) }
+        }
+        var fallbackAddress = address
+        if fallbackAddress == nil { fallbackAddress = await LocationService.address(for: here) }
+        return [Place(name: name ?? fallbackAddress ?? "Lieu partagé", address: fallbackAddress,
+                      latitude: coordinate.latitude, longitude: coordinate.longitude, category: nil)]
+    }
+
+    // MARK: - Aperçu du lien
+
+    private struct Preview {
+        var texts: [String] = []
+        var imageURL: URL?
+    }
+
+    private static func preview(of url: URL) async -> Preview {
+        var preview = Preview()
+        let host = url.host()?.lowercased() ?? ""
+
+        // TikTok : l'API publique oEmbed donne la légende et le compte.
+        if host.contains("tiktok.com"),
+           var components = URLComponents(string: "https://www.tiktok.com/oembed") {
+            components.queryItems = [URLQueryItem(name: "url", value: url.absoluteString)]
+            if let oembed = components.url,
+               let reply = try? await session.data(from: oembed),
+               let json = try? JSONSerialization.jsonObject(with: reply.0) as? [String: Any] {
+                if let title = json["title"] as? String { preview.texts.append(title) }
+                if let thumb = json["thumbnail_url"] as? String { preview.imageURL = URL(string: thumb) }
+            }
+        }
+
+        // Balises de la page (og:title, og:description, og:image).
+        var request = URLRequest(url: url, timeoutInterval: 8)
+        request.setValue("fr-FR,fr;q=0.9,en;q=0.5", forHTTPHeaderField: "Accept-Language")
+        if let reply = try? await session.data(for: request),
+           let html = String(data: reply.0.prefix(600_000), encoding: .utf8) {
+            for property in ["og:title", "og:description", "twitter:title", "twitter:description", "description"] {
+                if let value = meta(property, in: html) { preview.texts.append(value) }
+            }
+            if preview.imageURL == nil, let image = meta("og:image", in: html) {
+                preview.imageURL = URL(string: image)
+            }
+            if let title = firstMatch(#"<title[^>]*>([^<]{3,300})</title>"#, in: html)?.first {
+                preview.texts.append(decodeEntities(title))
+            }
+        }
+
+        // Aperçu d'Apple, en dernier recours (titre seulement).
+        if preview.texts.isEmpty, let metadata = try? await LPMetadataProvider().startFetchingMetadata(for: url),
+           let title = metadata.title {
+            preview.texts.append(title)
+        }
+        preview.texts = preview.texts.reduce(into: []) { list, text in
+            if !list.contains(text) { list.append(text) }
+        }
+        return preview
+    }
+
+    private static func meta(_ property: String, in html: String) -> String? {
+        let name = NSRegularExpression.escapedPattern(for: property)
+        let patterns = [
+            #"<meta[^>]+(?:property|name)=["']"# + name + #"["'][^>]*content=["']([^"']*)["']"#,
+            #"<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']"# + name + #"["']"#,
+        ]
+        for pattern in patterns {
+            if let value = firstMatch(pattern, in: html)?.first, !value.isEmpty {
+                return decodeEntities(value)
+            }
+        }
+        return nil
+    }
+
+    // MARK: - Noms et adresses dans un texte
+
+    /// Ce qu'on va chercher, du plus sûr au moins sûr.
+    static func candidates(in text: String) -> [String] {
+        var list: [String] = []
+        func add(_ value: String?) {
+            guard var value = value?.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters)),
+                  value.count >= 3 else { return }
+            if value.count > 80 { value = String(value.prefix(80)) }
+            if !list.contains(where: { $0.caseInsensitiveCompare(value) == .orderedSame }) { list.append(value) }
+        }
+        let caption = captions(in: text)
+
+        // Après 📍 ou 📌 : presque toujours le lieu.
+        for line in caption.components(separatedBy: .newlines) {
+            for marker in ["📍", "📌", "🏠", "🗺"] {
+                if let range = line.range(of: marker) {
+                    let after = line[range.upperBound...]
+                        .split(whereSeparator: { "|•#\n".contains($0) }).first.map(String.init)
+                    add(after)
+                }
+            }
+        }
+        // Une adresse (« 22 rue de Colombes, Asnières »).
+        let address = #"\d{1,4}\s?(?:bis|ter)?,?\s+(?:rue|avenue|av\.?|boulevard|bd|place|pl\.?|quai|allée|chemin|impasse|cours|passage|route|street|st\.?|road|calle|rua|via)\s+[^\n#@|•]{3,60}"#
+        for match in allMatches(address, in: caption) { add(match) }
+        // « chez X », « at X », « @ X ».
+        for match in allMatches(#"(?i)(?:chez|at|@)\s+([A-ZÀ-Ý][\p{L}'’&\- ]{2,40})"#, in: caption, group: 1) { add(match) }
+        // Comptes mentionnés (@lapetitefabrique → « lapetitefabrique »).
+        for match in allMatches(#"@([A-Za-z0-9_.]{4,30})"#, in: caption, group: 1) {
+            add(match.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: ".", with: " "))
+        }
+        // Dernier recours : la première ligne de la légende.
+        add(caption.components(separatedBy: .newlines).first { $0.count >= 4 })
+        return Array(list.prefix(6))
+    }
+
+    /// Retire l'enrobage des aperçus (« 123 likes, 4 comments - compte le 3 mars : "légende" »).
+    private static func captions(in text: String) -> String {
+        var parts: [String] = []
+        for line in text.components(separatedBy: .newlines) {
+            if let quoted = firstMatch(#"[:：]\s*[\"“«](.+)[\"”»]\s*\.?$"#, in: line)?.first {
+                parts.append(quoted)
+            } else {
+                parts.append(line)
+            }
+        }
+        return parts.joined(separator: "\n")
+            .replacingOccurrences(of: " on Instagram", with: "")
+            .replacingOccurrences(of: " sur Instagram", with: "")
+            .replacingOccurrences(of: "| TikTok", with: "")
+    }
+
+    // MARK: - Recherche de lieux d'Apple
+
+    static func search(_ query: String, near: CLLocation?, radius: CLLocationDistance = 50_000) async -> [Place] {
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = query
+        request.resultTypes = [.pointOfInterest, .address]
+        if let near {
+            request.region = MKCoordinateRegion(center: near.coordinate,
+                                                latitudinalMeters: radius, longitudinalMeters: radius)
+        }
+        guard let response = try? await MKLocalSearch(request: request).start() else { return [] }
+        return response.mapItems.map { item in
+            let mark = item.placemark
+            let street = [mark.subThoroughfare, mark.thoroughfare].compactMap { $0 }.joined(separator: " ")
+            let address = [street.nilIfEmpty, mark.locality].compactMap { $0 }.joined(separator: ", ")
+            return Place(name: item.name ?? address, address: address.nilIfEmpty,
+                         latitude: mark.coordinate.latitude, longitude: mark.coordinate.longitude,
+                         category: item.pointOfInterestCategory?.rawValue)
+        }
+    }
+
+    // MARK: - Outils
+
+    private static let session: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 8
+        configuration.httpAdditionalHeaders = ["Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5"]
+        return URLSession(configuration: configuration)
+    }()
+
+    /// Suit les redirections (liens courts maps.app.goo.gl, vm.tiktok.com…), et la page de consentement de Google.
+    private static func resolveRedirects(_ url: URL) async -> URL {
+        let host = url.host()?.lowercased() ?? ""
+        let short = ["goo.gl", "maps.app.goo.gl", "g.co", "vm.tiktok.com", "vt.tiktok.com", "maps.apple", "apple.co"]
+        guard short.contains(where: { host == $0 || host.hasSuffix("." + $0) || host.hasPrefix($0) }) else { return url }
+        var request = URLRequest(url: url, timeoutInterval: 8)
+        request.httpMethod = "GET"
+        guard let reply = try? await session.data(for: request), var final = reply.1.url else { return url }
+        if final.host()?.contains("consent.google") == true,
+           let next = URLComponents(url: final, resolvingAgainstBaseURL: false)?
+            .queryItems?.first(where: { $0.name == "continue" })?.value,
+           let nextURL = URL(string: next) {
+            final = nextURL
+        }
+        return final
+    }
+
+    private static func detectLinks(in text: String) -> [URL] {
+        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else { return [] }
+        return detector.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap(\.url)
+    }
+
+    private static func coordinate(from value: String?) -> CLLocationCoordinate2D? {
+        guard let value else { return nil }
+        let parts = value.split(separator: ",").map { Double($0.trimmingCharacters(in: .whitespaces)) }
+        guard parts.count >= 2, let lat = parts[0], let lon = parts[1],
+              abs(lat) <= 90, abs(lon) <= 180, !(lat == 0 && lon == 0) else { return nil }
+        return CLLocationCoordinate2D(latitude: lat, longitude: lon)
+    }
+
+    private static func firstMatch(_ pattern: String, in text: String) -> [String]? {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
+              let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) else { return nil }
+        return (1..<max(match.numberOfRanges, 1)).compactMap { index in
+            Range(match.range(at: index), in: text).map { String(text[$0]) }
+        }
+    }
+
+    private static func allMatches(_ pattern: String, in text: String, group: Int = 0) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        return regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
+            Range(match.range(at: group), in: text).map { String(text[$0]) }
+        }
+    }
+
+    private static func decodeEntities(_ text: String) -> String {
+        var result = text
+        let named = ["&amp;": "&", "&quot;": "\"", "&#39;": "'", "&apos;": "'", "&lt;": "<", "&gt;": ">", "&nbsp;": " "]
+        for (entity, value) in named { result = result.replacingOccurrences(of: entity, with: value) }
+        // &#233; et &#xE9;
+        for match in allMatches(#"&#(x?)([0-9a-fA-F]+);"#, in: result).reversed() {
+            let hex = match.hasPrefix("&#x") || match.hasPrefix("&#X")
+            let digits = match.dropFirst(hex ? 3 : 2).dropLast()
+            if let code = UInt32(digits, radix: hex ? 16 : 10), let scalar = Unicode.Scalar(code) {
+                result = result.replacingOccurrences(of: match, with: String(Character(scalar)))
+            }
+        }
+        return result
+    }
+}
+
+private extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
+}
