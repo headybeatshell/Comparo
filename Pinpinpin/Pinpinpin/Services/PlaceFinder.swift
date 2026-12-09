@@ -36,6 +36,8 @@ enum PlaceFinder {
         /// Le texte lu (titre, légende), et les recherches essayées : pour comprendre un échec.
         var readText: String = ""
         var queries: [String] = []
+        /// La recherche qui a trouvé le lieu.
+        var matchedQuery: String?
 
         var place: Place? { places.first }
     }
@@ -46,8 +48,10 @@ enum PlaceFinder {
         let links = ([url].compactMap { $0 } + detectLinks(in: text ?? ""))
 
         // 1. Liens de carte : le lieu est dans le lien.
+        var resolvedLinks: [URL] = []
         for link in links {
             let resolved = await resolveRedirects(link)
+            resolvedLinks.append(resolved)
             if let found = await placeFromMapLink(resolved, near: near) {
                 result.places = found.places
                 result.method = found.method
@@ -58,7 +62,7 @@ enum PlaceFinder {
         // 2. Aperçu du lien : titre et légende du post.
         var pieces: [String] = []
         if let text, !text.isEmpty { pieces.append(text) }
-        if let link = links.first {
+        if let link = resolvedLinks.first {
             let preview = await preview(of: link)
             pieces += preview.texts
             result.imageURL = preview.imageURL
@@ -71,9 +75,11 @@ enum PlaceFinder {
             // Un nom ne doit pas tomber sur une rue qui lui ressemble (« Fondation » → « Rue de la Fondation ») :
             // seules les adresses écrites comme telles cherchent aussi parmi les rues.
             let places = await search(query, near: near, includeAddresses: looksLikeAddress(query))
+                .filter { matches(query, $0) }
             if !places.isEmpty {
                 result.places = Array(places.prefix(4))
                 result.method = .search
+                result.matchedQuery = query
                 return result
             }
         }
@@ -211,6 +217,23 @@ enum PlaceFinder {
     // MARK: - Noms et adresses dans un texte
 
     /// Ce qu'on va chercher, du plus sûr au moins sûr.
+    /// Le résultat ressemble à ce qu'on a cherché : un mot du nom (ou de l'adresse) se retrouve dans la
+    /// recherche, ou l'inverse (« papiertigram » ↔ « Papier Tigre »). Écarte les résultats sans rapport
+    /// que la recherche d'Apple renvoie faute de mieux (un aéroport au Mexique pour une légende vague).
+    static func matches(_ query: String, _ place: Place) -> Bool {
+        let stop: Set<String> = ["rue", "avenue", "boulevard", "place", "quai", "les", "des", "the", "and",
+                                 "chez", "paris", "france", "restaurant", "cafe", "bar", "shop", "store"]
+        func words(_ text: String) -> [String] {
+            text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+                .components(separatedBy: CharacterSet.alphanumerics.inverted)
+                .filter { $0.count >= 4 && !stop.contains($0) }
+        }
+        let asked = words(query)
+        let found = words([place.name, place.address].compactMap { $0 }.joined(separator: " "))
+        guard !asked.isEmpty else { return true }
+        return asked.contains { a in found.contains { f in a == f || a.contains(f) || f.contains(a) } }
+    }
+
     /// Une adresse écrite (« 22 rue de Colombes, Asnières »).
     private static let addressPattern = #"\d{1,4}\s?(?:bis|ter)?,?\s+(?:rue|avenue|av\.?|boulevard|bd|place|pl\.?|quai|allée|chemin|impasse|cours|passage|route|street|st\.?|road|calle|rua|via)\s+[^\n#@|•]{3,60}"#
 
@@ -307,7 +330,10 @@ enum PlaceFinder {
     private static func resolveRedirects(_ url: URL) async -> URL {
         let host = url.host()?.lowercased() ?? ""
         let short = ["goo.gl", "maps.app.goo.gl", "g.co", "vm.tiktok.com", "vt.tiktok.com", "maps.apple", "apple.co"]
-        guard short.contains(where: { host == $0 || host.hasSuffix("." + $0) || host.hasPrefix($0) }) else { return url }
+        // Liens de partage qui redirigent vers le post (instagram.com/share/…, tiktok.com/t/…).
+        let sharePath = (host.hasSuffix("instagram.com") && url.path().hasPrefix("/share/"))
+            || (host.hasSuffix("tiktok.com") && url.path().hasPrefix("/t/"))
+        guard sharePath || short.contains(where: { host == $0 || host.hasSuffix("." + $0) || host.hasPrefix($0) }) else { return url }
         var request = URLRequest(url: url, timeoutInterval: 8)
         request.httpMethod = "GET"
         guard let reply = try? await session.data(for: request), var final = reply.1.url else { return url }

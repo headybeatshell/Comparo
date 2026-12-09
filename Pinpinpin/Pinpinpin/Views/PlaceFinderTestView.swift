@@ -182,8 +182,14 @@ struct PlaceFinderTestView: View {
         var lines = bySource.map { "\($0.source) : \($0.found)/\($0.total) (\(percent($0.found, $0.total)))" }
         lines.append("")
         for row in rows {
-            let status = row.result.place.map { "OK \($0.name) — \($0.address ?? "") [\(row.result.method?.rawValue ?? "")]" }
-                ?? "ÉCHEC — lu : \(row.result.readText.prefix(200).replacingOccurrences(of: "\n", with: " ")) — essais : \(row.result.queries.joined(separator: " | "))"
+            let read = String(row.result.readText.prefix(200)).replacingOccurrences(of: "\n", with: " ")
+            var status: String
+            if let place = row.result.place {
+                status = "OK \(place.name) — \(place.address ?? "") [\(row.result.method?.rawValue ?? "")]"
+                if let query = row.result.matchedQuery { status += " — cherché : « \(query) » — lu : \(read)" }
+            } else {
+                status = "ÉCHEC — lu : \(read) — essais : \(row.result.queries.joined(separator: " | "))"
+            }
             lines.append("\(row.source) · \(row.link)\n  \(status)")
         }
         return lines.joined(separator: "\n")
