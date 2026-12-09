@@ -16,6 +16,10 @@ struct PinPackage: Codable {
         var name: String
         var symbol: String
         var colorHex: String
+        /// Image par défaut d'une Pinlist créée (absente des anciens fichiers : l'oiseau).
+        var defaultImage: String?
+        /// Privée, partagée ou publique (absente des anciens fichiers : privée).
+        var visibility: String?
     }
 
     struct PinDTO: Codable {
@@ -43,7 +47,9 @@ struct PinPackage: Codable {
         var categoriesByID: [UUID: CategoryDTO] = [:]
         for category in extra + pins.compactMap(\.category) {
             categoriesByID[category.id] = CategoryDTO(id: category.id, name: category.name,
-                                                      symbol: category.symbol, colorHex: category.colorHex)
+                                                      symbol: category.symbol, colorHex: category.colorHex,
+                                                      defaultImage: category.defaultImageRaw,
+                                                      visibility: category.visibilityRaw)
         }
         self.categories = Array(categoriesByID.values)
         self.pins = pins.map {
@@ -159,6 +165,11 @@ enum PinImporter {
             } else {
                 let category = PinCategory(name: dto.name, symbol: dto.symbol, colorHex: dto.colorHex)
                 category.id = dto.id
+                // Seulement pour une Pinlist nouvelle : une Pinlist déjà là garde ses réglages.
+                category.defaultImageRaw = dto.defaultImage
+                if let raw = dto.visibility, let visibility = PinlistVisibility(rawValue: raw) {
+                    category.visibility = visibility
+                }
                 context.insert(category)
                 knownCategories.append(category)
                 categoryMap[dto.id] = category
