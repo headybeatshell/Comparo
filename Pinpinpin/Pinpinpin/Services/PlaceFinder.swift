@@ -86,9 +86,20 @@ enum PlaceFinder {
             let query = candidate.query
             // Un nom ne doit pas tomber sur une rue qui lui ressemble (« Fondation » → « Rue de la Fondation ») :
             // seules les adresses écrites comme telles cherchent aussi parmi les rues.
-            let places = await search(query, near: near, includeAddresses: looksLikeAddress(candidate.key))
+            var places = await search(query, near: near, includeAddresses: looksLikeAddress(candidate.key))
                 .filter { matches(candidate.key, $0) }
             if !places.isEmpty {
+                // Trouvé par l'adresse : le lieu nommé dans le texte s'y trouve peut-être
+                // (« 📍 26 Av. de la Porte d'Ivry » + « @yukga.paris » → le restaurant, pas la rue).
+                if looksLikeAddress(candidate.key), let spot = places.first {
+                    let here = CLLocation(latitude: spot.latitude, longitude: spot.longitude)
+                    for other in list where !looksLikeAddress(other.key) && other.key == other.query {
+                        let named = await search(other.key, near: here, radius: 1_000, includeAddresses: false)
+                            .filter { matches(other.key, $0)
+                                && here.distance(from: CLLocation(latitude: $0.latitude, longitude: $0.longitude)) < 120 }
+                        if let place = named.first { places.insert(place, at: 0); break }
+                    }
+                }
                 result.places = Array(places.prefix(4))
                 result.method = .search
                 result.matchedQuery = query
@@ -404,8 +415,24 @@ enum PlaceFinder {
                 add(author.components(separatedBy: "|").first, withLocality: true)
             }
         }
-        // Dernier recours : la première ligne de la légende.
-        add(lines.first { $0.count >= 4 && !isLocality($0) })
+        // Mots-dièse qui ne sont ni une ville ni un mot courant (« #bambini #paris #restaurant » → « bambini »).
+        let common: Set<String> = ["restaurant", "restaurants", "resto", "food", "foodie", "foodporn", "parisfood",
+                                   "foodparis", "foryou", "foryoupage", "fyp", "fy", "viral", "trending", "brunch",
+                                   "bar", "cafe", "coffee", "cocktail", "cocktails", "pizza", "burger", "sushi",
+                                   "travel", "voyage", "bonneadresse", "bonnesadresses", "sortiesparis", "sortir",
+                                   "tiktokfood", "pourtoi", "instafood", "yummy", "miam", "bonplan", "barbecue",
+                                   "restaurantparis", "parisrestaurant", "date", "weekend", "aperitif", "apero"]
+        let tags = allMatches(#"#([\p{L}0-9_]{3,30})"#, in: caption, group: 1)
+        for tag in tags where isLocality(tag) { locality = locality ?? tag }
+        for match in tags {
+            let tag = match.lowercased()
+            if !isLocality(tag), !common.contains(tag), !tag.hasPrefix("coupe"), !tag.hasPrefix("food") {
+                add(match.replacingOccurrences(of: "_", with: " "), withLocality: true)
+            }
+        }
+        // Dernier recours : la première ligne de la légende (sans les mots-dièse).
+        add(lines.first { $0.count >= 4 && !isLocality($0) }
+            .map { $0.replacingOccurrences(of: #"#[\p{L}0-9_]+"#, with: "", options: .regularExpression) })
         return Array(list.prefix(8))
     }
 
