@@ -25,7 +25,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1"
     # Renseigne ton Team ID Apple ici (ou dans Xcode > Signing & Capabilities)
-    DEVELOPMENT_TEAM: ""
+    DEVELOPMENT_TEAM: G4YZKP2LNT
     CODE_SIGN_STYLE: Automatic
     # Pinlists à plusieurs (iCloud) : « local » tant que le compte Apple Developer n'est pas payant,
     # « cloudkit » ensuite (puis Signing & Capabilities : vérifier iCloud › CloudKit et Push Notifications).
