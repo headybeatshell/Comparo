@@ -430,10 +430,22 @@ struct BoardView: View {
 
     private var floatingButtons: some View {
         HStack(spacing: 28) {
-            RoundButton(systemImage: showsMap ? "square.grid.2x2" : "map", size: 56,
-                        accessibilityLabel: showsMap ? "Board" : "Carte") {
+            Button {
                 setShowsMap(!showsMap)
+            } label: {
+                Group {
+                    if showsMap {
+                        BoardGlyph().frame(width: 22, height: 22)
+                    } else {
+                        Image(systemName: "map").font(.system(size: 22, weight: .regular))
+                    }
+                }
+                .foregroundStyle(Color.ink)
+                .frame(width: 56, height: 56)
+                .background(Color.white, in: Circle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(showsMap ? "Board" : "Carte")
             Button {
                 // Depuis une Pinlist, le nouveau pin la présélectionne.
                 launch.requestNewPin(in: selectedCategory?.id)

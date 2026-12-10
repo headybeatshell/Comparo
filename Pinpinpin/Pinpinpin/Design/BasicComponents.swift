@@ -19,6 +19,31 @@ struct PinGlyph: View {
     }
 }
 
+// MARK: - Picto du board
+
+/// Picto « board » : quatre cartes arrondies en deux colonnes décalées (picto-board.svg, 24 × 24).
+/// Prend la couleur de `foregroundStyle`.
+struct BoardGlyph: View {
+    var body: some View {
+        BoardGlyphShape()
+            .aspectRatio(1, contentMode: .fit)
+            .accessibilityHidden(true)
+    }
+}
+
+struct BoardGlyphShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 24
+        let origin = CGPoint(x: rect.midX - 12 * s, y: rect.midY - 12 * s)
+        var path = Path()
+        for (x, y, w, h) in [(3.0, 3.0, 8.0, 11.0), (13, 3, 8, 6), (13, 11, 8, 10), (3, 16, 8, 5)] {
+            let card = CGRect(x: origin.x + x * s, y: origin.y + y * s, width: w * s, height: h * s)
+            path.addRoundedRect(in: card, cornerSize: CGSize(width: 2.5 * s, height: 2.5 * s), style: .continuous)
+        }
+        return path
+    }
+}
+
 // MARK: - Boutons ronds
 
 enum RoundStyle {
