@@ -1,7 +1,7 @@
 # Génère le projet Xcode avec XcodeGen :  brew install xcodegen && xcodegen
 name: Pinpinpin
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.bananapp
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
@@ -19,7 +19,7 @@ settings:
   base:
     # ⚠️ Identifiant unique de l'app (à choisir une fois pour toutes, ex. com.tonnom.pinpin).
     # Le widget prend automatiquement « <identifiant>.widget ».
-    APP_BUNDLE_ID: com.example.pinpinpin
+    APP_BUNDLE_ID: com.bananapp.pinpinpin
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
@@ -29,7 +29,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     # Pinlists à plusieurs (iCloud) : « local » tant que le compte Apple Developer n'est pas payant,
     # « cloudkit » ensuite (puis Signing & Capabilities : vérifier iCloud › CloudKit et Push Notifications).
-    PINPIN_SHARING: local
+    PINPIN_SHARING: cloudkit
 targets:
   Pinpinpin:
     type: application

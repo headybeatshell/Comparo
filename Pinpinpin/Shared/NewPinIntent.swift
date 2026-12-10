@@ -12,9 +12,9 @@ enum PinLinks {
 /// Identifiants des widgets, partagés pour que l'app puisse vérifier lesquels sont installés.
 enum WidgetKinds {
     static let button = "PinButtonWidget"
-    static let control = "com.example.pinpinpin.control"
+    static let control = "com.bananapp.pinpinpin.control"
     static let express = "PinExpressWidget"
-    static let expressControl = "com.example.pinpinpin.express"
+    static let expressControl = "com.bananapp.pinpinpin.express"
     static let nearby = "NearbyPinWidget"
 }
 

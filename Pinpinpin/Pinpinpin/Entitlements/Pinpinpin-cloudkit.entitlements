@@ -15,7 +15,7 @@
 	<array>
 		<string>CloudKit</string>
 	</array>
-	<!-- Notifications d'iCloud quand un membre ajoute un pin. Passe à « production » pour TestFlight et l'App Store. -->
+	<!-- Notifications d'iCloud quand un membre ajoute un pin. « development » ici : Xcode passe en « production » tout seul à l'envoi sur TestFlight et l'App Store. -->
 	<key>aps-environment</key>
 	<string>development</string>
 </dict>
