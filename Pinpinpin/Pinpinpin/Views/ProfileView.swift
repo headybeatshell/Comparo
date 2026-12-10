@@ -39,22 +39,6 @@ struct ProfileView: View {
                     .padding(.top, Spacing.l)
                 QuickSaveOption()
                 backupButton
-                // Essai de l'option 2 : retrouver le lieu d'un lien partagé (à retirer ensuite).
-                NavigationLink {
-                    PlaceFinderTestView()
-                } label: {
-                    HStack {
-                        Text("Essai : trouver un lieu depuis un lien")
-                            .pinFont(.bodyStrong)
-                            .foregroundStyle(.ink)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .foregroundStyle(.muted)
-                    }
-                    .padding(Spacing.l)
-                    .background(.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                }
-                .buttonStyle(.plain)
             }
             .padding(.horizontal, Spacing.screen)
             .padding(.top, Spacing.s)

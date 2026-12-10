@@ -36,6 +36,7 @@ targets:
       - path: Shared
     dependencies:
       - target: PinpinpinWidget
+      - target: PinpinpinShare
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
@@ -104,6 +105,40 @@ targets:
         PinpinAppGroup: group.$(APP_BUNDLE_ID)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  # « Ajouter à Pinpin » : la feuille de partage d'iOS (Instagram, TikTok, Plans…).
+  # Elle ne touche pas la base : elle dépose le pin dans le dossier de l'App Group, l'app l'ajoute.
+  PinpinpinShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PinpinpinShare
+      - path: Shared/ShareInbox.swift
+      - path: Shared/BrandPin.swift
+      - path: Pinpinpin/Design/Theme.swift
+      - path: Pinpinpin/Design/BasicComponents.swift
+      - path: Pinpinpin/Services/PlaceFinder.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).share
+    entitlements:
+      path: PinpinpinShare/PinpinpinShare.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.$(APP_BUNDLE_ID)
+    info:
+      path: PinpinpinShare/Info.plist
+      properties:
+        CFBundleDisplayName: Pinpin
+        PinpinAppGroup: group.$(APP_BUNDLE_ID)
+        UIUserInterfaceStyle: Light
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsImageWithMaxCount: 1
 # Un seul schéma, celui de l'app (le widget est inclus automatiquement).
 # Évite que Xcode sélectionne « PinpinpinWidget » après chaque xcodegen.
 schemes:

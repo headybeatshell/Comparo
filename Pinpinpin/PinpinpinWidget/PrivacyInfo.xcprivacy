@@ -18,6 +18,8 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
+				<!-- Réglages partagés avec le widget et l'extension (App Group). -->
+				<string>1C8F.1</string>
 			</array>
 		</dict>
 	</array>

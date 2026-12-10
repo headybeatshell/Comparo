@@ -39,6 +39,8 @@ struct PinPackage: Codable {
         var placeKind: String?
         /// Photo du lieu en JPEG (absente des anciens fichiers). Ajoutée au moment de l'envoi.
         var photo: Data?
+        /// Lien du post d'origine (absent des anciens fichiers).
+        var sourceURL: String?
     }
 
     var version: Int = 1
@@ -60,7 +62,7 @@ struct PinPackage: Codable {
                    longitude: $0.longitude, address: $0.address, createdAt: $0.createdAt,
                    categoryID: $0.category?.id, tags: $0.tags.isEmpty ? nil : $0.tags,
                    imageChoice: $0.imageChoice == .photo ? nil : $0.imageChoiceRaw,
-                   placeKind: $0.placeKind)
+                   placeKind: $0.placeKind, sourceURL: $0.sourceURL)
         }
     }
 
@@ -234,6 +236,7 @@ enum PinImporter {
             pin.tags = dto.tags ?? []
             pin.imageChoiceRaw = dto.imageChoice
             pin.placeKind = dto.placeKind
+            pin.sourceURL = dto.sourceURL
             if let photo = dto.photo, let image = UIImage(data: photo) {
                 pin.photoData = photo
                 pin.thumbnailData = image.resized(maxSide: 240).jpegData(compressionQuality: 0.7)

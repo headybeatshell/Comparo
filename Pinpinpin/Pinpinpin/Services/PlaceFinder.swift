@@ -168,9 +168,19 @@ enum PlaceFinder {
             if !found.isEmpty { return Array(found.prefix(4)) }
         }
         var fallbackAddress = address
-        if fallbackAddress == nil { fallbackAddress = await LocationService.address(for: here) }
+        if fallbackAddress == nil { fallbackAddress = await reverseAddress(here) }
         return [Place(name: name ?? fallbackAddress ?? "Lieu partagé", address: fallbackAddress,
                       latitude: coordinate.latitude, longitude: coordinate.longitude, category: nil)]
+    }
+
+    /// Adresse lisible d'un point (« 12 Rue de la Paix, Paris »). Comme `LocationService.address`,
+    /// recopiée ici pour que l'extension « Ajouter à Pinpin » n'ait besoin que de ce fichier.
+    private static func reverseAddress(_ location: CLLocation) async -> String? {
+        guard let placemark = try? await CLGeocoder().reverseGeocodeLocation(location).first else { return nil }
+        var parts: [String] = []
+        if let name = placemark.name { parts.append(name) }
+        if let city = placemark.locality, !parts.contains(city) { parts.append(city) }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
 
     // MARK: - Aperçu du lien

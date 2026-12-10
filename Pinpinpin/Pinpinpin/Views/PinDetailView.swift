@@ -117,6 +117,16 @@ struct PinDetailView: View {
 
     // MARK: - Nom, Pinlist, distance, adresse, note
 
+    /// Le post d'où vient le pin, et le nom de son app (« Instagram »).
+    private var sourceLink: (url: URL, app: String)? {
+        guard let raw = pin.sourceURL, let url = URL(string: raw), let host = url.host()?.lowercased() else { return nil }
+        let apps = ["instagram": "Instagram", "tiktok": "TikTok", "youtube": "YouTube", "youtu.be": "YouTube",
+                    "facebook": "Facebook", "threads": "Threads", "pinterest": "Pinterest", "x.com": "X",
+                    "twitter": "X", "google": "Google Maps", "goo.gl": "Google Maps", "apple": "Plans"]
+        let app = apps.first { host.contains($0.key) }?.value ?? host.replacingOccurrences(of: "www.", with: "")
+        return (url, app)
+    }
+
     private var details: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             TextField("Nom du lieu", text: $pin.title, prompt: Text(pin.address ?? "Sans nom"), axis: .vertical)
@@ -147,6 +157,17 @@ struct PinDetailView: View {
                     .pinFont(.boardBody)
                     .foregroundStyle(.ink)
                     .lineLimit(1...10)
+                if let link = sourceLink {
+                    Button {
+                        openURL(link.url)
+                    } label: {
+                        Label("Voir le post sur \(link.app)", systemImage: "arrow.up.right.square")
+                            .pinFont(.boardBody)
+                            .foregroundStyle(.pinBlue)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, Spacing.xs)
+                }
             }
             .padding(.top, Spacing.xs)
 

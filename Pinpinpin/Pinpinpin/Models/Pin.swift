@@ -24,6 +24,8 @@ final class Pin {
     var imageChoiceRaw: String?
     /// Type de lieu Apple Plans quand il est connu (`MKPointOfInterestCategory.rawValue`).
     var placeKind: String?
+    /// Lien du post d'où vient le pin (Instagram, TikTok…), ajouté par « Ajouter à Pinpin ».
+    var sourceURL: String?
 
     init(title: String = "",
          note: String = "",

@@ -3,20 +3,6 @@ import SwiftUI
 
 // MARK: - Picto Pinpin (rond + pointe, comme le logo)
 
-/// Picto plein, à l'échelle d'une icône de taille `size` (il est un peu plus large que haut).
-/// Prend la couleur de `foregroundStyle`.
-struct PinGlyph: View {
-    var size: CGFloat = 20
-
-    var body: some View {
-        let width = size * 1.2
-        PinpinMarkShape()
-            .frame(width: width, height: width / PinpinMarkShape.aspectRatio)
-            .frame(height: size)
-            .accessibilityHidden(true)
-    }
-}
-
 /// Icône d'une Pinlist : SF Symbol au trait régulier, ou le picto Pinpin pour « mappin ».
 struct PinlistSymbol: View {
     let symbol: String
@@ -29,59 +15,6 @@ struct PinlistSymbol: View {
             Image(systemName: PinCategory.regularSymbol(symbol))
                 .font(.system(size: size, weight: .regular))
         }
-    }
-}
-
-// MARK: - Boutons ronds
-
-enum RoundStyle {
-    case card, ink, yellow, lilac
-
-    var background: Color {
-        switch self {
-        case .card: .card
-        case .ink: .ink
-        case .yellow: .pinYellow
-        case .lilac: .lilac
-        }
-    }
-
-    var foreground: Color {
-        switch self {
-        case .card, .yellow, .lilac: .ink
-        case .ink: .card
-        }
-    }
-}
-
-/// Rond plein avec une icône (visuel seul, à placer dans un bouton ou un lien).
-struct RoundIcon: View {
-    let systemImage: String
-    var style: RoundStyle = .card
-    var size: CGFloat = Spacing.tapTarget
-
-    var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: size * 0.4, weight: .regular))
-            .foregroundStyle(style.foreground)
-            .frame(width: size, height: size)
-            .background(style.background, in: Circle())
-    }
-}
-
-struct RoundButton: View {
-    let systemImage: String
-    var style: RoundStyle = .card
-    var size: CGFloat = Spacing.tapTarget
-    let accessibilityLabel: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            RoundIcon(systemImage: systemImage, style: style, size: size)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel)
     }
 }
 
@@ -135,30 +68,6 @@ struct SheetHeader: View {
     }
 }
 
-struct PillButtonStyle: ButtonStyle {
-    var style: RoundStyle = .card
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .pinFont(.bodyStrong)
-            .foregroundStyle(style.foreground)
-            .padding(.horizontal, 16)
-            .frame(minHeight: Spacing.tapTarget)
-            .background(style.background, in: Capsule())
-            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
-    }
-}
-
-/// Poignée des feuilles modales.
-struct SheetGrabber: View {
-    var body: some View {
-        Capsule()
-            .fill(.rule)
-            .frame(width: 40, height: 5)
-            .accessibilityHidden(true)
-    }
-}
 
 // MARK: - Carte de Pinlist
 

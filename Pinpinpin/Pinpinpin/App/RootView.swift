@@ -10,6 +10,7 @@ struct RootView: View {
     @StateObject private var badges = BadgeCenter()
     @Query private var pins: [Pin]
     @Query private var categories: [PinCategory]
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         tabs
@@ -32,8 +33,16 @@ struct RootView: View {
                 DefaultCategories.seedIfNeeded(in: context)
                 DefaultCategories.markOriginalsIfNeeded(in: context)
                 DefaultCategories.migrateToSixColorsIfNeeded(in: context)
+                ShareInboxImporter.importPending(into: context)
+                ShareInboxImporter.savePinlists(categories)
                 await refreshBadges()
             }
+            // « Ajouter à Pinpin » : les pins partagés depuis une autre app arrivent au retour dans l'app.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { ShareInboxImporter.importPending(into: context) }
+                if phase == .background { ShareInboxImporter.savePinlists(categories) }
+            }
+            .onChange(of: pinlistSignature) { ShareInboxImporter.savePinlists(categories) }
             .modifier(BadgeTriggers(pinCount: pins.count, pinlistCount: categories.count) {
                 await refreshBadges()
             })
@@ -48,6 +57,17 @@ struct RootView: View {
             get: { importMessage != nil },
             set: { if !$0 { importMessage = nil } }
         )
+    }
+
+    /// Change quand une Pinlist est ajoutée, supprimée, renommée ou change de couleur.
+    private var pinlistSignature: Int {
+        var hasher = Hasher()
+        for category in categories {
+            hasher.combine(category.id)
+            hasher.combine(category.name)
+            hasher.combine(category.colorHex)
+        }
+        return hasher.finalize()
     }
 
     /// Change dès qu'un pin est ajouté, supprimé, déplacé ou change de Pinlist.
@@ -96,7 +116,16 @@ struct RootView: View {
             }
             // pinpinpin://pin/<id> — widget « À 60 mètres »
             if url.host() == "pin", let id = UUID(uuidString: url.lastPathComponent) {
-                PinRouter.shared.openPin = id
+                // « Ouvrir Pinpin » depuis l'extension : le pin est peut-être encore dans la boîte.
+                if ShareInboxImporter.importPending(into: context).isEmpty {
+                    PinRouter.shared.openPin = id
+                } else {
+                    // Laisse le board voir le nouveau pin avant d'ouvrir sa fiche.
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(400))
+                        PinRouter.shared.openPin = id
+                    }
+                }
             }
             // pinpinpin://sort — en touchant l'activité « C'est pinné »
             if url.host() == "sort" {
