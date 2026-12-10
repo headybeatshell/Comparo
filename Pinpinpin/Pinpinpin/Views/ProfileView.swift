@@ -4,6 +4,7 @@ import SwiftUI
 /// « Mon profil » : compteurs, parcours d'accueil et badges.
 struct ProfileView: View {
     @Environment(\.dismiss) private var dismiss
+    @State private var showHelp = false
     @Environment(\.openURL) private var openURL
     @EnvironmentObject private var badges: BadgeCenter
     @Query private var pins: [Pin]
@@ -46,6 +47,10 @@ struct ProfileView: View {
         .contentMargins(.bottom, Spacing.tabBarClearance, for: .scrollContent)
         .background(.paper)
         .toolbar(.hidden, for: .navigationBar)
+        // L'aide, toujours à la page 1 ; « Fermer » et « Compris » ramènent ici.
+        .fullScreenCover(isPresented: $showHelp) {
+            HelpView(mode: .fromProfile) { showHelp = false }
+        }
         .task {
             await badges.checkInstalledWidgets()
             badges.refresh(pins: pins)
@@ -89,6 +94,12 @@ struct ProfileView: View {
                 dismiss()
             }
             Spacer()
+            Button {
+                showHelp = true
+            } label: {
+                Label("Aide", systemImage: "questionmark.circle")
+            }
+            .buttonStyle(PillButtonStyle(style: .card))
             // Réglages de l'app dans iOS (localisation, appareil photo).
             RoundButton(systemImage: "slider.horizontal.3", accessibilityLabel: "Réglages") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }

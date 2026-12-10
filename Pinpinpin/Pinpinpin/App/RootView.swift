@@ -11,14 +11,16 @@ struct RootView: View {
     @Query private var pins: [Pin]
     @Query private var categories: [PinCategory]
     @Environment(\.scenePhase) private var scenePhase
+    /// L'aide des premiers pas a été vue (nouveau repère : montrée une fois à tous, nouveaux et anciens).
+    @AppStorage("help.seen.v1") private var helpSeen = false
 
     var body: some View {
-        tabs
+        content
             .environmentObject(navigation)
             .environmentObject(badges)
             .tint(.ink)
             .preferredColorScheme(.light)
-            .sheet(isPresented: $launch.showQuickPin) {
+            .sheet(isPresented: quickPinShown) {
                 QuickPinView(preselectedID: launch.preselectedCategoryID)
             }
             .onOpenURL(perform: handle)
@@ -50,6 +52,26 @@ struct RootView: View {
             .onChange(of: reminderSignature) {
                 Task { await ProximityReminders.shared.refresh() }
             }
+    }
+
+    /// Avant l'aide, rien d'autre : le board (qui demande la position) n'est pas encore créé.
+    @ViewBuilder
+    private var content: some View {
+        if helpSeen {
+            tabs
+                .transition(.opacity)
+        } else {
+            HelpView(mode: .firstLaunch) {
+                withAnimation(.easeInOut(duration: 0.3)) { helpSeen = true }
+            }
+            .transition(.opacity)
+        }
+    }
+
+    /// Pin express demandé pendant l'aide : la feuille s'ouvre juste après.
+    private var quickPinShown: Binding<Bool> {
+        Binding(get: { launch.showQuickPin && helpSeen },
+                set: { launch.showQuickPin = $0 })
     }
 
     private var importAlertShown: Binding<Bool> {

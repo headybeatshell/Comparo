@@ -1,0 +1,336 @@
+{
+  "sourceLanguage": "fr",
+  "strings": {
+    "Passer": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Skip"
+          }
+        }
+      }
+    },
+    "Fermer": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "Suivant": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Next"
+          }
+        }
+      }
+    },
+    "C'est parti": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Let's go"
+          }
+        }
+      }
+    },
+    "Compris": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Got it"
+          }
+        }
+      }
+    },
+    "Aide": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Help"
+          }
+        }
+      }
+    },
+    "Étape %lld sur %lld": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Step %lld of %lld"
+          }
+        }
+      }
+    },
+    "Pinne sans ouvrir l'app": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pin without opening the app"
+          }
+        }
+      }
+    },
+    "Un lieu te plaît ? Touche le bouton Pinpin sur ton écran verrouillé : l'endroit où tu es est enregistré.": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Like a place? Tap the Pinpin button on your Lock Screen: wherever you are is saved."
+          }
+        }
+      }
+    },
+    "Range dans tes Pinlists": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sort into your Pinlists"
+          }
+        }
+      }
+    },
+    "Restos, Bars, Nature… ou tes propres listes. Ce que tu n'as pas rangé t'attend dans « À trier ».": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Restaurants, Bars, Nature… or lists of your own. Anything you haven't sorted waits for you in “To sort”."
+          }
+        }
+      }
+    },
+    "Retrouve tes pins": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Find your pins again"
+          }
+        }
+      }
+    },
+    "« Près de moi » les classe par distance. Avec la cloche d'une Pinlist, Pinpin te prévient quand tu passes à côté.": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "“Near me” sorts them by distance. Turn on a Pinlist's bell and Pinpin lets you know when you walk by."
+          }
+        }
+      }
+    },
+    "Ajoute et partage": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Add and share"
+          }
+        }
+      }
+    },
+    "Vu sur Instagram ou dans Maps ? Touche Partager, puis Pinpin. Et crée des Pinlists à plusieurs avec tes amis.": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Spotted it on Instagram or in Maps? Tap Share, then Pinpin. And create group Pinlists with your friends."
+          }
+        }
+      }
+    },
+    "Un toucher, c'est pinné": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "One tap, it's pinned"
+          }
+        }
+      }
+    },
+    "Chez Lucette": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chez Lucette"
+          }
+        }
+      }
+    },
+    "Parc Robinson": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parc Robinson"
+          }
+        }
+      }
+    },
+    "Le Comptoir bleu": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le Comptoir bleu"
+          }
+        }
+      }
+    },
+    "Restos": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Restaurants"
+          }
+        }
+      }
+    },
+    "à trier": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "to sort"
+          }
+        }
+      }
+    },
+    "Chez Lucette est à 150 m": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chez Lucette is 150 m away"
+          }
+        }
+      }
+    },
+    "Dans ta Pinlist Restos": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In your Restaurants Pinlist"
+          }
+        }
+      }
+    },
+    "Lisbonne": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lisbon"
+          }
+        }
+      }
+    },
+    "4 membres": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "4 members"
+          }
+        }
+      }
+    },
+    "Ajouter à Pinpin": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Add to Pinpin"
+          }
+        }
+      }
+    },
+    "Lieu trouvé dans le post": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Place found in the post"
+          }
+        }
+      }
+    },
+    "La Petite Fabrique": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La Petite Fabrique"
+          }
+        }
+      }
+    },
+    "Asnières · 650 m": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Asnières · 650 m"
+          }
+        }
+      }
+    },
+    "Épingler": {
+      "comment": "Aide des premiers pas",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pin it"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
