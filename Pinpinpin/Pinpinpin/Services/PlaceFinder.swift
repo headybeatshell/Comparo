@@ -63,7 +63,7 @@ enum PlaceFinder {
         var pieces: [String] = []
         if let text, !text.isEmpty { pieces.append(text) }
         if let link = resolvedLinks.first {
-            let preview = await preview(of: link)
+            let preview = await preview(of: link, original: links.first)
             pieces += preview.texts
             result.imageURL = preview.imageURL
         }
@@ -80,12 +80,14 @@ enum PlaceFinder {
         }
 
         // 3. Recherche de lieux d'Apple avec les noms et adresses trouvés.
-        result.queries = candidates(in: result.readText, names: names)
-        for query in result.queries {
+        let list = candidates(in: result.readText, names: names)
+        result.queries = list.map(\.query)
+        for candidate in list {
+            let query = candidate.query
             // Un nom ne doit pas tomber sur une rue qui lui ressemble (« Fondation » → « Rue de la Fondation ») :
             // seules les adresses écrites comme telles cherchent aussi parmi les rues.
-            let places = await search(query, near: near, includeAddresses: looksLikeAddress(query))
-                .filter { matches(query, $0) }
+            let places = await search(query, near: near, includeAddresses: looksLikeAddress(candidate.key))
+                .filter { matches(candidate.key, $0) }
             if !places.isEmpty {
                 result.places = Array(places.prefix(4))
                 result.method = .search
@@ -167,19 +169,29 @@ enum PlaceFinder {
         var imageURL: URL?
     }
 
-    private static func preview(of url: URL) async -> Preview {
+    private static func preview(of url: URL, original: URL? = nil) async -> Preview {
         var preview = Preview()
         let host = url.host()?.lowercased() ?? ""
 
-        // TikTok : l'API publique oEmbed donne la légende et le compte.
-        if host.contains("tiktok.com"),
-           var components = URLComponents(string: "https://www.tiktok.com/oembed") {
-            components.queryItems = [URLQueryItem(name: "url", value: url.absoluteString)]
-            if let oembed = components.url,
-               let reply = try? await session.data(from: oembed),
-               let json = try? JSONSerialization.jsonObject(with: reply.0) as? [String: Any] {
-                if let title = json["title"] as? String { preview.texts.append(title) }
+        // TikTok : l'API publique oEmbed donne la légende et le compte. Elle veut le lien de la vidéo :
+        // on essaie le lien suivi, le lien partagé, puis l'adresse type reconstruite avec le numéro de vidéo.
+        if host.contains("tiktok.com") || original?.host()?.lowercased().contains("tiktok.com") == true {
+            var tries = [url, original].compactMap { $0 }
+            if let id = firstMatch(#"/(?:video|v)/(\d{8,})"#, in: url.absoluteString)?.first,
+               let canonical = URL(string: "https://www.tiktok.com/@tiktok/video/\(id)") {
+                tries.append(canonical)
+            }
+            for link in tries {
+                guard var components = URLComponents(string: "https://www.tiktok.com/oembed") else { break }
+                components.queryItems = [URLQueryItem(name: "url", value: link.absoluteString)]
+                guard let oembed = components.url,
+                      let reply = try? await session.data(from: oembed),
+                      let json = try? JSONSerialization.jsonObject(with: reply.0) as? [String: Any],
+                      let title = json["title"] as? String else { continue }
+                preview.texts.append(title)
+                if let author = json["author_name"] as? String { preview.texts.append(author) }
                 if let thumb = json["thumbnail_url"] as? String { preview.imageURL = URL(string: thumb) }
+                break
             }
         }
 
@@ -187,7 +199,15 @@ enum PlaceFinder {
         var request = URLRequest(url: url, timeoutInterval: 8)
         request.setValue("fr-FR,fr;q=0.9,en;q=0.5", forHTTPHeaderField: "Accept-Language")
         if let reply = try? await session.data(for: request),
-           let html = String(data: reply.0.prefix(600_000), encoding: .utf8) {
+           let html = String(data: reply.0.prefix(2_000_000), encoding: .utf8) {
+            // TikTok : le lieu tagué sur la vidéo (« poi ») et la légende, dans les données de la page.
+            if host.contains("tiktok.com") {
+                if let name = jsonString(after: #""poi(?:Info)?"\s*:\s*\{[^{}]*?"name"\s*:\s*""#, in: html) {
+                    let address = jsonString(after: #""poi(?:Info)?"\s*:\s*\{[^{}]*?"address"\s*:\s*""#, in: html)
+                    preview.texts.insert("📍 " + [name, address].compactMap { $0 }.joined(separator: ", "), at: 0)
+                }
+                if let caption = jsonString(after: #""desc"\s*:\s*""#, in: html) { preview.texts.append(caption) }
+            }
             for property in ["og:title", "og:description", "twitter:title", "twitter:description", "description"] {
                 if let value = meta(property, in: html) { preview.texts.append(value) }
             }
@@ -208,6 +228,15 @@ enum PlaceFinder {
             if !list.contains(text) { list.append(text) }
         }
         return preview
+    }
+
+    /// La chaîne JSON qui suit `prefix` (`prefix` finit juste avant le guillemet ouvrant inclus), décodée.
+    private static func jsonString(after prefix: String, in html: String) -> String? {
+        guard let raw = firstMatch(prefix + #"((?:[^"\\]|\\.){2,400})""#, in: html)?.first,
+              let data = ("\"" + raw + "\"").data(using: .utf8),
+              let value = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) as? String,
+              !value.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+        return value
     }
 
     private static func meta(_ property: String, in html: String) -> String? {
@@ -294,47 +323,90 @@ enum PlaceFinder {
         return list
     }
 
-    static func candidates(in text: String, names: [String: String] = [:]) -> [String] {
-        var list: [String] = []
-        func add(_ value: String?) {
+    struct Candidate: Equatable {
+        /// Ce qu'on demande à la recherche (« Saao Paris 10e »).
+        let query: String
+        /// Ce à quoi le résultat doit ressembler (« Saao »).
+        let key: String
+    }
+
+    /// Un quartier ou une ville seuls (« Paris, 10e », « 75011 », « Lyon ») : un contexte, pas un lieu.
+    static func isLocality(_ text: String) -> Bool {
+        let value = text.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+        if value.split(separator: " ").count > 4 { return false }
+        if firstMatch(#"(?:^|[\s,])\d{1,2}\s?(?:e|è|ème|eme|er|th|st|nd|rd)\b"#, in: value) != nil { return true }
+        if firstMatch(#"^\D*\b\d{5}\b\D*$"#, in: value) != nil { return true }
+        let cities: Set<String> = ["paris", "lyon", "marseille", "bordeaux", "lille", "nantes", "toulouse", "nice",
+                                   "montpellier", "strasbourg", "rennes", "london", "londres", "new york", "nyc",
+                                   "barcelona", "barcelone", "madrid", "lisbonne", "lisbon", "lisboa", "rome",
+                                   "roma", "berlin", "amsterdam", "bruxelles", "brussels", "tokyo", "france"]
+        let folded = value.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        return cities.contains(folded) || cities.contains(folded.components(separatedBy: ",").first?
+            .trimmingCharacters(in: .whitespaces) ?? "") && folded.split(separator: " ").count <= 2
+    }
+
+    static func candidates(in text: String, names: [String: String] = [:]) -> [Candidate] {
+        var list: [Candidate] = []
+        var locality: String?
+        func clean(_ value: String?) -> String? {
             guard var value = value?.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters).union(.symbols)),
-                  value.count >= 3 else { return }
+                  value.count >= 3 else { return nil }
             if value.count > 80 { value = String(value.prefix(80)) }
-            if !list.contains(where: { $0.caseInsensitiveCompare(value) == .orderedSame }) { list.append(value) }
+            return value
+        }
+        func add(_ raw: String?, withLocality: Bool = false) {
+            guard let value = clean(raw) else { return }
+            var queries = [value]
+            if withLocality, let locality, !value.localizedCaseInsensitiveContains(locality) {
+                queries.insert(value + " " + locality, at: 0)
+            }
+            for query in queries where !list.contains(where: { $0.query.caseInsensitiveCompare(query) == .orderedSame }) {
+                list.append(Candidate(query: query, key: value))
+            }
         }
         let caption = captions(in: text)
         let lines = caption.components(separatedBy: .newlines)
 
+        // Après 📍 ou 📌 : presque toujours le lieu… sauf si ce n'est qu'un quartier (« 📍 Paris, 10e »),
+        // qui sert alors de contexte aux autres recherches.
+        var pinned: [String] = []
+        for line in lines {
+            for marker in ["📍", "📌", "🏠", "🗺"] {
+                guard let range = line.range(of: marker),
+                      let after = clean(line[range.upperBound...]
+                        .split(whereSeparator: { "|•#\n".contains($0) }).first.map(String.init)) else { continue }
+                if isLocality(after) { locality = locality ?? after } else { pinned.append(after) }
+            }
+        }
+
         // Page d'un compte (pas un post) : son nom est le meilleur indice.
         let isProfile = text.contains("Photos et vidéos Instagram") || text.contains("Instagram photos and videos")
         if isProfile { for line in lines { add(displayName(in: line)) } }
-
-        // Après 📍 ou 📌 : presque toujours le lieu.
-        for line in caption.components(separatedBy: .newlines) {
-            for marker in ["📍", "📌", "🏠", "🗺"] {
-                if let range = line.range(of: marker) {
-                    let after = line[range.upperBound...]
-                        .split(whereSeparator: { "|•#\n".contains($0) }).first.map(String.init)
-                    add(after)
-                }
-            }
-        }
-        // Nom affiché d'un compte.
-        for line in lines { add(displayName(in: line)) }
+        for value in pinned { add(value, withLocality: !looksLikeAddress(value)) }
         // Une adresse (« 22 rue de Colombes, Asnières »).
         for match in allMatches(addressPattern, in: caption) { add(match) }
-        // « chez X », « at X », « @ X ».
-        for match in allMatches(#"(?i)(?:chez|at|@)\s+([A-ZÀ-Ý][\p{L}'’&\- ]{2,40})"#, in: caption, group: 1) { add(match) }
+        // « chez X », « at X » (un nom avec majuscule, pas « vous cherchez où… »).
+        for match in allMatches(#"(?:\b[Cc]hez|\b[Aa]t)\s+([A-ZÀ-Ý][\p{L}'’&\- ]{2,40})"#, in: caption, group: 1) {
+            add(match, withLocality: true)
+        }
         // Comptes mentionnés : leur nom affiché s'il est connu, sinon le compte (@la_fabrique → « la fabrique »).
         for handle in mentions(in: caption) {
-            add(names[handle.lowercased()])
+            add(names[handle.lowercased()], withLocality: true)
             if handle.count >= 4 {
-                add(handle.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: ".", with: " "))
+                add(handle.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: ".", with: " "),
+                    withLocality: true)
+            }
+        }
+        // Nom affiché d'un compte, puis auteur du post (« MY HOMIE | BRUNCH sur Instagram: … » → « MY HOMIE »).
+        for line in lines { add(displayName(in: line), withLocality: true) }
+        for line in text.components(separatedBy: .newlines) {
+            if let author = firstMatch(#"^\s*(.{3,60}?)\s+(?:sur|on)\s+Instagram\s*:"#, in: line)?.first {
+                add(author.components(separatedBy: "|").first, withLocality: true)
             }
         }
         // Dernier recours : la première ligne de la légende.
-        add(caption.components(separatedBy: .newlines).first { $0.count >= 4 })
-        return Array(list.prefix(6))
+        add(lines.first { $0.count >= 4 && !isLocality($0) })
+        return Array(list.prefix(8))
     }
 
     /// Retire l'enrobage des aperçus (« 123 likes, 4 comments - compte le 3 mars : "légende" »).
@@ -380,7 +452,12 @@ enum PlaceFinder {
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 8
-        configuration.httpAdditionalHeaders = ["Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5"]
+        // Comme Safari sur iPhone : sinon certains sites (TikTok) renvoient vers leur page d'accueil.
+        configuration.httpAdditionalHeaders = [
+            "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 "
+                + "(KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+        ]
         return URLSession(configuration: configuration)
     }()
 
@@ -394,7 +471,13 @@ enum PlaceFinder {
         guard sharePath || short.contains(where: { host == $0 || host.hasSuffix("." + $0) || host.hasPrefix($0) }) else { return url }
         var request = URLRequest(url: url, timeoutInterval: 8)
         request.httpMethod = "GET"
-        guard let reply = try? await session.data(for: request), var final = reply.1.url else { return url }
+        let recorder = RedirectRecorder()
+        guard let reply = try? await session.data(for: request, delegate: recorder), var final = reply.1.url else { return url }
+        // Une étape de la redirection a souvent le vrai lien de la vidéo, même si la fin renvoie à l'accueil.
+        if let video = (recorder.urls + [final]).last(where: { firstMatch(#"/(?:video|v)/\d{8,}"#, in: $0.absoluteString) != nil }) {
+            final = video
+        }
+        if final.path().count <= 1, host.contains("tiktok") || host.contains("instagram") { return url }
         if final.host()?.contains("consent.google") == true,
            let next = URLComponents(url: final, resolvingAgainstBaseURL: false)?
             .queryItems?.first(where: { $0.name == "continue" })?.value,
@@ -457,4 +540,18 @@ enum PlaceFinder {
 
 private extension String {
     var nilIfEmpty: String? { isEmpty ? nil : self }
+}
+
+/// Note chaque étape d'une redirection.
+private final class RedirectRecorder: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    private let lock = NSLock()
+    private var steps: [URL] = []
+
+    var urls: [URL] { lock.withLock { steps } }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? {
+        if let url = request.url { lock.withLock { steps.append(url) } }
+        return request
+    }
 }
