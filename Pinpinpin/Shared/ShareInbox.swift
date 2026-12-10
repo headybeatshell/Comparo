@@ -37,7 +37,7 @@ struct PinlistSnapshot: Codable, Equatable {
     }
 
     func save() {
-        guard load() != self, let data = try? JSONEncoder().encode(self) else { return }
+        guard Self.load() != self, let data = try? JSONEncoder().encode(self) else { return }
         ShareGroup.defaults?.set(data, forKey: Self.key)
     }
 
