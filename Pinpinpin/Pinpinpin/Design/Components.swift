@@ -207,7 +207,9 @@ struct PinTile: View {
 
 enum DistanceText {
     /// « 120 m », « 1,2 km » depuis la dernière position connue.
+    /// Pin sans lieu (vidéo, titre) : son origine, « YouTube », à la place de la distance.
     static func from(_ location: CLLocation?, to pin: Pin) -> String? {
+        if let origin = pin.originText { return origin }
         guard let location else { return nil }
         let meters = location.distance(from: CLLocation(latitude: pin.latitude, longitude: pin.longitude))
         return Measurement(value: meters, unit: UnitLength.meters)

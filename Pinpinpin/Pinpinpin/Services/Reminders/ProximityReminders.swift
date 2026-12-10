@@ -132,7 +132,7 @@ final class ProximityReminders {
         guard !enabled.isEmpty else { return [] }
         let context = ModelContext(PinStore.container)
         let all = (try? context.fetch(FetchDescriptor<Pin>())) ?? []
-        return all.filter { pin in pin.category.map { enabled.contains($0.id) } ?? false }
+        return all.filter { pin in pin.hasLocation && pin.category.map { enabled.contains($0.id) } ?? false }
     }
 
     private func location(of pin: Pin) -> CLLocation {

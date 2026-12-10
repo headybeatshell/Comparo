@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pinpin — prototype boards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+@keyframes ppUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ppTurn{0%,100%{transform:perspective(900px) rotateY(-16deg)}50%{transform:perspective(900px) rotateY(14deg)}}
+@keyframes ppPulse{0%{box-shadow:0 0 0 0 rgba(255,222,0,.9)}70%{box-shadow:0 0 0 22px rgba(255,222,0,0)}100%{box-shadow:0 0 0 0 rgba(255,222,0,0)}}
+@media (prefers-reduced-motion: reduce){.pp-pulse{animation:none!important}}
+@keyframes ppIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #EFF0F6; color: #292B2D; font-family: Inter, -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased">
+
+<sc-if value="{{ isBoard }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none">
+<div style="position: relative; margin: 174px 16px 0; height: {{ boardH }}px">
+
+<div style="position: absolute; left: 0; top: 0; width: 358px; opacity: {{ banner.op }}; pointer-events: {{ banner.pe }}; transition: opacity .3s">
+<button onClick="{{ goCarte }}" aria-label="Voir cette Pinlist sur la carte" style="position: relative; display: block; width: 358px; height: 132px; padding: 0; border: 0; border-radius: 26px; overflow: hidden; background: {{ banner.bg }}; cursor: pointer">
+<img src="{{ banner.src }}" alt="" style="position: absolute; left: 0; top: 0; width: 358px; height: 140px; object-fit: cover">
+<sc-for list="{{ banner.dots }}" as="d" hint-placeholder-count="3"><span style="position: absolute; left: {{ d.x }}px; top: {{ d.y }}px; width: 16px; height: 16px; border-radius: 50%; background: #292B2D; border: 4px solid #FFFFFF; box-sizing: content-box"></span></sc-for>
+</button>
+<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px; height: 44px">
+<sc-if value="{{ banner.solo }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 15px; color: #5D6068">{{ banner.count }}</p></sc-if>
+<sc-if value="{{ banner.group }}" hint-placeholder-val="{{ false }}"><button onClick="{{ openInvite }}" aria-label="{{ banner.who }}" style="height: 44px; padding: 0 4px 0 0; border: 0; background: transparent; color: #5D6068; display: flex; align-items: center; gap: 10px; font: 400 15px Inter, sans-serif; cursor: pointer"><span style="display: flex; padding-left: 2px"><sc-for list="{{ banner.avs }}" as="a" hint-placeholder-count="4"><span style="position: relative; flex-shrink: 0; width: 32px; height: 32px; margin-left: {{ a.ml }}; border-radius: 50%; background: {{ a.bg }}; color: {{ a.ink }}; box-shadow: 0 0 0 2px #EFF0F6; display: flex; align-items: center; justify-content: center; font: 700 13px Inter, sans-serif"><sc-if value="{{ a.me }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="20" height="12" viewBox="0 0 6.9 4.2" style="margin-left: 2px"><circle cx="2.05" cy="2.1" r="2.05" fill="#292B2D"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="#292B2D"/></svg></sc-if>{{ a.l }}</span></sc-for></span>{{ banner.count }}</button></sc-if>
+<div style="display: flex; gap: 8px">
+<button onClick="{{ toggleRemind }}" aria-label="Me prévenir quand je passe à côté" aria-pressed="{{ remindOn }}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: {{ remindBg }}; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
+<sc-if value="{{ banner.group }}" hint-placeholder-val="{{ false }}"><button onClick="{{ openInvite }}" style="height: 44px; padding: 0 16px 0 14px; border: 0; border-radius: 22px; background: #FFFFFF; color: #292B2D; font: 600 15px Inter, sans-serif; display: flex; align-items: center; gap: 8px; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8" r="4"/><path d="M3 20c1.2-3.6 3.8-5.4 7-5.4 1.4 0 2.6.3 3.7 1M19 13v6M16 16h6"/></svg>Inviter</button></sc-if>
+<sc-if value="{{ banner.solo }}" hint-placeholder-val="{{ true }}"><button onClick="{{ share }}" style="height: 44px; padding: 0 16px 0 14px; border: 0; border-radius: 22px; background: #FFFFFF; color: #292B2D; font: 600 15px Inter, sans-serif; display: flex; align-items: center; gap: 8px; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v8h14v-8"/></svg>{{ shareLabel }}</button></sc-if>
+</div>
+</div>
+</div>
+
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; top: 200px; width: 358px"><img src="{{ emptySrc }}" alt="" style="display: block; width: 358px; height: 316px; object-fit: cover; border-radius: 26px"><p style="margin: 18px 4px 0; font: 500 22px/1.15 'Inter Tight', Inter, sans-serif; letter-spacing: -0.02em">Le premier pin se posera ici</p></div></sc-if>
+<sc-for list="{{ heads }}" as="h" hint-placeholder-count="0"><p style="position: absolute; left: 2px; top: {{ h.t }}px; margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; color: #292B2D">{{ h.label }}</p></sc-for>
+
+<sc-for list="{{ cards }}" as="c" hint-placeholder-count="8">
+<button onClick="{{ c.open }}" aria-label="{{ c.aria }}" style="position: absolute; left: {{ c.l }}px; top: {{ c.t }}px; width: {{ c.w }}px; height: {{ c.h }}px; opacity: {{ c.op }}; pointer-events: {{ c.pe }}; transform: {{ c.tf }}; padding: 0; border: 0; border-radius: {{ c.rad }}px; overflow: hidden; background: {{ c.bg }}; color: {{ c.ink }}; text-align: left; cursor: pointer; transition: left .45s cubic-bezier(.3,.9,.3,1), top .45s cubic-bezier(.3,.9,.3,1), width .45s cubic-bezier(.3,.9,.3,1), height .45s cubic-bezier(.3,.9,.3,1), opacity .25s, transform .3s">
+<sc-if value="{{ c.pic }}" hint-placeholder-val="{{ true }}"><img src="{{ c.src }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if>
+<sc-if value="{{ c.plan }}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 0; right: 0; bottom: 0; height: 70%; background: linear-gradient(transparent, {{ c.bg }} 62%)"></span>
+<svg aria-hidden="true" width="46" height="28" viewBox="0 0 6.9 4.2" style="position: absolute; left: 50%; top: 22%; margin-left: -18px"><circle cx="2.05" cy="2.1" r="2.05" fill="{{ c.ink }}"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="{{ c.ink }}"/></svg>
+</sc-if>
+<sc-if value="{{ c.showName }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 14px; right: 12px; bottom: 40px; font: 500 21px/1.08 'Inter Tight', Inter, sans-serif; letter-spacing: -0.02em">{{ c.name }}</span></sc-if>
+<sc-if value="{{ c.note }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 16px; right: 14px; top: {{ c.noteTop }}px; font: 500 {{ c.noteSize }}px/1.22 'Inter Tight', Inter, sans-serif; letter-spacing: -0.01em">{{ c.note }}</span></sc-if>
+<sc-if value="{{ c.tri }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 18px; top: 0; bottom: 0; right: 16px; display: flex; align-items: center; gap: 12px"><span style="font: 500 46px/1 'Inter Tight', Inter, sans-serif; color: #FFDE00">{{ c.n }}</span><span style="font: 600 17px/1.15 Inter, sans-serif">à trier</span></span></sc-if>
+<sc-if value="{{ c.who }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 8px; top: 8px; width: 30px; height: 30px; border-radius: 50%; background: {{ c.whoBg }}; color: {{ c.whoInk }}; box-shadow: 0 0 0 2px #FFFFFF; display: flex; align-items: center; justify-content: center; font: 700 13px Inter, sans-serif">{{ c.who }}</span></sc-if>
+<sc-if value="{{ c.chip }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); box-sizing: border-box; height: 26px; padding: 0 10px 0 8px; border-radius: 13px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; gap: 6px; font: 600 12px Inter, sans-serif; white-space: nowrap"><span style="flex-shrink: 0; width: 9px; height: 9px; border-radius: 5px; background: {{ c.dot }}"></span><sc-if value="{{ c.chipName }}" hint-placeholder-val="{{ true }}"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis">{{ c.name }}</span></sc-if><sc-if value="{{ c.chipDist }}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; font-weight: {{ c.distW }}; color: {{ c.distC }}">{{ c.dist }}</span></sc-if></span></sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCarte }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #E6E8F1">
+<img src="/_blob/d5d7d5091813590e269b8ce5d37c7991" alt="Plan du quartier" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; object-fit: cover">
+<span style="position: absolute; left: 184px; top: 392px; width: 16px; height: 16px; border-radius: 50%; background: #4558C8; border: 4px solid #FFFFFF; box-shadow: 0 0 0 14px rgba(69,88,200,0.18)"></span>
+<sc-for list="{{ mapPins }}" as="m" hint-placeholder-count="6">
+<button onClick="{{ m.pick }}" aria-label="{{ m.name }}" style="position: absolute; left: {{ m.x }}px; top: {{ m.y }}px; width: {{ m.s }}px; height: {{ m.s }}px; margin: -{{ m.half }}px 0 0 -{{ m.half }}px; padding: 0; border: 3px solid #FFFFFF; border-radius: {{ m.rad }}px; overflow: hidden; background: {{ m.bg }}; opacity: {{ m.op }}; pointer-events: {{ m.pe }}; z-index: {{ m.z }}; box-shadow: 0 6px 16px rgba(41,43,45,0.18); cursor: pointer; transition: all .25s">
+<sc-if value="{{ m.photo }}" hint-placeholder-val="{{ false }}"><img src="{{ m.src }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if>
+<sc-if value="{{ m.plan }}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="24" height="15" viewBox="0 0 6.9 4.2" style="position: absolute; left: 50%; top: 50%; transform: translate(-44%, -50%)"><circle cx="2.05" cy="2.1" r="2.05" fill="{{ m.ink }}"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="{{ m.ink }}"/></svg></sc-if>
+</button>
+</sc-for>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 330px; background: linear-gradient(rgba(239,240,246,0), #EFF0F6 70%); pointer-events: none"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 130px; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 0 16px">
+<sc-for list="{{ strip }}" as="s" hint-placeholder-count="4">
+<button onClick="{{ s.pick }}" style="position: relative; flex-shrink: 0; width: 128px; padding: 0; border: 0; background: transparent; text-align: left; color: #292B2D; cursor: pointer">
+<span style="position: relative; display: block; width: 128px; height: 116px; border-radius: 22px; overflow: hidden; background: {{ s.bg }}; box-shadow: {{ s.ring }}"><img src="{{ s.src }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></span>
+<span style="display: block; margin: 8px 2px 0; font: 600 13px/17px Inter, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ s.name }}</span>
+<span style="display: block; margin: 0 2px; font: 400 13px/17px Inter, sans-serif; color: #5D6068">{{ s.dist }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMain }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 176px; background: linear-gradient(#EFF0F6 90%, rgba(239,240,246,0)); pointer-events: none"></div>
+<div style="position: absolute; left: 16px; right: 16px; top: 56px; height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<sc-if value="{{ notSearching }}" hint-placeholder-val="{{ true }}">
+<svg role="img" aria-label="pinpin" width="100" height="35" viewBox="0 0 39.18 13.61" style="margin-left: 2px"><g fill="#292B2D"><path d="M0,13.61V4.82h1.63v.71l.08.02c.74-.64,1.28-.86,1.98-.86,1.33,0,2.41.79,2.41,3.11,0,2.46-1.12,3.42-2.55,3.42-.71,0-1.27-.38-1.65-.66l-.08.02v3.03H0ZM4.2,7.84c0-1.28-.38-1.75-1.18-1.75-.52,0-.92.26-1.21.48v2.83c.2.16.7.41,1.16.41.97,0,1.22-.77,1.22-1.97Z"/><path d="M12.01,9.83v1.24h-5v-1.24h1.76v-3.78h-1.76v-1.24h3.56v5.01h1.44Z"/><path d="M13.1,11.06v-6.25h1.63v.85l.08.02c.42-.49,1.02-1.01,2.09-1.01,1.28,0,1.81.74,1.81,2.13v4.25h-1.81v-3.87c0-.74-.13-1.07-.76-1.07-.56,0-1,.3-1.24.5v4.44h-1.81Z"/><path d="M20.46,13.61V4.82h1.63v.71l.08.02c.74-.64,1.28-.86,1.98-.86,1.33,0,2.41.79,2.41,3.11,0,2.46-1.12,3.42-2.55,3.42-.71,0-1.27-.38-1.65-.66l-.08.02v3.03h-1.81ZM24.66,7.84c0-1.28-.38-1.75-1.18-1.75-.52,0-.92.26-1.21.48v2.83c.2.16.7.41,1.16.41.97,0,1.22-.77,1.22-1.97Z"/><path d="M32.47,9.83v1.24h-5v-1.24h1.76v-3.78h-1.76v-1.24h3.56v5.01h1.44Z"/><path d="M33.56,11.06v-6.25h1.63v.85l.08.02c.42-.49,1.02-1.01,2.09-1.01,1.28,0,1.81.74,1.81,2.13v4.25h-1.81v-3.87c0-.74-.13-1.07-.76-1.07-.56,0-1,.3-1.24.5v4.44h-1.81Z"/></g><circle fill="#00983A" cx="29.52" cy="2.05" r="2.05"/><path fill="#FFDE00" d="M31.57,2.12l2.4-1.33c.21.38.33.81.34,1.25s-.08.87-.27,1.27l-2.47-1.2Z"/></svg>
+<div style="display: flex; gap: 8px"><button onClick="{{ goProfil }}" aria-label="Mes badges" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><button onClick="{{ openSearch }}" aria-label="Rechercher" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div>
+</sc-if>
+<sc-if value="{{ searching }}" hint-placeholder-val="{{ false }}">
+<input aria-label="Rechercher un pin" placeholder="Un lieu, une note…" value="{{ q }}" onChange="{{ onSearch }}" style="flex: 1; min-width: 0; height: 48px; box-sizing: border-box; border: 0; border-radius: 24px; background: #FFFFFF; padding: 0 20px; font: 400 17px Inter, sans-serif; color: #292B2D; outline-color: #292B2D">
+<button onClick="{{ closeSearch }}" aria-label="Fermer la recherche" style="flex-shrink: 0; width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+</sc-if>
+</div>
+<div ref="{{ tabsRef }}" style="position: absolute; left: 0; right: 0; top: 112px; height: 48px; display: flex; align-items: center; gap: 18px; overflow-x: auto; scrollbar-width: none; padding: 0 18px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+<button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="flex-shrink: 0; height: 48px; padding: 0; border: 0; background: transparent; color: {{ t.color }}; font: 500 26px/1 'Inter Tight', Inter, sans-serif; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; cursor: pointer"><sc-if value="{{ t.on }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="31" height="19" viewBox="0 0 6.9 4.2"><circle cx="2.05" cy="2.1" r="2.05" fill="{{ t.dot }}"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="{{ t.beak }}"/></svg></sc-if>{{ t.label }}</button>
+</sc-for>
+<button onClick="{{ openList }}" aria-label="Nouvelle Pinlist" style="flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(rgba(239,240,246,0), #EFF0F6 75%); pointer-events: none"></div>
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; left: 24px; right: 24px; bottom: 124px; z-index: 5; padding: 14px 18px; border-radius: 24px; background: #292B2D; color: #FFFFFF; display: flex; align-items: center; gap: 12px; font: 500 15px/1.35 Inter, sans-serif; animation: ppUp .3s ease-out"><span style="flex-shrink: 0; width: 34px; height: 34px; border-radius: 17px; background: #FFDE00; color: #292B2D; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>{{ toast }}</div></sc-if>
+<div style="position: absolute; left: 0; right: 0; bottom: 30px; display: flex; align-items: center; justify-content: center; gap: 24px; pointer-events: none">
+<button onClick="{{ toggleView }}" aria-label="{{ viewLabel }}" style="pointer-events: auto; width: 56px; height: 56px; border: 0; border-radius: 28px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(41,43,45,0.12); cursor: pointer">
+<sc-if value="{{ isBoard }}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></sc-if>
+<sc-if value="{{ isCarte }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="11" rx="2.5"/><rect x="13" y="3" width="8" height="6" rx="2.5"/><rect x="13" y="11" width="8" height="10" rx="2.5"/><rect x="3" y="16" width="8" height="5" rx="2.5"/></svg></sc-if>
+</button>
+<button onClick="{{ openNew }}" aria-label="Épingler ici" style="pointer-events: auto; width: 78px; height: 78px; border: 0; border-radius: 39px; background: #FFDE00; color: #292B2D; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 5px #EFF0F6, 0 14px 30px rgba(41,43,45,0.2); cursor: pointer"><svg aria-hidden="true" width="46" height="28" viewBox="0 0 6.9 4.2" style="margin-left: 4px"><circle cx="2.05" cy="2.1" r="2.05" fill="currentColor"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="currentColor"/></svg></button>
+<button onClick="{{ toggleNear }}" aria-label="Classer par distance" aria-pressed="{{ near }}" style="pointer-events: auto; width: 56px; height: 56px; border: 0; border-radius: 28px; background: {{ nearBg }}; color: {{ nearInk }}; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(41,43,45,0.12); cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #EFF0F6; z-index: 30; animation: ppIn .25s ease-out">
+<div style="position: absolute; left: 16px; top: 58px; width: 358px; height: 432px; perspective: 1400px">
+<div style="position: absolute; inset: 0; transform-style: preserve-3d; transform: {{ o.turn }}; transition: transform .6s cubic-bezier(.4,.1,.2,1)">
+<div style="position: absolute; inset: 0; border-radius: 34px; overflow: hidden; background: {{ o.bg }}; backface-visibility: hidden"><img src="{{ o.front }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><sc-if value="{{ o.planOnly }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="98" height="60" viewBox="0 0 6.9 4.2" style="position: absolute; left: 136px; top: 180px"><circle cx="2.05" cy="2.1" r="2.05" fill="{{ o.ink }}"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="{{ o.ink }}"/></svg></sc-if></div>
+<div style="position: absolute; inset: 0; border-radius: 34px; overflow: hidden; background: {{ o.bg }}; backface-visibility: hidden; transform: rotateY(180deg)"><img src="{{ o.plan }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><svg aria-hidden="true" width="98" height="60" viewBox="0 0 6.9 4.2" style="position: absolute; left: 136px; top: 180px"><circle cx="2.05" cy="2.1" r="2.05" fill="{{ o.ink }}"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="{{ o.ink }}"/></svg></div>
+</div>
+<button onClick="{{ closeOpen }}" aria-label="Fermer" style="position: absolute; right: 14px; top: 14px; width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+<sc-if value="{{ notPicking }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ o.canFlip }}" hint-placeholder-val="{{ true }}"><button onClick="{{ flip }}" style="position: absolute; right: 14px; bottom: 14px; height: 48px; padding: 0 18px 0 15px; border: 0; border-radius: 24px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; gap: 9px; font: 600 15px Inter, sans-serif; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5"/></svg>{{ o.flipLabel }}</button></sc-if><button onClick="{{ openPick }}" style="position: absolute; left: 14px; bottom: 14px; height: 48px; padding: 0 18px 0 15px; border: 0; border-radius: 24px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; gap: 9px; font: 600 15px Inter, sans-serif; cursor: pointer"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-4 4 3 3-3 4 4"/></svg>Image</button></sc-if>
+<sc-if value="{{ picking }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 12px; right: 12px; bottom: 12px; height: 76px; box-sizing: border-box; padding: 10px; border-radius: 28px; background: #FFFFFF; display: flex; gap: 10px; align-items: center; animation: ppUp .25s ease-out">
+<div style="flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px">
+<button aria-label="Prendre une photo" style="flex-shrink: 0; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 16px; background: #EFF0F6; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+<sc-for list="{{ o.faces }}" as="k" hint-placeholder-count="5"><button onClick="{{ k.pick }}" aria-label="{{ k.label }}" aria-pressed="{{ k.on }}" style="position: relative; flex-shrink: 0; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 16px; background: {{ k.bg }}; box-shadow: {{ k.ring }}; overflow: hidden; cursor: pointer"><img src="{{ k.src }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></button></sc-for>
+</div>
+<button onClick="{{ closePick }}" aria-label="Valider l’image" style="flex-shrink: 0; width: 48px; height: 48px; border: 0; border-radius: 24px; background: #292B2D; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5L19 7"/></svg></button>
+</div>
+</sc-if>
+</div>
+<div style="position: absolute; left: 20px; right: 20px; top: 512px">
+<h1 style="margin: 0; font: 500 36px/1.05 'Inter Tight', Inter, sans-serif; letter-spacing: -0.03em">{{ o.name }}</h1>
+<div style="display: flex; align-items: center; gap: 12px; margin-top: 14px"><span style="height: 32px; padding: 0 14px; border-radius: 16px; background: {{ o.bg }}; color: {{ o.ink }}; display: flex; align-items: center; font-size: 15px; font-weight: 600">{{ o.cat }}</span><span style="font-size: 15px; color: #292B2D">{{ o.dist }}</span></div>
+<p style="margin: 16px 0 0; font-size: 16px; line-height: 1.4; color: #5D6068">{{ o.addr }}</p>
+<p style="margin: 4px 0 0; font-size: 16px; line-height: 1.4; color: #292B2D">{{ o.text }}</p>
+</div>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 34px; display: flex; gap: 10px">
+<button onClick="{{ goPin }}" style="flex: 1; height: 60px; border: 0; border-radius: 30px; background: #292B2D; color: #FFFFFF; font: 600 18px Inter, sans-serif; cursor: pointer">Y aller</button>
+<button onClick="{{ share }}" style="height: 60px; padding: 0 24px; border: 0; border-radius: 30px; background: #FFFFFF; color: #292B2D; font: 600 17px Inter, sans-serif; cursor: pointer">{{ shareLabel }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 40">
+<button onClick="{{ closeNew }}" aria-label="Annuler" style="position: absolute; inset: 0; width: 390px; height: 844px; border: 0; background: rgba(41,43,45,0.5); cursor: pointer"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 668px; background: #EFF0F6; border-radius: 38px 38px 0 0; animation: ppUp .3s ease-out">
+<span style="position: absolute; left: 175px; top: 10px; width: 40px; height: 5px; border-radius: 3px; background: #C9CCD8"></span>
+<div style="position: absolute; left: 95px; top: 32px; width: 200px; height: 222px; border-radius: 30px; overflow: hidden; background: {{ nw.bg }}; color: {{ nw.ink }}; box-shadow: 0 18px 40px rgba(41,43,45,0.14)">
+<img src="{{ nw.src }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 0; right: 0; bottom: 0; height: 56%; background: linear-gradient(transparent, {{ nw.fade }} 62%)"></span>
+<sc-if value="{{ nw.plan }}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="66" height="40" viewBox="0 0 6.9 4.2" style="position: absolute; left: 74px; top: 60px"><circle cx="2.05" cy="2.1" r="2.05" fill="{{ nw.ink }}"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="{{ nw.ink }}"/></svg></sc-if>
+<span style="position: absolute; left: 18px; right: 16px; bottom: 18px"><span style="display: block; font: 500 25px/1.05 'Inter Tight', Inter, sans-serif; letter-spacing: -0.02em; overflow-wrap: anywhere">{{ nw.title }}</span><span style="display: block; margin-top: 6px; font: 500 14px/1.2 Inter, sans-serif">12 rue Pasteur, Asnières</span></span>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 262px; display: flex; justify-content: safe center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px 16px">
+<button aria-label="Prendre une photo" style="flex-shrink: 0; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 16px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+<sc-for list="{{ nw.faces }}" as="k" hint-placeholder-count="5"><button onClick="{{ k.pick }}" aria-label="{{ k.label }}" aria-pressed="{{ k.on }}" style="position: relative; flex-shrink: 0; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 16px; background: {{ k.bg }}; box-shadow: {{ k.ring }}; overflow: hidden; cursor: pointer"><img src="{{ k.src }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></button></sc-for>
+</div>
+<div style="position: absolute; left: 20px; right: 20px; top: 344px; display: flex; gap: 8px">
+<input aria-label="Nom du lieu" placeholder="Nom du lieu" value="{{ nw.name }}" onChange="{{ nw.onName }}" style="flex: 1; min-width: 0; height: 56px; box-sizing: border-box; border: 0; border-radius: 28px; background: #FFFFFF; padding: 0 22px; font: 400 17px Inter, sans-serif; color: #292B2D; outline-color: #292B2D">
+<button onClick="{{ nw.suggest }}" style="flex-shrink: 0; height: 56px; padding: 0 20px; border: 0; border-radius: 28px; background: #FFFFFF; color: #292B2D; font: 600 15px Inter, sans-serif; cursor: pointer">Le Fournil ?</button>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 416px; display: flex; justify-content: space-between; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 8px 20px">
+<sc-for list="{{ nw.cats }}" as="k" hint-placeholder-count="5">
+<button onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" style="flex-shrink: 0; width: 66px; padding: 0; border: 0; background: transparent; color: #292B2D; display: flex; flex-direction: column; align-items: center; gap: 10px; font: 500 13px Inter, sans-serif; cursor: pointer"><span style="width: 54px; height: 54px; border-radius: 27px; background: {{ k.bg }}; box-shadow: {{ k.ring }}; transition: box-shadow .2s"></span>{{ k.label }}</button>
+</sc-for>
+</div>
+<p style="position: absolute; left: 20px; right: 20px; top: 526px; margin: 0; font-size: 15px; line-height: 1.4; color: #5D6068; text-align: center">{{ nw.hint }}</p>
+<button onClick="{{ nw.save }}" style="position: absolute; left: 20px; right: 20px; bottom: 34px; height: 66px; border: 0; border-radius: 33px; background: #FFDE00; color: #292B2D; display: flex; align-items: center; justify-content: center; gap: 14px; font: 600 19px Inter, sans-serif; cursor: pointer"><svg aria-hidden="true" width="36" height="22" viewBox="0 0 6.9 4.2"><circle cx="2.05" cy="2.1" r="2.05" fill="currentColor"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="currentColor"/></svg>Épingler</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 40">
+<button onClick="{{ closeList }}" aria-label="Annuler" style="position: absolute; inset: 0; width: 390px; height: 844px; border: 0; background: rgba(41,43,45,0.5); cursor: pointer"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 668px; background: #EFF0F6; border-radius: 38px 38px 0 0; animation: ppUp .3s ease-out">
+<span style="position: absolute; left: 175px; top: 10px; width: 40px; height: 5px; border-radius: 3px; background: #C9CCD8"></span>
+<div style="position: absolute; left: 95px; top: 32px; width: 200px; height: 222px; border-radius: 30px; overflow: hidden; background: {{ nl.bg }}; color: {{ nl.ink }}; box-shadow: 0 18px 40px rgba(41,43,45,0.14)">
+<img src="{{ nl.src }}" alt="" style="position: absolute; left: 0; top: 0; width: 200px; height: 200px; object-fit: cover; object-position: top">
+<span style="position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(transparent, {{ nl.bg }} 62%)"></span>
+<sc-if value="{{ nl.plan }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="66" height="40" viewBox="0 0 6.9 4.2" style="position: absolute; left: 74px; top: 60px"><circle cx="2.05" cy="2.1" r="2.05" fill="{{ nl.ink }}"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="{{ nl.ink }}"/></svg></sc-if>
+<span style="position: absolute; left: 18px; right: 16px; bottom: 16px; font: 500 25px/1.05 'Inter Tight', Inter, sans-serif; letter-spacing: -0.02em; overflow-wrap: anywhere">{{ nl.title }}</span>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 262px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px 20px">
+<sc-for list="{{ nl.faces }}" as="k" hint-placeholder-count="7"><button onClick="{{ k.pick }}" aria-label="{{ k.label }}" aria-pressed="{{ k.on }}" style="position: relative; flex-shrink: 0; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 16px; background: {{ k.bg }}; box-shadow: {{ k.ring }}; overflow: hidden; cursor: pointer"><img src="{{ k.src }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></button></sc-for>
+</div>
+<div style="position: absolute; left: 20px; right: 20px; top: 344px; display: flex; gap: 8px">
+<input aria-label="Nom de la Pinlist" placeholder="Nom de la Pinlist" value="{{ nl.name }}" onChange="{{ nl.onName }}" style="flex: 1; min-width: 0; height: 56px; box-sizing: border-box; border: 0; border-radius: 28px; background: #FFFFFF; padding: 0 22px; font: 400 17px Inter, sans-serif; color: #292B2D; outline-color: #292B2D">
+<button onClick="{{ nl.toggle }}" style="flex-shrink: 0; width: 126px; height: 56px; border: 0; border-radius: 28px; background: #FFFFFF; color: #292B2D; font: 600 15px Inter, sans-serif; cursor: pointer">{{ nl.vis }}</button>
+</div>
+<div style="position: absolute; left: 20px; right: 20px; top: 428px; display: flex; justify-content: space-between">
+<sc-for list="{{ nl.colors }}" as="k" hint-placeholder-count="6"><button onClick="{{ k.pick }}" aria-label="{{ k.label }}" aria-pressed="{{ k.on }}" style="width: 48px; height: 48px; padding: 0; border: 0; border-radius: 24px; background: {{ k.bg }}; box-shadow: {{ k.ring }}; cursor: pointer; transition: box-shadow .2s"></button></sc-for>
+</div>
+<p style="position: absolute; left: 20px; right: 20px; top: 506px; margin: 0; font-size: 15px; line-height: 1.4; color: #5D6068; text-align: center">L’image par défaut de la Pinlist.<br>Chaque pin peut en changer.</p>
+<button onClick="{{ nl.save }}" style="position: absolute; left: 20px; right: 20px; bottom: 34px; height: 66px; border: 0; border-radius: 33px; background: #292B2D; color: #FFFFFF; font: 600 19px Inter, sans-serif; cursor: pointer">Créer la Pinlist</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isInvite }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 40">
+<button onClick="{{ closeInvite }}" aria-label="Fermer" style="position: absolute; inset: 0; width: 390px; height: 844px; border: 0; background: rgba(41,43,45,0.5); cursor: pointer"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 600px; background: #EFF0F6; border-radius: 38px 38px 0 0; animation: ppUp .3s ease-out">
+<span style="position: absolute; left: 175px; top: 10px; width: 40px; height: 5px; border-radius: 3px; background: #C9CCD8"></span>
+<div style="position: absolute; left: 24px; right: 20px; top: 34px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+<div><h1 style="margin: 0; font: 500 30px/1.05 'Inter Tight', Inter, sans-serif; letter-spacing: -0.03em">{{ inv.title }}</h1><p style="margin: 8px 0 0; font-size: 15px; color: #5D6068">{{ inv.sub }}</p></div>
+<button onClick="{{ closeInvite }}" aria-label="Fermer" style="flex-shrink: 0; width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+</div>
+<button onClick="{{ inv.send }}" style="position: absolute; left: 20px; right: 20px; top: 136px; height: 62px; border: 0; border-radius: 31px; background: #FFDE00; color: #292B2D; display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 18px Inter, sans-serif; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v8h14v-8"/></svg>{{ inv.label }}</button>
+<div style="position: absolute; left: 20px; right: 20px; top: 222px; border-radius: 28px; background: #FFFFFF; padding: 6px 16px">
+<sc-for list="{{ inv.rows }}" as="a" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 14px; height: 60px; border-bottom: {{ a.line }}"><span style="position: relative; flex-shrink: 0; width: 40px; height: 40px; margin-left: 0; border-radius: 50%; background: {{ a.bg }}; color: {{ a.ink }}; box-shadow: 0 0 0 2px #EFF0F6; display: flex; align-items: center; justify-content: center; font: 700 16px Inter, sans-serif"><sc-if value="{{ a.me }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="24" height="15" viewBox="0 0 6.9 4.2" style="margin-left: 2px"><circle cx="2.05" cy="2.1" r="2.05" fill="#292B2D"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="#292B2D"/></svg></sc-if>{{ a.l }}</span><span style="flex: 1; min-width: 0"><span style="display: block; font: 600 16px/1.25 Inter, sans-serif">{{ a.n }}</span><span style="display: block; font: 400 14px/1.3 Inter, sans-serif; color: #5D6068">{{ a.role }}</span></span></div></sc-for>
+</div>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 34px; height: 64px; box-sizing: border-box; padding: 0 12px 0 20px; border-radius: 28px; background: #FFFFFF; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="font: 500 16px Inter, sans-serif">Chacun peut ajouter des pins</span>
+<button onClick="{{ inv.toggle }}" role="switch" aria-checked="{{ inv.on }}" aria-label="Chacun peut ajouter des pins" style="position: relative; flex-shrink: 0; width: 56px; height: 34px; padding: 0; border: 0; border-radius: 17px; background: {{ inv.sw }}; cursor: pointer; transition: background .2s"><span style="position: absolute; top: 3px; left: {{ inv.knob }}px; width: 28px; height: 28px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(41,43,45,0.2); transition: left .2s"></span></button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isTri }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #EFF0F6; z-index: 20; overflow: clip">
+<div style="position: absolute; left: 20px; right: 16px; top: 56px; height: 48px; display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font: 500 34px/1 'Inter Tight', Inter, sans-serif; letter-spacing: -0.03em">{{ triTitle }}</h1>
+<button onClick="{{ goBoard }}" aria-label="Fermer" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+</div>
+<sc-for list="{{ triCards }}" as="k" hint-placeholder-count="3">
+<div style="position: absolute; left: 50px; top: 146px; width: 290px; height: 380px; border-radius: 34px; overflow: hidden; pointer-events: none; background: {{ k.bg }}; color: {{ k.ink }}; transform: {{ k.tf }}; opacity: {{ k.op }}; z-index: {{ k.z }}; box-shadow: 0 14px 36px rgba(41,43,45,0.10); transition: transform .5s cubic-bezier(.3,.8,.3,1), opacity .4s">
+<img src="{{ k.src }}" alt="" style="position: absolute; left: 0; top: 0; width: 290px; height: 380px; object-fit: cover">
+<span style="position: absolute; left: 0; right: 0; bottom: 0; height: 56%; background: linear-gradient(transparent, {{ k.fade }} 55%)"></span>
+<svg aria-hidden="true" width="92" height="56" viewBox="0 0 6.9 4.2" style="position: absolute; left: 106px; top: 122px"><circle cx="2.05" cy="2.1" r="2.05" fill="{{ k.head }}"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="{{ k.beak }}"/></svg>
+<div style="position: absolute; left: 24px; right: 20px; bottom: 24px"><p style="margin: 0; font: 500 28px/1.08 'Inter Tight', Inter, sans-serif; letter-spacing: -0.02em">{{ k.name }}</p><p style="margin: 8px 0 0; font-size: 15px">{{ k.when }}</p></div>
+</div>
+</sc-for>
+<sc-if value="{{ triLeft }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 20px; right: 20px; top: 578px; display: flex; flex-wrap: wrap; gap: 10px">
+<sc-for list="{{ triCats }}" as="k" hint-placeholder-count="5"><button onClick="{{ k.file }}" style="flex: 1 1 28%; height: 66px; border: 0; border-radius: 33px; background: {{ k.bg }}; color: {{ k.ink }}; font: 600 17px Inter, sans-serif; cursor: pointer">{{ k.label }}</button></sc-for>
+</div>
+<button onClick="{{ triSkip }}" style="position: absolute; left: 125px; bottom: 40px; width: 140px; height: 48px; border: 0; background: transparent; color: #5D6068; font: 500 16px Inter, sans-serif; cursor: pointer">Plus tard</button>
+</sc-if>
+<sc-if value="{{ triDone }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 20px; right: 20px; top: 250px; display: flex; flex-direction: column; align-items: center; gap: 34px"><svg aria-hidden="true" width="190" height="116" viewBox="0 0 6.9 4.2"><circle cx="2.05" cy="2.1" r="2.05" fill="#00983A"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="#FFDE00"/></svg><p style="margin: 0; font: 500 34px/1.05 'Inter Tight', Inter, sans-serif; letter-spacing: -0.03em">{{ triEnd }}</p></div>
+<button onClick="{{ goBoard }}" style="position: absolute; left: 20px; right: 20px; bottom: 34px; height: 66px; border: 0; border-radius: 33px; background: #292B2D; color: #FFFFFF; font: 600 18px Inter, sans-serif; cursor: pointer">Voir le board</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isImport }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 45; background: #FFFFFF; color: #292B2D">
+<div style="position: absolute; left: 12px; right: 16px; top: 54px; height: 48px; display: flex; align-items: center; gap: 10px">
+<span aria-hidden="true" style="width: 40px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#292B2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
+<span style="width: 36px; height: 36px; border-radius: 18px; background: {{ im.avBg }}; display: flex; align-items: center; justify-content: center; font: 700 15px Inter, sans-serif">{{ im.av }}</span>
+<span style="flex: 1; font: 600 15px Inter, sans-serif">{{ im.handle }}</span>
+</div>
+<img src="{{ im.post }}" alt="" style="position: absolute; left: 0; top: 112px; width: 390px; height: 420px; object-fit: cover">
+<div style="position: absolute; left: 16px; right: 16px; top: 546px; display: flex; gap: 14px; align-items: flex-start">
+<p style="flex: 1; margin: 0; font: 400 16px/1.4 Inter, sans-serif"><strong>{{ im.handle }}</strong> {{ im.caption }}</p>
+<button onClick="{{ im.reopen }}" aria-label="Partager" style="flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #EFF0F6; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v8h14v-8"/></svg></button>
+</div>
+<sc-if value="{{ im.sheet }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; background: rgba(41,43,45,0.5)"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 640px; background: #EFF0F6; border-radius: 38px 38px 0 0; animation: ppUp .3s ease-out">
+<span style="position: absolute; left: 175px; top: 10px; width: 40px; height: 5px; border-radius: 3px; background: #C9CCD8"></span>
+<div style="position: absolute; left: 24px; right: 20px; top: 30px; height: 48px; display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font: 500 26px/1 'Inter Tight', Inter, sans-serif; letter-spacing: -0.02em">{{ im.head }}</h1>
+<button onClick="{{ im.close }}" aria-label="Fermer" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+</div>
+<sc-if value="{{ im.ask }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 20px; right: 20px; top: 94px; display: flex; align-items: center; gap: 12px">
+<img src="{{ im.post }}" alt="" style="flex-shrink: 0; width: 52px; height: 52px; border-radius: 16px; object-fit: cover">
+<span><span style="display: block; font: 600 15px/1.3 Inter, sans-serif">{{ im.source }}</span><span style="display: block; font: 400 14px/1.3 Inter, sans-serif; color: #5D6068">Le lien et l’image restent sur le pin</span></span>
+</div>
+<div style="position: absolute; left: 20px; right: 20px; top: 166px; height: 226px; box-sizing: border-box; border-radius: 28px; background: #FFFFFF; padding: 10px">
+<sc-if value="{{ im.found }}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; height: 104px; border-radius: 20px; overflow: hidden; background: {{ im.bg }}"><img src="{{ im.map }}" alt="" style="position: absolute; left: 0; top: 0; width: 330px; height: 130px; object-fit: cover"><span style="position: absolute; left: {{ im.dotX }}px; top: 40px; width: 16px; height: 16px; border-radius: 50%; background: #292B2D; border: 4px solid #FFFFFF"></span></div>
+<p style="margin: 12px 8px 0; font: 600 13px Inter, sans-serif; color: #00983A">Lieu trouvé dans le post</p>
+<p style="margin: 2px 8px 0; font: 500 22px/1.15 'Inter Tight', Inter, sans-serif; letter-spacing: -0.02em">La Petite Fabrique</p>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 0 8px"><span style="font: 400 14px/1.3 Inter, sans-serif; color: #5D6068">{{ im.addr }}</span><button onClick="{{ im.change }}" style="flex-shrink: 0; height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: #EFF0F6; color: #292B2D; font: 600 13px Inter, sans-serif; cursor: pointer">Pas le bon ?</button></div>
+</sc-if>
+<sc-if value="{{ im.media }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; height: 104px; border-radius: 20px; overflow: hidden; background: {{ im.illBg }}"><img src="{{ im.ill }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></div>
+<p style="margin: 12px 8px 0; font: 600 13px Inter, sans-serif; color: #5D6068">{{ im.kindLabel }}</p>
+<p style="margin: 2px 8px 0; font: 500 22px/1.15 'Inter Tight', Inter, sans-serif; letter-spacing: -0.02em">{{ im.origin }}</p>
+<p style="margin: 2px 8px 0; font: 400 14px/1.3 Inter, sans-serif; color: #5D6068; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ im.title }}</p>
+</sc-if>
+<sc-if value="{{ im.creating }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 6px 8px 10px; font: 600 15px Inter, sans-serif">Nouvelle Pinlist</p>
+<input aria-label="Nom de la Pinlist" placeholder="Nom de la Pinlist" value="{{ im.newName }}" onChange="{{ im.onNewName }}" style="width: 100%; box-sizing: border-box; height: 48px; border: 0; border-radius: 24px; background: #EFF0F6; padding: 0 18px; font: 400 16px Inter, sans-serif; color: #292B2D; outline-color: #292B2D">
+<div style="display: flex; justify-content: space-between; margin-top: 12px; padding: 0 4px">
+<sc-for list="{{ im.newColors }}" as="k" hint-placeholder-count="6"><button onClick="{{ k.pick }}" aria-label="{{ k.label }}" aria-pressed="{{ k.on }}" style="width: 40px; height: 40px; padding: 0; border: 0; border-radius: 20px; background: {{ k.bg }}; box-shadow: {{ k.ring }}; cursor: pointer"></button></sc-for>
+</div>
+<div style="display: flex; gap: 8px; margin-top: 14px">
+<button onClick="{{ im.cancelNew }}" style="height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #EFF0F6; color: #292B2D; font: 600 15px Inter, sans-serif; cursor: pointer">Annuler</button>
+<button onClick="{{ im.createNew }}" style="flex: 1; height: 44px; border: 0; border-radius: 22px; background: #292B2D; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer">Créer et choisir</button>
+</div>
+</sc-if>
+<sc-if value="{{ im.choosing }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 8px 10px 6px; font: 600 15px Inter, sans-serif">Lequel est-ce ?</p>
+<sc-for list="{{ im.places }}" as="k" hint-placeholder-count="2"><button onClick="{{ k.pick }}" style="display: block; width: 100%; height: 64px; margin-top: 6px; padding: 0 14px; border: 0; border-radius: 18px; background: {{ k.bg }}; color: #292B2D; text-align: left; cursor: pointer"><span style="display: block; font: 600 15px Inter, sans-serif">La Petite Fabrique</span><span style="display: block; font: 400 14px Inter, sans-serif; color: #5D6068">{{ k.addr }}</span></button></sc-for>
+</sc-if>
+</div>
+<p style="position: absolute; left: 24px; top: 410px; margin: 0; font: 600 15px Inter, sans-serif">Pinlist <span style="font-weight: 400; color: #5D6068">{{ im.catHint }}</span></p>
+<div style="position: absolute; left: 0; right: 0; top: 436px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 8px 20px">
+<button onClick="{{ im.openNew }}" style="flex-shrink: 0; width: 66px; padding: 0; border: 0; background: transparent; color: #292B2D; display: flex; flex-direction: column; align-items: center; gap: 8px; font: 500 13px Inter, sans-serif; cursor: pointer"><span style="width: 50px; height: 50px; box-sizing: border-box; border-radius: 25px; border: 2px dashed #8E919B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Nouvelle</button>
+<sc-for list="{{ im.cats }}" as="k" hint-placeholder-count="5"><button onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" style="flex-shrink: 0; width: 66px; padding: 0; border: 0; background: transparent; color: #292B2D; display: flex; flex-direction: column; align-items: center; gap: 8px; font: 500 13px Inter, sans-serif; cursor: pointer"><span style="width: 50px; height: 50px; border-radius: 25px; background: {{ k.bg }}; box-shadow: {{ k.ring }}"></span>{{ k.label }}</button></sc-for>
+</div>
+<button onClick="{{ im.save }}" style="position: absolute; left: 20px; right: 20px; bottom: 34px; height: 66px; border: 0; border-radius: 33px; background: #FFDE00; color: #292B2D; display: flex; align-items: center; justify-content: center; gap: 14px; font: 600 19px Inter, sans-serif; cursor: pointer"><svg aria-hidden="true" width="36" height="22" viewBox="0 0 6.9 4.2"><circle cx="2.05" cy="2.1" r="2.05" fill="currentColor"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="currentColor"/></svg>Épingler</button>
+</sc-if>
+<sc-if value="{{ im.done }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 95px; top: 104px; width: 200px; height: 250px; border-radius: 30px; overflow: hidden; background: {{ im.bg }}; box-shadow: 0 18px 40px rgba(41,43,45,0.14)"><img src="{{ im.post }}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 8px; bottom: 8px; height: 26px; padding: 0 10px 0 8px; border-radius: 13px; background: #FFFFFF; display: flex; align-items: center; gap: 6px; font: 600 12px Inter, sans-serif"><span style="width: 9px; height: 9px; border-radius: 5px; background: {{ im.bg }}"></span>{{ im.chip }}</span></div>
+<p style="position: absolute; left: 20px; right: 20px; top: 384px; margin: 0; text-align: center; font: 500 30px/1.1 'Inter Tight', Inter, sans-serif; letter-spacing: -0.03em">{{ im.saved }}</p>
+<p style="position: absolute; left: 30px; right: 30px; top: 428px; margin: 0; text-align: center; font: 400 16px/1.4 Inter, sans-serif; color: #5D6068">{{ im.doneText }}</p>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 34px; display: flex; gap: 10px">
+<button onClick="{{ im.close }}" style="height: 62px; padding: 0 26px; border: 0; border-radius: 31px; background: #FFFFFF; color: #292B2D; font: 600 17px Inter, sans-serif; cursor: pointer">Terminé</button>
+<button onClick="{{ im.open }}" style="flex: 1; height: 62px; border: 0; border-radius: 31px; background: #292B2D; color: #FFFFFF; font: 600 18px Inter, sans-serif; cursor: pointer">Ouvrir Pinpin</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isProfil }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #EFF0F6; z-index: 20; animation: ppIn .25s ease-out">
+<div style="position: absolute; left: 20px; right: 16px; top: 56px; height: 48px; display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font: 500 34px/1 'Inter Tight', Inter, sans-serif; letter-spacing: -0.03em">Mes badges</h1>
+<div style="display: flex; gap: 8px">
+<button onClick="{{ openAide }}" style="height: 48px; padding: 0 18px 0 14px; border: 0; border-radius: 24px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; gap: 8px; font: 600 15px Inter, sans-serif; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>Aide</button>
+<button onClick="{{ goBoard }}" aria-label="Fermer" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+</div>
+</div>
+<button onClick="{{ nextBadge.open }}" style="position: absolute; left: 16px; top: 126px; width: 358px; height: 132px; box-sizing: border-box; padding: 0 20px 0 16px; border: 0; border-radius: 32px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; gap: 16px; text-align: left; cursor: pointer">
+<img src="{{ nextBadge.src }}" alt="" style="flex-shrink: 0; width: 100px; height: 100px">
+<span style="display: block"><span style="display: block; font: 500 14px/1.3 Inter, sans-serif; color: #5D6068">{{ nextBadge.over }}</span><span style="display: block; margin: 2px 0 6px; font: 500 25px/1.1 'Inter Tight', Inter, sans-serif; letter-spacing: -0.02em">{{ nextBadge.name }}</span><span style="display: block; font: 400 15px/1.35 Inter, sans-serif">{{ nextBadge.how }}</span></span>
+</button>
+<div style="position: absolute; left: 16px; top: 292px; width: 358px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 8px">
+<sc-for list="{{ badges }}" as="k" hint-placeholder-count="9"><button onClick="{{ k.open }}" style="padding: 0; border: 0; background: transparent; color: {{ k.color }}; display: flex; flex-direction: column; align-items: center; gap: 8px; font: {{ k.weight }} 14px/18px Inter, sans-serif; cursor: pointer"><img src="{{ k.src }}" alt="" style="width: 108px; height: 108px">{{ k.name }}</button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasBadge }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: {{ bd.bg }}; color: {{ bd.ink }}; z-index: 60; animation: ppIn .3s ease-out; text-align: center">
+<img src="{{ bd.src }}" alt="" style="position: absolute; left: 40px; top: 130px; width: 310px; height: 310px; animation: ppTurn 5s ease-in-out infinite">
+<div style="position: absolute; left: 32px; right: 32px; top: 486px">
+<p style="margin: 0; font: 600 17px/1.3 Inter, sans-serif">{{ bd.over }}</p>
+<h1 style="margin: 8px 0 14px; font: 500 48px/1 'Inter Tight', Inter, sans-serif; letter-spacing: -0.035em">{{ bd.name }}</h1>
+<p style="margin: 0; font: 400 18px/1.4 Inter, sans-serif; text-wrap: balance">{{ bd.how }}</p>
+</div>
+<button onClick="{{ closeBadge }}" style="position: absolute; left: 20px; right: 20px; bottom: 34px; height: 62px; border: 0; border-radius: 31px; background: #FFFFFF; color: #292B2D; font: 600 18px Inter, sans-serif; cursor: pointer">{{ bd.btn }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAide }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 70; background: #EFF0F6; color: #292B2D; animation: ppIn .25s ease-out">
+<div ref="{{ aideRef }}" onScroll="{{ aideScroll }}" style="position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none">
+<section aria-label="Étape 1 sur 4" style="position: relative; flex: 0 0 390px; height: 844px; scroll-snap-align: start">
+<div style="position: absolute; left: 24px; top: 112px; width: 342px; height: 420px; border-radius: 36px; overflow: hidden; background: #4558C8; color: #FFFFFF">
+<img src="/_blob/fa09f95db0b797afcd8def5c869a3a52" alt="" style="position: absolute; left: 0; top: -40px; width: 342px; height: 740px; object-fit: cover">
+<p style="position: absolute; left: 0; right: 0; top: 34px; margin: 0; text-align: center; font: 600 15px Inter, sans-serif; color: #FFFFFF">mardi 8 décembre</p>
+<p style="position: absolute; left: 0; right: 0; top: 52px; margin: 0; text-align: center; font: 600 74px/1.1 Inter, -apple-system, sans-serif; letter-spacing: -0.03em; color: #FFFFFF">18:22</p>
+<span class="pp-pulse" style="position: absolute; left: 30px; bottom: 30px; width: 64px; height: 64px; border-radius: 32px; background: #FFDE00; color: #292B2D; display: flex; align-items: center; justify-content: center; animation: ppPulse 1.8s ease-out infinite"><svg aria-hidden="true" width="36" height="22" viewBox="0 0 6.9 4.2" style="margin-left: 3px"><circle cx="2.05" cy="2.1" r="2.05" fill="currentColor"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="currentColor"/></svg></span>
+<span style="position: absolute; left: 108px; bottom: 44px; height: 36px; padding: 0 14px; border-radius: 18px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; font: 600 14px Inter, sans-serif">Un toucher, c’est pinné</span>
+</div>
+<div style="position: absolute; left: 28px; right: 28px; top: 556px">
+<h1 style="margin: 0; font: 500 32px/1.08 'Inter Tight', Inter, sans-serif; letter-spacing: -0.03em; text-wrap: balance">Pinne sans ouvrir l’app</h1>
+<p style="margin: 10px 0 0; font: 400 17px/1.42 Inter, sans-serif; color: #5D6068; text-wrap: pretty">Un lieu te plaît ? Touche le bouton Pinpin sur ton écran verrouillé : l’endroit où tu es est enregistré.</p>
+</div>
+</section><section aria-label="Étape 2 sur 4" style="position: relative; flex: 0 0 390px; height: 844px; scroll-snap-align: start">
+<div style="position: absolute; left: 24px; top: 112px; width: 342px; height: 420px; border-radius: 36px; overflow: hidden; background: #D9B8F3; color: #292B2D">
+<span style="position: absolute; left: 18px; top: 70px; width: 150px; height: 196px; border-radius: 24px; overflow: hidden; transform: rotate(-9deg); z-index: 1; box-shadow: 0 14px 30px rgba(41,43,45,0.18)"><img src="/_blob/74b2aafcd811771723ee339f1b100509" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 8px; bottom: 8px; height: 24px; padding: 0 9px 0 7px; border-radius: 12px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; gap: 6px; font: 600 11px Inter, sans-serif; white-space: nowrap"><span style="width: 8px; height: 8px; border-radius: 4px; background: #EE5E37"></span>Chez Lucette</span></span><span style="position: absolute; left: 174px; top: 64px; width: 150px; height: 196px; border-radius: 24px; overflow: hidden; transform: rotate(8deg); z-index: 1; box-shadow: 0 14px 30px rgba(41,43,45,0.18)"><img src="/_blob/e3f4a2a8e3f1840c7f3154879dc29dc7" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 8px; bottom: 8px; height: 24px; padding: 0 9px 0 7px; border-radius: 12px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; gap: 6px; font: 600 11px Inter, sans-serif; white-space: nowrap"><span style="width: 8px; height: 8px; border-radius: 4px; background: #DFF37D"></span>Parc Robinson</span></span><span style="position: absolute; left: 96px; top: 40px; width: 150px; height: 196px; border-radius: 24px; overflow: hidden; transform: rotate(0deg); z-index: 2; box-shadow: 0 14px 30px rgba(41,43,45,0.18)"><img src="/_blob/2f07d34b536aa8b4ad9e7cdf6f35719d" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; left: 8px; bottom: 8px; height: 24px; padding: 0 9px 0 7px; border-radius: 12px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; gap: 6px; font: 600 11px Inter, sans-serif; white-space: nowrap"><span style="width: 8px; height: 8px; border-radius: 4px; background: #D9B8F3"></span>Le Comptoir bleu</span></span>
+<span style="position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; gap: 8px">
+<span style="height: 40px; padding: 0 16px; border-radius: 20px; background: #FFFFFF; color: #292B2D; display: flex; align-items: center; gap: 8px; font: 600 14px Inter, sans-serif"><span style="width: 10px; height: 10px; border-radius: 5px; background: #EE5E37"></span>Restos</span>
+<span style="height: 40px; padding: 0 16px; border-radius: 20px; background: #292B2D; color: #FFFFFF; display: flex; align-items: center; gap: 8px; font: 600 14px Inter, sans-serif"><span style="font: 600 18px Inter, sans-serif; color: #FFDE00">3</span>à trier</span>
+</span>
+</div>
+<div style="position: absolute; left: 28px; right: 28px; top: 556px">
+<h1 style="margin: 0; font: 500 32px/1.08 'Inter Tight', Inter, sans-serif; letter-spacing: -0.03em; text-wrap: balance">Range dans tes Pinlists</h1>
+<p style="margin: 10px 0 0; font: 400 17px/1.42 Inter, sans-serif; color: #5D6068; text-wrap: pretty">Restos, Bars, Nature… ou tes propres listes. Ce que tu n’as pas rangé t’attend dans « À trier ».</p>
+</div>
+</section><section aria-label="Étape 3 sur 4" style="position: relative; flex: 0 0 390px; height: 844px; scroll-snap-align: start">
+<div style="position: absolute; left: 24px; top: 112px; width: 342px; height: 420px; border-radius: 36px; overflow: hidden; background: #DFF37D; color: #292B2D">
+<img src="/_blob/4daf7bdb8bd2e394cab58bdfb049c70c" alt="" style="position: absolute; left: -20px; top: -20px; width: 382px; height: 470px; object-fit: cover">
+<span style="position: absolute; left: 155px; top: 150px; width: 16px; height: 16px; border-radius: 50%; background: #4558C8; border: 4px solid #FFFFFF; box-shadow: 0 0 0 16px rgba(69,88,200,0.18)"></span>
+<span style="position: absolute; left: 220px; top: 82px; width: 48px; height: 48px; border-radius: 16px; overflow: hidden; border: 3px solid #FFFFFF; box-shadow: 0 6px 16px rgba(41,43,45,0.2)"><img src="/_blob/74b2aafcd811771723ee339f1b100509" alt="" style="width: 100%; height: 100%; object-fit: cover"></span>
+<span style="position: absolute; left: 58px; top: 70px; width: 44px; height: 44px; border-radius: 15px; overflow: hidden; border: 3px solid #FFFFFF; box-shadow: 0 6px 16px rgba(41,43,45,0.2)"><img src="/_blob/ea398912ef65676cfdf533fd3b6b611a" alt="" style="width: 100%; height: 100%; object-fit: cover"></span>
+<span style="position: absolute; left: 16px; right: 16px; bottom: 18px; padding: 12px; border-radius: 22px; background: rgba(255,255,255,0.96); color: #292B2D; display: flex; align-items: center; gap: 10px; box-shadow: 0 14px 30px rgba(41,43,45,0.16)"><img src="/_blob/7c9026dc2c83aa810a64c428b8061218" alt="" style="flex-shrink: 0; width: 34px; height: 34px; border-radius: 9px"><span style="flex: 1; min-width: 0"><span style="display: block; font: 600 15px/1.25 Inter, sans-serif">Chez Lucette est à 150 m</span><span style="display: block; font: 400 13px/1.3 Inter, sans-serif; color: #5D6068">Dans ta Pinlist Restos</span></span><span style="flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; overflow: hidden"><img src="/_blob/74b2aafcd811771723ee339f1b100509" alt="" style="width: 100%; height: 100%; object-fit: cover"></span></span>
+</div>
+<div style="position: absolute; left: 28px; right: 28px; top: 556px">
+<h1 style="margin: 0; font: 500 32px/1.08 'Inter Tight', Inter, sans-serif; letter-spacing: -0.03em; text-wrap: balance">Retrouve tes pins</h1>
+<p style="margin: 10px 0 0; font: 400 17px/1.42 Inter, sans-serif; color: #5D6068; text-wrap: pretty">« Près de moi » les classe par distance. Avec la cloche d’une Pinlist, Pinpin te prévient quand tu passes à côté.</p>
+</div>
+</section><section aria-label="Étape 4 sur 4" style="position: relative; flex: 0 0 390px; height: 844px; scroll-snap-align: start">
+<div style="position: absolute; left: 24px; top: 112px; width: 342px; height: 420px; border-radius: 36px; overflow: hidden; background: #EE5E37; color: #17181A">
+<span style="position: absolute; left: 22px; top: 30px; display: flex; align-items: center; gap: 12px"><span style="display: flex"><span style="width: 44px; height: 44px; margin-left: 0; border-radius: 50%; background: #FFDE00; color: #292B2D; box-shadow: 0 0 0 3px #EE5E37; display: flex; align-items: center; justify-content: center; font: 700 17px Inter, sans-serif"><svg aria-hidden="true" width="24" height="15" viewBox="0 0 6.9 4.2" style="margin-left: 2px"><circle cx="2.05" cy="2.1" r="2.05" fill="#292B2D"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="#292B2D"/></svg></span><span style="width: 44px; height: 44px; margin-left: -10px; border-radius: 50%; background: #D9B8F3; color: #292B2D; box-shadow: 0 0 0 3px #EE5E37; display: flex; align-items: center; justify-content: center; font: 700 17px Inter, sans-serif">L</span><span style="width: 44px; height: 44px; margin-left: -10px; border-radius: 50%; background: #4558C8; color: #FFFFFF; box-shadow: 0 0 0 3px #EE5E37; display: flex; align-items: center; justify-content: center; font: 700 17px Inter, sans-serif">S</span><span style="width: 44px; height: 44px; margin-left: -10px; border-radius: 50%; background: #DFF37D; color: #292B2D; box-shadow: 0 0 0 3px #EE5E37; display: flex; align-items: center; justify-content: center; font: 700 17px Inter, sans-serif">I</span></span><span style="font: 600 16px/1.25 Inter, sans-serif; color: #17181A">Lisbonne<br><span style="font-weight: 400">4 membres</span></span></span>
+<span style="position: absolute; left: 16px; right: 16px; bottom: 0; height: 270px; border-radius: 30px 30px 0 0; background: #EFF0F6; color: #292B2D; box-shadow: 0 -10px 30px rgba(41,43,45,0.12)">
+<span style="position: absolute; left: 20px; top: 20px; font: 500 21px 'Inter Tight', Inter, sans-serif; letter-spacing: -0.02em">Ajouter à Pinpin</span>
+<span style="position: absolute; left: 14px; right: 14px; top: 62px; height: 96px; box-sizing: border-box; padding: 10px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; gap: 12px"><img src="/_blob/a43cadebd9d9a95f7616f6d3b5542705" alt="" style="flex-shrink: 0; width: 76px; height: 76px; border-radius: 16px; object-fit: cover"><span><span style="display: block; font: 600 12px Inter, sans-serif; color: #00983A">Lieu trouvé dans le post</span><span style="display: block; margin-top: 2px; font: 600 17px/1.2 Inter, sans-serif">La Petite Fabrique</span><span style="display: block; font: 400 13px/1.3 Inter, sans-serif; color: #5D6068">Asnières · 650 m</span></span></span>
+<span style="position: absolute; left: 14px; right: 14px; top: 176px; height: 54px; border-radius: 27px; background: #FFDE00; display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 17px Inter, sans-serif"><svg aria-hidden="true" width="30" height="18" viewBox="0 0 6.9 4.2"><circle cx="2.05" cy="2.1" r="2.05" fill="currentColor"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="currentColor"/></svg>Épingler</span>
+</span>
+</div>
+<div style="position: absolute; left: 28px; right: 28px; top: 556px">
+<h1 style="margin: 0; font: 500 32px/1.08 'Inter Tight', Inter, sans-serif; letter-spacing: -0.03em; text-wrap: balance">Ajoute et partage</h1>
+<p style="margin: 10px 0 0; font: 400 17px/1.42 Inter, sans-serif; color: #5D6068; text-wrap: pretty">Vu sur Instagram ou dans Maps ? Touche Partager, puis Pinpin. Et crée des Pinlists à plusieurs avec tes amis.</p>
+</div>
+</section>
+</div>
+<div style="position: absolute; left: 24px; right: 16px; top: 56px; height: 48px; display: flex; align-items: center; justify-content: space-between">
+<svg role="img" aria-label="pinpin" width="88" height="31" viewBox="0 0 39.18 13.61"><g fill="#292B2D"><path d="M0,13.61V4.82h1.63v.71l.08.02c.74-.64,1.28-.86,1.98-.86,1.33,0,2.41.79,2.41,3.11,0,2.46-1.12,3.42-2.55,3.42-.71,0-1.27-.38-1.65-.66l-.08.02v3.03H0ZM4.2,7.84c0-1.28-.38-1.75-1.18-1.75-.52,0-.92.26-1.21.48v2.83c.2.16.7.41,1.16.41.97,0,1.22-.77,1.22-1.97Z"/><path d="M12.01,9.83v1.24h-5v-1.24h1.76v-3.78h-1.76v-1.24h3.56v5.01h1.44Z"/><path d="M13.1,11.06v-6.25h1.63v.85l.08.02c.42-.49,1.02-1.01,2.09-1.01,1.28,0,1.81.74,1.81,2.13v4.25h-1.81v-3.87c0-.74-.13-1.07-.76-1.07-.56,0-1,.3-1.24.5v4.44h-1.81Z"/><path d="M20.46,13.61V4.82h1.63v.71l.08.02c.74-.64,1.28-.86,1.98-.86,1.33,0,2.41.79,2.41,3.11,0,2.46-1.12,3.42-2.55,3.42-.71,0-1.27-.38-1.65-.66l-.08.02v3.03h-1.81ZM24.66,7.84c0-1.28-.38-1.75-1.18-1.75-.52,0-.92.26-1.21.48v2.83c.2.16.7.41,1.16.41.97,0,1.22-.77,1.22-1.97Z"/><path d="M32.47,9.83v1.24h-5v-1.24h1.76v-3.78h-1.76v-1.24h3.56v5.01h1.44Z"/><path d="M33.56,11.06v-6.25h1.63v.85l.08.02c.42-.49,1.02-1.01,2.09-1.01,1.28,0,1.81.74,1.81,2.13v4.25h-1.81v-3.87c0-.74-.13-1.07-.76-1.07-.56,0-1,.3-1.24.5v4.44h-1.81Z"/></g><circle fill="#00983A" cx="29.52" cy="2.05" r="2.05"/><path fill="#FFDE00" d="M31.57,2.12l2.4-1.33c.21.38.33.81.34,1.25s-.08.87-.27,1.27l-2.47-1.2Z"/></svg>
+<button onClick="{{ aide.skip }}" style="height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: #FFFFFF; color: #292B2D; font: 600 15px Inter, sans-serif; cursor: pointer">{{ aide.skipLabel }}</button>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 122px; display: flex; justify-content: center; gap: 8px" aria-hidden="true">
+<sc-for list="{{ aide.dots }}" as="d" hint-placeholder-count="4"><span style="width: {{ d.w }}px; height: 8px; border-radius: 4px; background: {{ d.bg }}; transition: width .25s, background .25s"></span></sc-for>
+</div>
+<button onClick="{{ aide.next }}" style="position: absolute; left: 20px; right: 20px; bottom: 34px; height: 66px; border: 0; border-radius: 33px; background: {{ aide.btnBg }}; color: {{ aide.btnInk }}; font: 600 19px Inter, sans-serif; cursor: pointer; transition: background .25s">{{ aide.btn }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isLock }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; background: #4558C8; color: #FFFFFF; z-index: 50">
+<img src="/_blob/fa09f95db0b797afcd8def5c869a3a52" alt="" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; object-fit: cover">
+<p style="position: absolute; left: 0; right: 0; top: 74px; margin: 0; text-align: center; font-size: 20px; font-weight: 600">mardi 8 décembre</p>
+<p style="position: absolute; left: 0; right: 0; top: 94px; margin: 0; text-align: center; font: 600 98px/1.1 Inter, -apple-system, sans-serif; letter-spacing: -0.03em">18:22</p>
+<div style="position: absolute; left: 0; right: 0; top: 222px; display: flex; justify-content: center; gap: 10px">
+<button onClick="{{ lockPin }}" aria-label="Épingler ici" style="width: 68px; height: 68px; border: 0; border-radius: 34px; background: rgba(255,255,255,0.22); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="38" height="23" viewBox="0 0 6.9 4.2" style="margin-left: 3px"><circle cx="2.05" cy="2.1" r="2.05" fill="currentColor"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="currentColor"/></svg></button>
+<button onClick="{{ lockNear }}" style="height: 68px; padding: 0 18px; border: 0; border-radius: 22px; background: rgba(255,255,255,0.22); color: #FFFFFF; text-align: left; cursor: pointer"><span style="display: block; font: 500 14px/1.3 Inter, sans-serif">À 60 mètres</span><span style="display: block; font: 600 17px/1.3 Inter, sans-serif">Gotham Studio</span></button>
+</div>
+
+<sc-if value="{{ hasNotif }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 10px; right: 10px; bottom: 132px; border-radius: 28px; background: rgba(255,255,255,0.94); color: #292B2D; padding: 14px 14px 14px 14px; box-shadow: 0 16px 40px rgba(41,43,45,0.22); animation: ppUp .4s ease-out">
+<button onClick="{{ nt.open }}" style="display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 0; border: 0; background: transparent; color: #292B2D; text-align: left; cursor: pointer">
+<img src="/_blob/7c9026dc2c83aa810a64c428b8061218" alt="" style="flex-shrink: 0; width: 38px; height: 38px; border-radius: 10px">
+<span style="flex: 1; min-width: 0"><span style="display: flex; justify-content: space-between; gap: 8px; font: 500 13px/1.3 Inter, sans-serif; color: #5D6068"><span>PINPIN</span><span>maintenant</span></span><span style="display: block; margin-top: 2px; font: 600 16px/1.25 Inter, sans-serif">{{ nt.title }}</span><span style="display: block; margin-top: 2px; font: 400 15px/1.35 Inter, sans-serif">{{ nt.body }}</span></span>
+<img src="{{ nt.src }}" alt="" style="flex-shrink: 0; width: 56px; height: 56px; border-radius: 14px; object-fit: cover">
+</button>
+<div style="display: flex; gap: 8px; margin-top: 12px">
+<button onClick="{{ nt.go }}" style="flex: 1; height: 46px; border: 0; border-radius: 23px; background: #292B2D; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer">Y aller</button>
+<button onClick="{{ nt.later }}" style="flex: 1; height: 46px; border: 0; border-radius: 23px; background: #EFF0F6; color: #292B2D; font: 600 15px Inter, sans-serif; cursor: pointer">Pas aujourd’hui</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ lockShown }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 12px; right: 12px; bottom: 128px; border-radius: 34px; background: #FFFFFF; color: #292B2D; padding: 14px; box-shadow: 0 20px 50px rgba(41,43,45,0.25); animation: ppUp .35s ease-out">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="position: relative; flex-shrink: 0; width: 64px; height: 64px; border-radius: 20px; overflow: hidden; background: {{ lk.bg }}"><img src="{{ lk.src }}" alt="" style="position: absolute; left: 0; top: 0; width: 64px; height: 78px; object-fit: cover"><svg aria-hidden="true" width="32" height="20" viewBox="0 0 6.9 4.2" style="position: absolute; left: 18px; top: 22px"><circle cx="2.05" cy="2.1" r="2.05" fill="{{ lk.ink }}"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="{{ lk.ink }}"/></svg></span>
+<div style="flex: 1; min-width: 0"><p style="margin: 0; font: 600 19px/1.2 'Inter Tight', Inter, sans-serif">{{ lk.title }}</p><p style="margin: 4px 0 0; font-size: 15px; line-height: 1.3; color: #5D6068">14 quai du Docteur-Dervaux</p></div>
+<button onClick="{{ goBoard }}" aria-label="Ouvrir Pinpin" style="flex-shrink: 0; width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFDE00; color: #292B2D; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</div>
+<sc-if value="{{ lockAsk }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; justify-content: space-between; margin: 18px 0 2px; overflow-x: auto; scrollbar-width: none">
+<sc-for list="{{ lockCats }}" as="k" hint-placeholder-count="5"><button onClick="{{ k.file }}" style="flex-shrink: 0; width: 66px; padding: 0; border: 0; background: transparent; color: #292B2D; display: flex; flex-direction: column; align-items: center; gap: 7px; font: 500 12px Inter, sans-serif; cursor: pointer"><span style="width: 48px; height: 48px; border-radius: 24px; background: {{ k.bg }}"></span>{{ k.label }}</button></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<button onClick="{{ lockPin }}" aria-label="Pin express" style="position: absolute; left: 46px; bottom: 46px; width: 60px; height: 60px; border: 0; border-radius: 30px; background: {{ lk.btn }}; color: {{ lk.btnInk }}; display: flex; align-items: center; justify-content: center; transition: background .2s; cursor: pointer"><svg aria-hidden="true" width="34" height="21" viewBox="0 0 6.9 4.2" style="margin-left: 3px"><circle cx="2.05" cy="2.1" r="2.05" fill="currentColor"/><path d="M4.1 2.17l2.4-1.33c.21.38.33.81.34 1.25s-.08.87-.27 1.27z" fill="currentColor"/></svg></button>
+<span style="position: absolute; right: 46px; bottom: 46px; width: 60px; height: 60px; border-radius: 30px; background: rgba(41,43,45,0.62); color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></span>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","default":"lock","options":["lock","pinned","board","near","pinlist","carte","fiche","image","trier","nouveau","badges","badge","liste","perso","rappel","rappels","import","importok","groupe","inviter","aide","aide2","aide3","aide4","importvideo","importaudio","importliste"],"section":"Prototype"},"$preview":{"width":390,"height":844}}'>
+const B = '/_blob/';
+const CATS = {
+  restos: { label: 'Restos', bg: '#EE5E37', ink: '#17181A', plan: B + '6433f1a82edff7c7ccd8dba1388ff41f', wide: B + 'dca329481cc4b963ea7dd832b5c61381' },
+  bars: { label: 'Bars', bg: '#D9B8F3', ink: '#292B2D', plan: B + 'd847702db051d2141ebb7008551aadba', wide: B + '57c35d9fa5c9722a6698c1a5a871f4ec' },
+  nature: { label: 'Nature', bg: '#DFF37D', ink: '#292B2D', plan: B + '4daf7bdb8bd2e394cab58bdfb049c70c', wide: B + '9ccc1b1368efe5e45bd73885953049cf' },
+  voir: { label: 'À voir', bg: '#4558C8', ink: '#FFFFFF', plan: B + '0313c48babfbeadc522c04138973feae', wide: B + '624528ff03ca9858e11a558e12aa015c' },
+  shop: { label: 'Shopping', bg: '#FFDE00', ink: '#292B2D', plan: B + '989419aa75a4f047d4cc07a9a1e9d13d', wide: B + '7cdc63c64ee30bc28eafdc552b698677' }
+};
+const TRI = { bg: '#E6E8F1', ink: '#292B2D', plan: B + '4f0e3d2c6805f216ff651fed22fd0183' };
+const KEYS = ['restos', 'bars', 'nature', 'voir', 'shop'];
+const ILL = {
+  oeuf: { src: B + '74b2aafcd811771723ee339f1b100509', r: 1, label: 'Restaurant' },
+  cafe: { src: B + 'ea398912ef65676cfdf533fd3b6b611a', r: 1, label: 'Café' },
+  pizza: { src: B + '7d5945c8d1a8ecc944da0177899b0e0e', r: 1, label: 'Pizzeria' },
+  glace: { src: B + 'a43cadebd9d9a95f7616f6d3b5542705', r: 1.34, label: 'Glacier' },
+  verre: { src: B + '2f07d34b536aa8b4ad9e7cdf6f35719d', r: 1.34, label: 'Cocktails' },
+  biere: { src: B + '74f2d05e0f34e9d490a48c72efafe92d', r: 1.15, label: 'Bières' },
+  vin: { src: B + '4fb9d0b2df121dd49cb9c65edb985108', r: 1.34, label: 'Bar à vin' },
+  disco: { src: B + 'ac0bc3043419c028439efe49bc633ba6', r: 1.08, label: 'Club' },
+  collines: { src: B + 'e3f4a2a8e3f1840c7f3154879dc29dc7', r: 0.81, label: 'Parc' },
+  cactus: { src: B + 'ba0e2f4b2b5d4cb2248121e3188f3bcd', r: 1.34, label: 'Jardin' },
+  montagne: { src: B + '86beba2eb77429268aa57c046ac6884b', r: 0.92, label: 'Montagne' },
+  barque: { src: B + '50125baa8b133a1ff12fd4feaee7e533', r: 0.81, label: 'Rivière' },
+  arches: { src: B + 'a8619dd5a991dd846007b0dc035306ca', r: 1.3, label: 'Monument' },
+  musee: { src: B + '2f7af84730980c04f59a908dc5ba59dd', r: 1, label: 'Musée' },
+  phare: { src: B + '6996f36ade581bd10e82d5c832b126e4', r: 1.34, label: 'Phare' },
+  falaise: { src: B + '94562ba03f676b0eb421338ccf2ca9ef', r: 0.77, label: 'Bord de mer' },
+  vases: { src: B + '072f8a04958a2cb0e4492a14810e7d0b', r: 1.15, label: 'Déco' },
+  kiosque: { src: B + '93cde8b65f5c85006ce1e8fe2690fc25', r: 0.92, label: 'Commerce' },
+  livres: { src: B + '840c87e871927c0966d2fcdd8eb1a5fb', r: 1.04, label: 'Librairie' },
+  sac: { src: B + '0a1c3940570af07afb86705ad269c3a3', r: 1.23, label: 'Épicerie' }
+};
+const SETS = { restos: ['oeuf', 'cafe', 'pizza', 'glace'], bars: ['verre', 'biere', 'vin', 'disco'], nature: ['collines', 'cactus', 'montagne', 'barque'], voir: ['arches', 'musee', 'phare', 'falaise'], shop: ['vases', 'kiosque', 'livres', 'sac'] };
+const COLORS = {
+  orange: CATS.restos, lilas: CATS.bars, citron: CATS.nature, bleu: CATS.voir, jaune: CATS.shop,
+  vert: { bg: '#00983A', ink: '#17181A', plan: B + 'a7aed7ecf8cabc522718ddde4d328249', wide: B + '663e87a7bb97da768f3323829995816f' }
+};
+const BIRDS = {
+  orange: [B + '9967cf1ab4f0ad83e913469854033774', B + '3f965a4e34d193370b63eb19f38611c7', B + '630e5b90a25aabe92dd058c137c5d315'],
+  lilas: [B + '9b61b9b4072c4b77e23b81ec57ed0c69', B + 'fc136e071e5a7373272c5a4c3b7d702f', B + '96e11466f5ba8b5e2285e203afb20d59'],
+  citron: [B + 'c50c4a5a6f974c1fa4fabbd6c1f97892', B + 'a41979edcaf57b7c751cd4f2592e818f', B + '50c5475905da0f139ab1c022ad897fda'],
+  bleu: [B + 'b1bb039228d4c62c73f71d9410bd0464', B + '066be090ca68feecec91a1f9474e78e3', B + '9bbf3f3aa18b752fcb2df85cd7cd6234'],
+  jaune: [B + '677a5ab86cca6ff833f79a59f8d9603e', B + 'cd085c69dda382989a261deaafb1f60b', B + '51233d10530ce3a6517ad2011e0a1e58'],
+  vert: [B + 'c3679d12603161809a8ec95a35c0cdd0', B + '7e67683b1f33e1b5111137e4b54cd51f', B + 'ea88de7e7358cffaf87b30cc2cbb6ea1']
+};
+const BIRD_R = [1, 1.15, 1];
+const poseOf = (id) => String(id).split('').reduce((a, x) => a + x.charCodeAt(0), 0) % 3;
+const BADGES = [
+  { id: 'premier', name: 'Premier pin', how: 'Pinner son premier lieu', src: B + 'f89215849a97cebdebe4e5b25f910a55', off: B + 'f89215849a97cebdebe4e5b25f910a55', bg: '#D9B8F3', ink: '#292B2D' },
+  { id: 'pret', name: 'Toujours prêt', how: 'Ajouter le widget à l’écran verrouillé', src: B + 'bf1204e3162f836d99508d20de9e52b2', off: B + 'bf1204e3162f836d99508d20de9e52b2', bg: '#4558C8', ink: '#FFFFFF' },
+  { id: 'range', name: 'Bien rangé', how: 'Créer sa première Pinlist et y classer un pin', src: B + 'ce9053f96d496f80d1b14a06ab1115c2', off: B + 'ce9053f96d496f80d1b14a06ab1115c2', bg: '#DFF37D', ink: '#292B2D' },
+  { id: 'passeur', name: 'Passeur', how: 'Partager un pin ou une Pinlist', src: B + 'f8fa1b6193b55b969d66cccea9ff79b5', off: B + 'f97eeb75aca40d8dbc2087ffe4a7fe13', bg: '#EE5E37', ink: '#17181A' },
+  { id: 'pinpal', name: 'Pinpal', how: 'Ajouter un premier ami', src: B + '12c0b4319f4b656aabc50e572f7a5513', off: B + '1f053918b8d29fb7443fbc8bbc3f0b30', bg: '#FFDE00', ink: '#292B2D' },
+  { id: 'curieux', name: 'Curieux', how: 'Suivre une Pinlist publique', src: B + '70ea8b0a49a32204184a6d0dc0310aee', off: B + '270f7a98165f59a240e56e06966eaec2', bg: '#00983A', ink: '#17181A' },
+  { id: 'regulier', name: 'Régulier', how: 'Pinner chaque semaine pendant un mois', src: B + '6b0fe8fa60657ecdd116fe3e235357e0', off: B + '5fa47c058ed605b9a0ccfcec10a4f174', bg: '#D9B8F3', ink: '#292B2D' },
+  { id: 'globe', name: 'Globe-pinner', how: 'Pinner dans trois villes différentes', src: B + 'a7cb890a90b83855a75d6874ee7a48db', off: B + '35e1a7903b859d8101bc8e39980599cb', bg: '#EE5E37', ink: '#17181A' },
+  { id: 'nuit', name: 'Noctambule', how: 'Pinner après minuit', src: B + 'afe98334c030f5022d25c8342aef4679', off: B + '4cf6d8fc04885e54590e4dbbdb775062', bg: '#292B2D', ink: '#FFFFFF' }
+];
+const ALL = [].concat(SETS.restos, SETS.bars, SETS.nature, SETS.voir, SETS.shop);
+const PEOPLE = { moi: { n: 'Toi', l: '', bg: '#FFDE00', ink: '#292B2D' }, lea: { n: 'Léa', l: 'L', bg: '#D9B8F3', ink: '#292B2D' }, sam: { n: 'Sam', l: 'S', bg: '#4558C8', ink: '#FFFFFF' }, ines: { n: 'Inès', l: 'I', bg: '#EE5E37', ink: '#17181A' } };
+const LISBONNE = { id: 'l2', label: 'Lisbonne', color: 'jaune', face: 'oiseau', priv: false, shared: true, owner: 'lea', members: ['moi', 'lea', 'sam', 'ines'] };
+const LISB_PINS = [
+  { id: 'lx1', n: 'Monastère des Hiéronymites', c: 'l2', ill: 'arches', by: 'lea', when: 'Lundi', d: 1452000, x: -1, y: 0, ad: 'Belém, Lisbonne · ajouté par Léa', tx: 'Y aller à l’ouverture.' },
+  { id: 'lx2', n: 'Pastéis de Belém', c: 'l2', ill: 'cafe', by: 'moi', when: 'Lundi', d: 1452000, x: -1, y: 0, ad: 'Belém, Lisbonne · ajouté par toi', tx: '' },
+  { id: 'lx3', n: 'Tram 28 au petit matin', c: 'l2', note: 'Prendre le tram 28 avant 9 h, sinon c’est complet.', by: 'sam', when: 'Mardi', r: .82, d: 1451000, x: -1, y: 0, ad: 'Lisbonne · ajouté par Sam', tx: 'Prendre le tram 28 avant 9 h, sinon c’est complet.' },
+  { id: 'lx4', n: 'Tour de Belém', c: 'l2', ill: 'phare', by: 'sam', when: 'Mardi', d: 1452000, x: -1, y: 0, ad: 'Belém, Lisbonne · ajouté par Sam', tx: '' },
+  { id: 'lx5', n: 'Bar en terrasse', c: 'l2', ill: 'verre', by: 'ines', when: 'Hier', d: 1451000, x: -1, y: 0, ad: 'Bairro Alto, Lisbonne · ajouté par Inès', tx: 'Au coucher du soleil.' },
+  { id: 'lx6', n: 'Balade sur le Tage', c: 'l2', ill: 'barque', by: 'lea', when: 'Hier', d: 1453000, x: -1, y: 0, ad: 'Lisbonne · ajouté par Léa', tx: '' }
+];
+const IMP = [{ addr: '22 rue de Colombes, Asnières · 650 m', d: 650, x: 150, y: 560, ad: '22 rue de Colombes, Asnières', dotX: 152 }, { addr: '9 rue Mouffetard, Paris 5e · 9,8 km', d: 9800, x: -1, y: 0, ad: '9 rue Mouffetard, Paris 5e', dotX: 250 }];
+const STREET = { id: 'l1', label: 'Street art', color: 'vert', face: 'oiseau', priv: true };
+const PINS = [
+  { id: 'lucette', n: 'Chez Lucette', c: 'restos', ill: 'oeuf', d: 120, x: 246, y: 360, ad: '8 rue de la Station, Asnières', tx: 'La table près de la fenêtre. Réserver le midi.' },
+  { id: 'verre', n: 'Le Comptoir bleu', c: 'bars', ill: 'verre', d: 350, x: 276, y: 446, ad: '31 rue de Bretagne, Asnières', tx: 'Terrasse au soleil jusqu’à 20 h.' },
+  { id: 'naturalia', n: 'Naturalia', c: 'shop', r: 1.12, d: 240, x: 116, y: 366, ad: '2 Villa Pauline, Asnières', tx: '' },
+  { id: 'arches', n: 'Château d’Asnières', c: 'voir', ill: 'arches', d: 900, x: 336, y: 400, ad: '89 rue du Château, Asnières', tx: 'Visite avec les enfants un dimanche.' },
+  { id: 'marche', n: 'Marché des Victoires', c: 'shop', note: 'Le fromager du fond, le dimanche avant 11 h.', r: .96, d: 480, x: 84, y: 462, ad: 'Place des Victoires, Asnières', tx: 'Le fromager du fond, le dimanche avant 11 h.' },
+  { id: 'cafe', n: 'Café Mirette', c: 'restos', ill: 'cafe', d: 640, x: 326, y: 318, ad: '5 place Voltaire, Asnières', tx: 'Parfait pour travailler une heure.' },
+  { id: 'gotham', n: 'Gotham Studio', c: 'voir', ill: 'musee', d: 60, x: 168, y: 446, ad: '1 Villa Pauline, Asnières', tx: '' },
+  { id: 'cactus', n: 'La Serre', c: 'nature', ill: 'cactus', d: 1100, x: 52, y: 330, ad: '40 rue du Bac, Asnières', tx: 'Les cactus sont au sous-sol.' },
+  { id: 'kiosque', n: 'Kiosque de la gare', c: 'shop', ill: 'kiosque', d: 700, x: 224, y: 516, ad: 'Place de la Gare, Asnières', tx: '' },
+  { id: 'cale', n: 'La Cale', c: 'bars', ill: 'biere', d: 1600, x: 168, y: 304, ad: 'Quai Aulagnier, Asnières', tx: '' },
+  { id: 'robinson', n: 'Parc Robinson', c: 'nature', ill: 'collines', d: 1400, x: 344, y: 236, ad: 'Quai du Docteur-Dervaux, Asnières', tx: 'Courir le long de la Seine.' },
+  { id: 'vases', n: 'Atelier Terre cuite', c: 'shop', ill: 'vases', d: 2100, x: 132, y: 524, ad: '17 rue Maurice-Bokanowski, Asnières', tx: 'Idée cadeau.' },
+  { id: 'quai', n: 'Bistrot du quai', c: 'restos', ill: 'pizza', d: 1900, x: 262, y: 268, ad: 'Quai de Seine, Asnières', tx: '' },
+  { id: 'jatte', n: 'Île de la Jatte', c: 'nature', r: 1, d: 3400, x: 112, y: 244, ad: 'Neuilly-sur-Seine', tx: '' },
+  { id: 'etretat', n: 'Étretat', c: 'voir', ill: 'falaise', d: 168000, x: -90, y: -90, ad: 'Seine-Maritime', tx: 'Week-end de printemps.' }
+];
+const TODO = [
+  { id: 't1', n: '14 quai du Docteur-Dervaux', when: 'Aujourd’hui à 18:22', r: 1.34, d: 10, x: 224, y: 430 },
+  { id: 't2', n: 'Place de l’Hôtel-de-Ville', when: 'Hier à 12:48', r: 1.34, d: 820, x: 300, y: 500 },
+  { id: 't3', n: '3 rue de Nanterre', when: 'Samedi à 16:05', r: 1.1, d: 560, x: 60, y: 400 }
+];
+const START = {
+  lock: { screen: 'lock' }, pinned: { screen: 'lock', lock: 1, t1: true }, board: { screen: 'board' }, near: { screen: 'board', near: true },
+  pinlist: { screen: 'board', cat: 'restos' }, carte: { screen: 'carte', sel: 'lucette' }, fiche: { screen: 'board', open: 'lucette' }, image: { screen: 'board', open: 'quai', pick: true },
+  liste: { screen: 'board', nl: true, nlName: 'Street art' },
+  perso: { screen: 'board', cat: 'l1', lists: [STREET], added: [
+    { id: 'n4', n: 'Passage du Nord', c: 'l1', plan: true, when: 'Samedi', r: 1.1, d: 1300, x: 300, y: 470, ad: 'Asnières', tx: '' },
+    { id: 'n2', n: 'Le grand pochoir', c: 'l1', when: 'Samedi', r: 1, d: 980, x: 110, y: 300, ad: 'Asnières', tx: '' },
+    { id: 'n5', n: 'Collage du phare', c: 'l1', ill: 'phare', when: 'Hier', r: 1, d: 760, x: 330, y: 300, ad: 'Asnières', tx: '' },
+    { id: 'n3', n: 'Mur aux mosaïques', c: 'l1', when: 'Hier', r: 1, d: 540, x: 70, y: 470, ad: 'Asnières', tx: '' },
+    { id: 'n1', n: 'Fresque du pont', c: 'l1', when: 'Aujourd’hui', r: 1, d: 420, x: 214, y: 340, ad: 'Pont de Clichy, Asnières', tx: 'À photographier le matin.' }] },
+  rappel: { screen: 'lock', notif: true }, rappels: { screen: 'board', cat: 'restos', remind: { restos: true }, toast: 'Tu seras prévenu en passant à moins de 150 m de ces 3 pins.' },
+  import: { screen: 'import', imSheet: true }, importok: { screen: 'import', imSheet: true, imDone: true, added: [{ id: 'imp', n: 'La Petite Fabrique', c: 'restos', ill: 'glace', when: 'À l’instant', d: 650, x: 150, y: 560, ad: '22 rue de Colombes, Asnières', tx: 'Depuis un post partagé.' }] },
+  groupe: { screen: 'board', cat: 'l2', lists: [LISBONNE], added: LISB_PINS }, inviter: { screen: 'board', cat: 'l2', lists: [LISBONNE], added: LISB_PINS, inv: true },
+  aide: { screen: 'board', aide: true, aideFrom: 'start' }, aide2: { screen: 'board', aide: true, aideFrom: 'start', aideStep: 1 }, aide3: { screen: 'board', aide: true, aideFrom: 'start', aideStep: 2 }, aide4: { screen: 'board', aide: true, aideFrom: 'start', aideStep: 3 },
+  importvideo: { screen: 'import', imSheet: true, imKind: 'video', imCat: 'voir' }, importaudio: { screen: 'import', imSheet: true, imKind: 'audio', imCat: null }, importliste: { screen: 'import', imSheet: true, imNew: true, imNewName: 'Glaces', imNewColor: 'jaune' },
+  badges: { screen: 'profil' }, badge: { screen: 'board', open: 'lucette', shared: true, badge: 'passeur', fresh: true, got: ['passeur'] },
+  trier: { screen: 'trier', t1: true }, nouveau: { screen: 'board', nw: true, nwCat: 'bars' }
+};
+const W = 358, G = 10;
+const fmt = (d) => d < 1000 ? d + ' m' : (d < 10000 ? (d / 1000).toFixed(1).replace('.', ',') : Math.round(d / 1000)) + ' km';
+const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const base = START[this.props.start ?? 'lock'] || START.lock;
+    const s = Object.assign({ screen: 'lock', cat: 'tout', near: false, q: '', searching: false, open: null, back: false, lock: 0, t1: false, filed: {}, skipped: [], added: [], nw: false, nwCat: null, nwName: '', sel: null, shared: false, faces: {}, pick: false, nwFace: null, got: [], badge: null, fresh: false, lists: [], nl: false, nlName: '', nlColor: 'vert', nlFace: 'oiseau', nlVis: 'privee', notif: false, remind: {}, toast: null, inv: false, invited: false, canAdd: true, imSheet: false, imDone: false, imCat: 'restos', imPlace: 0, imChoose: false, imKind: 'lieu', imNew: false, imNewName: '', imNewColor: 'vert', aide: false, aideStep: 0, aideFrom: 'start', aideOpen: 1 }, base, this.state);
+    const set = (o) => this.setState(o);
+    const cats = Object.assign({}, CATS);
+    s.lists.forEach((l) => { const c = COLORS[l.color]; cats[l.id] = { label: l.label, bg: c.bg, ink: c.ink, plan: c.plan, wide: c.wide, color: l.color, face: l.face, priv: l.priv, shared: !!l.shared, members: l.members || ['moi'], owner: l.owner || 'moi', custom: true }; });
+    const keys = s.lists.map((l) => l.id).concat(KEYS);
+    const firstOf = (k) => cats[k].custom ? cats[k].face : SETS[k][0];
+    const pic = (f, k, id) => f === 'oiseau' ? { src: BIRDS[cats[k].color][poseOf(id)], r: BIRD_R[poseOf(id)] } : ILL[f];
+
+    const todoAll = TODO.filter((t) => t.id !== 't1' || s.t1).concat(s.added.filter((a) => !a.c));
+    const todo = todoAll.filter((t) => !s.filed[t.id]);
+    const queue = todo.filter((t) => !s.skipped.includes(t.id));
+    const extra = s.added.filter((a) => a.c).concat(TODO.filter((t) => s.filed[t.id]), s.added.filter((a) => !a.c && s.filed[a.id])).map((t) => Object.assign({ ad: 'Asnières', tx: '' }, t, { c: t.c || s.filed[t.id] }));
+    const dress = (p) => {
+      const f = s.faces[p.id] || p.ill || (p.note || p.plan || !p.when ? 'plan' : firstOf(p.c));
+      const im = f === 'plan' ? null : pic(f, p.c, p.id);
+      return f === 'plan' ? Object.assign({}, p, { img: null, note: s.faces[p.id] ? null : p.note, r: p.r || 1.1, face: f }) : Object.assign({}, p, { img: im.src, r: im.r, note: null, face: f });
+    };
+    const base2 = PINS.map(dress), more = extra.map(dress);
+    const all = base2.concat(more);
+    const q = plain(s.q.trim());
+    const match = (p) => (s.cat === 'tout' || p.c === s.cat) && (!q || plain(p.n + ' ' + (p.tx || '') + ' ' + p.ad).includes(q));
+    const shown = more.slice().reverse().concat(base2).filter(match);
+
+    const inList = s.cat !== 'tout';
+    const pos = {}, heads = [];
+    const masonry = (list, cols, y) => {
+      const w = (W - G * (cols - 1)) / cols, ys = Array(cols).fill(y);
+      list.forEach((p) => {
+        const k = ys.indexOf(Math.min.apply(null, ys)), h = Math.round(w * p.r);
+        pos[p.id] = { l: k * (w + G), t: ys[k], w: w, h: h }; ys[k] += h + G;
+      });
+      return Math.max.apply(null, ys);
+    };
+    let y = inList ? 200 : 0;
+    const showTri = !inList && !s.near && !q && todo.length > 0;
+    if (s.near) {
+      const l = shown.filter((p) => !p.from).sort((a, b) => a.d - b.d);
+      [['À deux pas', 0, 500], ['À pied', 500, 1500], ['Plus loin', 1500, 1e9]].forEach((g) => {
+        let it = l.filter((p) => p.d >= g[1] && p.d < g[2]);
+        if (!it.length) return;
+        heads.push({ label: g[0], t: y }); y += 30;
+        if (g[1] === 0) { pos[it[0].id] = { l: 0, t: y, w: W, h: 250 }; y += 250 + G; it = it.slice(1); }
+        if (it.length) y = masonry(it, g[1] === 1500 ? 3 : 2, y);
+        y += 16;
+      });
+    } else {
+      y = masonry((showTri ? [{ id: '_tri', r: .58 }] : []).concat(shown), 2, y);
+    }
+    if (inList && cats[s.cat].custom && !shown.length) y += 390;
+    const boardH = y + 150;
+
+    const card = (p) => {
+      const c = cats[p.c], o = pos[p.id], k = o || { l: 60, t: 60, w: 170, h: 170 };
+      const plan = !p.img && !p.note;
+      return { l: k.l, t: k.t, w: k.w, h: k.h, op: o ? 1 : 0, pe: o ? 'auto' : 'none', tf: o ? 'none' : 'scale(.85)', rad: k.w < 140 ? 20 : 26,
+        pic: !p.note, src: p.img || c.plan, plan: plan, showName: plan && k.w > 140, note: p.note || '', noteSize: k.w < 140 ? 14 : 19, tri: false, chip: true, chipName: k.w > 140 && !plan && (!s.near || k.w > 300), chipDist: s.near || plan || k.w < 140, distW: k.w > 300 && !plan ? 400 : 600, distC: k.w > 300 && !plan ? '#5D6068' : '#292B2D',
+        who: p.by && p.by !== 'moi' ? PEOPLE[p.by].l : '', whoBg: p.by ? PEOPLE[p.by].bg : '#FFFFFF', whoInk: p.by ? PEOPLE[p.by].ink : '#292B2D',
+        noteTop: p.by && p.by !== 'moi' ? 48 : 16,
+        name: p.n, aria: (p.by && p.by !== 'moi' ? 'Ajouté par ' + PEOPLE[p.by].n + ', ' : '') + p.n + ', ' + (p.from || fmt(p.d)), dist: p.from || fmt(p.d), bg: p.note ? '#FFFFFF' : c.bg, ink: p.note ? '#292B2D' : c.ink, dot: c.bg,
+        open: () => set({ open: p.id, back: false, shared: false, pick: false }) };
+    };
+    const tp = pos._tri;
+    const triCard = { l: tp ? tp.l : 0, t: tp ? tp.t : 0, w: tp ? tp.w : 174, h: tp ? tp.h : 100, op: tp ? 1 : 0, pe: tp ? 'auto' : 'none', tf: tp ? 'none' : 'scale(.85)', rad: 26, pic: false, plan: false, showName: false, note: '', tri: true, chip: false, n: todo.length, aria: todo.length + ' pins à trier', bg: '#292B2D', ink: '#FFFFFF', open: () => set({ screen: 'trier', skipped: [] }) };
+    const cards = [triCard].concat(all.map(card));
+
+    const cc = inList ? cats[s.cat] : cats.restos;
+    const inCat = all.filter((p) => p.c === s.cat);
+    const dots = [[70, 34], [168, 62], [262, 30], [308, 84], [118, 92]].slice(0, inCat.length).map((d) => ({ x: d[0], y: d[1] }));
+    const banner = { op: inList && !s.near ? 1 : (inList ? 1 : 0), pe: inList ? 'auto' : 'none', bg: cc.bg, src: cc.wide, dots: dots, count: cc.shared ? cc.members.length + (cc.members.length > 1 ? ' membres' : ' membre') : inCat.length + (inCat.length > 1 ? ' pins' : ' pin') + (cc.custom ? (cc.priv ? ' · Privée' : ' · Publique') : ''),
+      group: inList && !!cc.shared, solo: !(inList && cc.shared), who: cc.shared ? 'Membres : ' + cc.members.map((m) => PEOPLE[m].n).join(', ') : '',
+      avs: (cc.members || []).map((m, i) => ({ l: PEOPLE[m].l, bg: PEOPLE[m].bg, ink: PEOPLE[m].ink, me: m === 'moi', ml: i ? '-8px' : '0' })) };
+    const empty = inList && cc.custom && inCat.length === 0 && !q;
+
+    const tabs = [{ id: 'tout', label: 'Tout' }].concat(keys.map((k) => ({ id: k, label: cats[k].label }))).map((t) => {
+      const on = s.cat === t.id, c = cats[t.id];
+      return { label: t.label, on: on, color: on ? '#292B2D' : '#7A7D87', dot: c ? c.bg : '#00983A', beak: c ? '#292B2D' : '#FFDE00', pick: () => set({ cat: t.id, sel: null, shared: false }) };
+    });
+
+    const onMap = all.filter((p) => p.x > 0);
+    const mapPins = onMap.map((p) => {
+      const c = cats[p.c], on = s.sel === p.id, ok = match(p), z = on ? 72 : 46;
+      return { x: p.x, y: p.y, s: z, half: z / 2, rad: on ? 22 : 16, bg: c.bg, ink: c.ink, photo: !!p.img, plan: !p.img, src: p.img || c.plan, name: p.n, op: ok ? 1 : 0, pe: ok ? 'auto' : 'none', z: on ? 5 : 1, pick: () => on ? set({ open: p.id, back: false }) : set({ sel: p.id }) };
+    });
+    const byDist = onMap.filter(match).sort((a, b) => a.d - b.d);
+    const selPin = byDist.find((p) => p.id === s.sel);
+    const strip = (selPin ? [selPin] : []).concat(byDist.filter((p) => p !== selPin)).map((p) => ({ name: p.n, dist: fmt(p.d), src: p.img || cats[p.c].plan, bg: cats[p.c].bg, ring: s.sel === p.id ? '0 0 0 3px #292B2D inset, 0 0 0 3px #292B2D' : 'none', pick: () => set({ open: p.id, back: false, shared: false }) }));
+
+    const facesOf = (k, cur, choose, id) => (!k ? KEYS.map((x) => SETS[x][0]).concat(['plan']) : cats[k].custom ? ['oiseau', 'plan'].concat(ALL) : SETS[k].concat(['plan'])).map((f) => ({ label: f === 'plan' ? 'Le plan' : f === 'oiseau' ? 'L’oiseau' : ILL[f].label, src: f === 'plan' ? (k ? cats[k] : TRI).plan : pic(f, k, id).src, bg: (k ? cats[k] : TRI).bg, on: cur === f, ring: cur === f ? '0 0 0 2px #FFFFFF, 0 0 0 4px #292B2D' : 'none', pick: () => choose(f) }));
+    const op = all.find((p) => p.id === s.open);
+    const oc = op ? cats[op.c] : cats.restos;
+    const min = op ? Math.max(1, Math.round(op.d / 80)) : 0;
+    const o = op ? { name: op.n, cat: oc.label, bg: oc.bg, ink: oc.ink, front: op.img || oc.plan, plan: oc.plan, planOnly: !op.img, canFlip: !!op.img, turn: s.back ? 'rotateY(180deg)' : 'rotateY(0deg)', flipLabel: s.back ? 'L’image' : 'Le plan', dist: op.from ? op.from + ' · pas de lieu' : fmt(op.d) + (min <= 45 ? ' · ' + min + ' min à pied' : ''), addr: op.ad, text: op.tx, faces: facesOf(op.c, op.face, (f) => set({ back: false, faces: Object.assign({}, s.faces, { [op.id]: f }) }), op.id) } : {};
+
+    const nc = s.nwCat ? cats[s.nwCat] : TRI;
+    const nid = 'n' + (s.added.length + 1);
+    const nf = s.nwFace || (s.nwCat ? firstOf(s.nwCat) : 'plan');
+    const nw = { bg: nc.bg, ink: nc.ink, src: nf === 'plan' ? nc.plan : pic(nf, s.nwCat, nid).src, plan: nf === 'plan', faces: facesOf(s.nwCat, nf, (f) => set({ nwFace: f }), nid), fade: s.nwCat ? nc.bg : '#FFFFFF', title: s.nwName || 'Ici', name: s.nwName,
+      onName: (e) => set({ nwName: e.target.value }), suggest: () => set({ nwName: 'Le Fournil' }),
+      hint: s.nwCat ? 'Rangé dans ' + nc.label : 'Sans Pinlist, le pin va dans « À trier »',
+      cats: keys.map((k) => ({ label: cats[k].label, bg: cats[k].bg, on: s.nwCat === k, ring: s.nwCat === k ? '0 0 0 3px #EFF0F6, 0 0 0 6px #292B2D' : 'none', pick: () => set({ nwCat: s.nwCat === k ? null : k, nwFace: null }) })),
+      save: () => set({ nw: false, screen: 'board', cat: s.nwCat && cats[s.nwCat].custom ? s.nwCat : 'tout', near: false, searching: false, q: '', nwCat: null, nwName: '', added: s.added.concat([{ id: nid, n: s.nwName || '12 rue Pasteur', c: s.nwCat, ill: nf === 'plan' ? null : nf, plan: nf === 'plan', when: 'À l’instant', r: 1.1, d: 5, x: 206, y: 388, ad: '12 rue Pasteur, Asnières', tx: '' }]) }) };
+
+    const lc2 = COLORS[s.nlColor];
+    const nlId = 'l' + (s.lists.length + 1);
+    const nlPic = (f) => f === 'plan' ? lc2.plan : f === 'oiseau' ? BIRDS[s.nlColor][0] : ILL[f].src;
+    const nl = { bg: lc2.bg, ink: lc2.ink, src: nlPic(s.nlFace), plan: s.nlFace === 'plan', title: s.nlName || 'Ma Pinlist', name: s.nlName, onName: (e) => set({ nlName: e.target.value }), vis: { privee: 'Privée', groupe: 'À plusieurs', publique: 'Publique' }[s.nlVis], toggle: () => set({ nlVis: { privee: 'groupe', groupe: 'publique', publique: 'privee' }[s.nlVis] }),
+      faces: ['oiseau', 'plan'].concat(ALL).map((f) => ({ label: f === 'oiseau' ? 'L’oiseau' : f === 'plan' ? 'Le plan' : ILL[f].label, src: nlPic(f), bg: lc2.bg, on: s.nlFace === f, ring: s.nlFace === f ? '0 0 0 2px #EFF0F6, 0 0 0 4px #292B2D' : 'none', pick: () => set({ nlFace: f }) })),
+      colors: Object.keys(COLORS).map((k) => ({ label: k, bg: COLORS[k].bg, on: s.nlColor === k, ring: s.nlColor === k ? '0 0 0 3px #EFF0F6, 0 0 0 6px #292B2D' : 'none', pick: () => set({ nlColor: k }) })),
+      save: () => { if (this.tabsEl) this.tabsEl.scrollLeft = 0; set({ nl: false, screen: 'board', near: false, cat: nlId, lists: [{ id: nlId, label: s.nlName || 'Ma Pinlist', color: s.nlColor, face: s.nlFace, priv: s.nlVis === 'privee', shared: s.nlVis === 'groupe', members: ['moi'] }].concat(s.lists), nlName: '', nlFace: 'oiseau' }); } };
+
+    const ids = queue.map((t) => t.id);
+    const triCards = todoAll.map((t) => {
+      const i = ids.indexOf(t.id), f = s.filed[t.id], gone = i < 0;
+      const c = f ? cats[f] : TRI;
+      return { name: t.n, when: t.when, bg: f ? c.bg : '#E6E8F1', ink: f ? c.ink : '#292B2D', src: c.plan, fade: f ? c.bg : '#FFFFFF', head: f ? c.ink : '#00983A', beak: f ? c.ink : '#FFDE00',
+        tf: gone ? (f ? 'translate(30px, 260px) rotate(8deg) scale(.5)' : 'translateX(-340px) rotate(-12deg)') : ['none', 'rotate(5deg) translate(10px, 4px)', 'rotate(-5deg) translate(-10px, 8px)'][Math.min(i, 2)], op: gone ? 0 : 1, z: gone ? 9 : 6 - Math.min(i, 5) };
+    });
+    const top = queue[0];
+    const triCats = keys.map((k) => ({ label: cats[k].label, bg: cats[k].bg, ink: cats[k].ink, file: () => top && set({ filed: Object.assign({}, s.filed, { [top.id]: k }) }) }));
+
+    const lf = s.filed.t1;
+    const lc = lf ? cats[lf] : TRI;
+    const lk = { bg: lc.bg, ink: lc.ink, src: lc.plan, title: lf ? 'Rangé dans ' + lc.label : 'C’est pinné', btn: s.lock ? '#FFDE00' : 'rgba(41,43,45,0.62)', btnInk: s.lock ? '#292B2D' : '#FFFFFF' };
+    const lockCats = keys.map((k) => ({ label: cats[k].label, bg: cats[k].bg, file: () => set({ filed: Object.assign({}, s.filed, { t1: k }) }) }));
+
+    const has = (id) => ['premier', 'pret', 'range'].concat(s.got).includes(id);
+    const badges = BADGES.map((g) => ({ name: g.name, src: has(g.id) ? g.src : g.off, color: has(g.id) ? '#292B2D' : '#5D6068', weight: has(g.id) ? 600 : 400, open: () => set({ badge: g.id, fresh: false }) }));
+    const nx = BADGES.find((g) => !has(g.id)) || BADGES[0];
+    const nextBadge = { name: nx.name, how: nx.how, src: has(nx.id) ? nx.src : nx.off, over: 'Prochain badge', open: () => set({ badge: nx.id, fresh: false }) };
+    const bg = BADGES.find((g) => g.id === s.badge);
+    const bd = bg ? { name: bg.name, how: bg.how, src: has(bg.id) ? bg.src : bg.off, bg: has(bg.id) ? bg.bg : '#EFF0F6', ink: has(bg.id) ? bg.ink : '#292B2D', over: s.fresh ? 'Nouveau badge' : has(bg.id) ? 'Badge obtenu' : 'À débloquer', btn: s.fresh ? 'Continuer' : 'Fermer' } : {};
+
+    const rk = inList ? s.cat : null, remOn = !!(rk && s.remind[rk]);
+    const toggleRemind = () => {
+      const on = !remOn, n = inCat.length;
+      set({ remind: Object.assign({}, s.remind, { [rk]: on }), toast: on ? 'Tu seras prévenu en passant à moins de 150 m de ' + (n > 1 ? 'ces ' + n + ' pins.' : 'ce pin.') : 'Plus de rappels pour ' + cc.label + '.' });
+      clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: null }), 3200);
+    };
+    const np = all.find((p) => p.id === 'lucette');
+    const nt = { title: 'Chez Lucette est à 150 m', body: 'Dans ta Pinlist Restos. La table près de la fenêtre, réserver le midi.', src: np.img,
+      open: () => set({ screen: 'board', open: 'lucette', notif: false }), go: () => set({ screen: 'carte', sel: 'lucette', notif: false }), later: () => set({ notif: false }) };
+    const members = cc.members || ['moi'];
+    const byCount = (m) => all.filter((p) => p.c === s.cat && (p.by || 'moi') === m).length;
+    const inv = { title: 'Inviter dans ' + cc.label, sub: members.length + (members.length > 1 ? ' membres' : ' membre') + (s.canAdd ? ' · chacun ajoute ses pins' : ' · seul le créateur ajoute'), label: s.invited ? 'Lien d’invitation copié' : 'Envoyer une invitation',
+      send: () => set({ invited: true }), on: s.canAdd, sw: s.canAdd ? '#00983A' : '#C9CCD8', knob: s.canAdd ? 25 : 3, toggle: () => set({ canAdd: !s.canAdd }),
+      rows: members.map((m, i) => { const k = byCount(m); return { n: PEOPLE[m].n, l: PEOPLE[m].l, bg: PEOPLE[m].bg, ink: PEOPLE[m].ink, me: m === 'moi', line: i < members.length - 1 ? '1px solid #EFF0F6' : '0', role: (m === cc.owner ? 'A créé la liste · ' : '') + (k ? k + (k > 1 ? ' pins ajoutés' : ' pin ajouté') : 'Pas encore de pin') }; }) };
+    const KIND = {
+      lieu: { av: 'P', avBg: '#D9B8F3', handle: 'lapetitefabrique', caption: 'Glaces maison, file d’attente garantie le dimanche. 22 rue de Colombes, Asnières.', post: ILL.glace.src, source: 'Un post partagé', name: 'La Petite Fabrique', ill: 'glace' },
+      video: { av: 'A', avBg: '#DFF37D', handle: 'alpes.en.van', caption: 'Trois jours dans les Alpes, en van. Nouvelle vidéo !', post: ILL.montagne.src, source: 'Une vidéo YouTube', name: 'Trois jours dans les Alpes', ill: 'montagne', origin: 'YouTube', kindLabel: 'Vidéo · pas de lieu', pic: '/_blob/adde461fb3a6ff632d9d2487d4af63fe', picBg: '#D9B8F3' },
+      audio: { av: 'L', avBg: '#4558C8', handle: 'Lou Dalia', caption: 'Soleil d’hiver, le nouveau titre, est sorti.', post: ILL.collines.src, source: 'Un titre Apple Music', name: 'Soleil d’hiver · Lou Dalia', ill: 'collines', origin: 'Apple Music', kindLabel: 'Titre · pas de lieu', pic: '/_blob/eecc5db24cec23ec00371b46b8b4d6d2', picBg: '#EE5E37' }
+    };
+    const kd = KIND[s.imKind], isMedia = s.imKind !== 'lieu';
+    const ip = IMP[s.imPlace], ic = s.imCat ? cats[s.imCat] : { bg: TRI.bg, label: 'À trier', wide: TRI.plan };
+    const imPin = () => isMedia
+      ? { id: 'imp', n: kd.name, c: s.imCat, ill: kd.ill, from: kd.origin, when: 'À l’instant', d: 1e9, x: -1, y: 0, ad: kd.origin, tx: 'Lien enregistré depuis ' + kd.origin + '.' }
+      : { id: 'imp', n: kd.name, c: s.imCat, ill: kd.ill, when: 'À l’instant', d: ip.d, x: ip.x, y: ip.y, ad: ip.ad, tx: 'Depuis un post partagé.' };
+    const newId = 'l' + (s.lists.length + 1);
+    const im = { post: kd.post, av: kd.av, avBg: kd.avBg, handle: kd.handle, caption: kd.caption, source: kd.source,
+      sheet: s.imSheet, ask: !s.imDone, done: s.imDone, head: s.imDone ? 'Épinglé' : 'Ajouter à Pinpin',
+      found: !isMedia && !s.imChoose && !s.imNew, choosing: !isMedia && s.imChoose && !s.imNew, media: isMedia && !s.imNew, creating: s.imNew,
+      ill: kd.pic || '', illBg: kd.picBg || '#FFFFFF', origin: kd.origin || '', kindLabel: kd.kindLabel || '', title: kd.name,
+      bg: ic.bg, map: ic.wide, dotX: ip.dotX, addr: ip.addr, chip: kd.name,
+      saved: s.imCat ? 'Rangé dans ' + ic.label : 'Mis dans « À trier »',
+      doneText: isMedia ? 'Il t’attend sur ton board, avec le lien. Sans lieu, il n’apparaît pas sur la carte.' : 'Il t’attend sur ton board, avec le lien du post.',
+      catHint: !s.imCat ? '· sans choix, il ira dans « À trier »' : isMedia ? '· à toi de choisir' : '· suggérée d’après le type de lieu',
+      places: IMP.map((p, i) => ({ addr: p.addr, bg: i === s.imPlace ? '#EFF0F6' : '#FFFFFF', pick: () => set({ imPlace: i, imChoose: false }) })),
+      change: () => set({ imChoose: true }),
+      cats: keys.map((k) => ({ label: cats[k].label, bg: cats[k].bg, on: s.imCat === k, ring: s.imCat === k ? '0 0 0 3px #EFF0F6, 0 0 0 6px #292B2D' : 'none', pick: () => set({ imCat: s.imCat === k ? null : k }) })),
+      openNew: () => set({ imNew: true, imNewName: '', imNewColor: 'vert' }), cancelNew: () => set({ imNew: false }),
+      newName: s.imNewName, onNewName: (e) => set({ imNewName: e.target.value }),
+      newColors: Object.keys(COLORS).map((k) => ({ label: k, bg: COLORS[k].bg, on: s.imNewColor === k, ring: s.imNewColor === k ? '0 0 0 3px #FFFFFF, 0 0 0 5px #292B2D' : 'none', pick: () => set({ imNewColor: k }) })),
+      createNew: () => set({ imNew: false, imCat: newId, lists: [{ id: newId, label: s.imNewName || 'Ma Pinlist', color: s.imNewColor, face: 'oiseau', priv: true }].concat(s.lists) }),
+      save: () => set({ imDone: true, imNew: false, added: s.added.filter((a) => a.id !== 'imp').concat([imPin()]) }),
+      close: () => set({ imSheet: false, imDone: false }), reopen: () => set({ imSheet: true, imDone: false }),
+      open: () => set({ screen: 'board', cat: s.imCat || 'tout', near: false, imSheet: false, imDone: false }) };
+
+    const AN = 4, last = s.aideStep >= AN - 1;
+    const aideGo = (n) => { if (this.aideEl) this.aideEl.scrollTo({ left: n * 390, behavior: 'smooth' }); set({ aideStep: n }); };
+    const aideClose = () => set(s.aideFrom === 'profil' ? { aide: false } : { aide: false, screen: 'board' });
+    const aide = { skipLabel: s.aideFrom === 'profil' ? 'Fermer' : 'Passer', skip: aideClose,
+      btn: last ? (s.aideFrom === 'profil' ? 'Compris' : 'C’est parti') : 'Suivant', btnBg: last ? '#FFDE00' : '#292B2D', btnInk: last ? '#292B2D' : '#FFFFFF',
+      next: () => last ? aideClose() : aideGo(s.aideStep + 1),
+      dots: [0, 1, 2, 3].map((i) => ({ w: i === s.aideStep ? 24 : 8, bg: i === s.aideStep ? '#292B2D' : '#C9CCD8' })) };
+
+    const main = s.screen === 'board' || s.screen === 'carte';
+    return {
+      isLock: s.screen === 'lock', isBoard: s.screen === 'board', isCarte: s.screen === 'carte', isTri: s.screen === 'trier', isMain: main, isNew: !!s.nw && main, hasOpen: !!op,
+      boardH: boardH, cards: cards, heads: heads, banner: banner, tabs: tabs, mapPins: mapPins, strip: strip, o: o, nw: nw,
+      triCards: triCards, triCats: triCats, triLeft: queue.length > 0, triDone: queue.length === 0, triEnd: todo.length ? 'Le reste attendra' : 'Tout est rangé', triTitle: queue.length ? 'À trier' : '',
+      triSkip: () => top && set({ skipped: s.skipped.concat([top.id]) }),
+      lk: lk, lockCats: lockCats, lockShown: s.lock > 0, lockAsk: !lf,
+      lockPin: () => set({ lock: 1, t1: true }), lockNear: () => set({ screen: 'board', near: true }),
+      goBoard: () => set({ screen: 'board', open: null }), goCarte: () => set({ screen: 'carte' }), goPin: () => set({ screen: 'carte', sel: s.open, open: null }),
+      toggleView: () => set({ screen: s.screen === 'board' ? 'carte' : 'board' }), viewLabel: s.screen === 'board' ? 'Voir la carte' : 'Voir le board',
+      near: s.near, toggleNear: () => set(s.screen === 'carte' ? { screen: 'board', near: true } : { near: !s.near }), nearBg: s.near && s.screen === 'board' ? '#292B2D' : '#FFFFFF', nearInk: s.near && s.screen === 'board' ? '#FFFFFF' : '#292B2D',
+      searching: s.searching, notSearching: !s.searching, q: s.q, openSearch: () => set({ searching: true }), closeSearch: () => set({ searching: false, q: '' }), onSearch: (e) => set({ q: e.target.value }),
+      openNew: () => set({ nw: true, nwCat: inList ? s.cat : null, nwName: '', nwFace: null }), closeNew: () => set({ nw: false }),
+      closeOpen: () => set({ open: null }), flip: () => set({ back: !s.back }), share: () => set(has('passeur') ? { shared: true } : { shared: true, got: s.got.concat(['passeur']), badge: 'passeur', fresh: true }),
+      isProfil: s.screen === 'profil', goProfil: () => set({ screen: 'profil' }), badges: badges, nextBadge: nextBadge, hasBadge: !!bg, bd: bd, closeBadge: () => set({ badge: null, fresh: false }),
+      tabsRef: (el) => { this.tabsEl = el; },
+      isList: !!s.nl && main, nl: nl, openList: () => set({ nl: true, nlName: '', nlFace: 'oiseau', nlVis: 'privee' }), closeList: () => set({ nl: false }), empty: empty, emptySrc: empty ? (cc.face === 'plan' ? cc.wide : pic(cc.face, s.cat, 'n').src) : '',
+      remindOn: remOn, remindBg: remOn ? '#FFDE00' : '#FFFFFF', toggleRemind: toggleRemind, hasToast: !!s.toast && main, toast: s.toast,
+      hasNotif: s.notif && s.screen === 'lock', nt: nt, isImport: s.screen === 'import', im: im,
+      isInvite: !!s.inv && main && inList, inv: inv, openInvite: () => set({ inv: true }), closeInvite: () => set({ inv: false }),
+      isAide: !!s.aide, aide: aide, openAide: () => set({ aide: true, aideFrom: 'profil', aideStep: 0, aideOpen: s.aideOpen + 1 }),
+      aideRef: (el) => { this.aideEl = el; if (el && this.aideAt !== s.aideOpen) { this.aideAt = s.aideOpen; el.scrollLeft = s.aideStep * 390; } },
+      aideScroll: (e) => { const n = Math.round(e.target.scrollLeft / 390); if (n !== s.aideStep) set({ aideStep: n }); },
+      picking: s.pick, notPicking: !s.pick, openPick: () => set({ pick: true, back: false }), closePick: () => set({ pick: false }), shareLabel: s.shared ? 'Lien copié' : 'Partager'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -333,6 +333,8 @@ final class CloudSharing: ObservableObject {
         record["placeKind"] = pin.placeKind as CKRecordValue?
         record["imageChoice"] = pin.imageChoiceRaw as CKRecordValue?
         record["sourceURL"] = pin.sourceURL as CKRecordValue?
+        record["mediaKind"] = pin.mediaKindRaw as CKRecordValue?
+        record["hasLocation"] = (pin.hasLocation ? 1 : 0) as CKRecordValue
         record["tags"] = pin.tags.isEmpty ? nil : pin.tags as NSArray
         record["createdAt"] = pin.createdAt as CKRecordValue
         let authorID = pin.authorID ?? Self.myUserID
@@ -415,6 +417,8 @@ final class CloudSharing: ObservableObject {
             pin.placeKind = record["placeKind"] as? String
             pin.imageChoiceRaw = record["imageChoice"] as? String
             pin.sourceURL = record["sourceURL"] as? String
+            pin.mediaKindRaw = record["mediaKind"] as? String
+            pin.hasLocation = (record["hasLocation"] as? Int).map { $0 != 0 } ?? true
             pin.tags = record["tags"] as? [String] ?? []
             pin.createdAt = record["createdAt"] as? Date ?? pin.createdAt
             let author = record["authorID"] as? String
@@ -526,6 +530,7 @@ final class CloudSharing: ObservableObject {
     private func fingerprint(_ pin: Pin) -> Int {
         Self.stableHash([pin.title, pin.note, "\(pin.latitude)", "\(pin.longitude)", pin.address ?? "",
                          pin.placeKind ?? "", pin.imageChoiceRaw ?? "", pin.sourceURL ?? "",
+                         pin.mediaKindRaw ?? "", pin.hasLocation ? "" : "sans-lieu",
                          pin.tags.joined(separator: ","), "\(pin.photoData?.count ?? 0)",
                          pin.category?.id.uuidString ?? ""])
     }

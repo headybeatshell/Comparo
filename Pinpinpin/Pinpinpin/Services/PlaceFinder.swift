@@ -183,6 +183,54 @@ enum PlaceFinder {
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
 
+    // MARK: - Lien vidéo ou audio
+
+    /// Titre, auteur et image d'un lien vidéo ou audio. Aucune recherche de lieu.
+    struct MediaPreview {
+        var title: String?
+        var author: String?
+        var imageURL: URL?
+    }
+
+    /// Service oEmbed de l'origine quand il existe (titre et auteur fiables), sinon les balises de la page.
+    static func mediaPreview(of url: URL) async -> MediaPreview {
+        var preview = MediaPreview()
+        let link = await resolveRedirects(url)
+        let host = link.host()?.lowercased() ?? ""
+        let services: [(host: String, endpoint: String)] = [
+            ("youtube.com", "https://www.youtube.com/oembed?format=json"),
+            ("youtu.be", "https://www.youtube.com/oembed?format=json"),
+            ("vimeo.com", "https://vimeo.com/api/oembed.json"),
+            ("dailymotion.com", "https://www.dailymotion.com/services/oembed?format=json"),
+            ("spotify.com", "https://open.spotify.com/oembed"),
+            ("soundcloud.com", "https://soundcloud.com/oembed?format=json"),
+        ]
+        if let service = services.first(where: { host == $0.host || host.hasSuffix("." + $0.host) }),
+           var components = URLComponents(string: service.endpoint) {
+            components.queryItems = (components.queryItems ?? []) + [URLQueryItem(name: "url", value: link.absoluteString)]
+            if let endpoint = components.url,
+               let reply = try? await session.data(from: endpoint),
+               let json = try? JSONSerialization.jsonObject(with: reply.0) as? [String: Any] {
+                preview.title = (json["title"] as? String)?.nilIfEmpty
+                preview.author = (json["author_name"] as? String)?.nilIfEmpty
+                preview.imageURL = (json["thumbnail_url"] as? String).flatMap(URL.init(string:))
+            }
+        }
+        if preview.title == nil || preview.imageURL == nil {
+            var request = URLRequest(url: link, timeoutInterval: 8)
+            request.setValue("fr-FR,fr;q=0.9,en;q=0.5", forHTTPHeaderField: "Accept-Language")
+            if let reply = try? await session.data(for: request),
+               let html = String(data: reply.0.prefix(2_000_000), encoding: .utf8) {
+                if preview.title == nil { preview.title = meta("og:title", in: html) ?? meta("twitter:title", in: html) }
+                if preview.imageURL == nil { preview.imageURL = meta("og:image", in: html).flatMap(URL.init(string:)) }
+            }
+        }
+        if preview.title == nil, let metadata = try? await LPMetadataProvider().startFetchingMetadata(for: link) {
+            preview.title = metadata.title?.nilIfEmpty
+        }
+        return preview
+    }
+
     // MARK: - Aperçu du lien
 
     private struct Preview {
@@ -501,7 +549,9 @@ enum PlaceFinder {
     /// Suit les redirections (liens courts maps.app.goo.gl, vm.tiktok.com…), et la page de consentement de Google.
     private static func resolveRedirects(_ url: URL) async -> URL {
         let host = url.host()?.lowercased() ?? ""
-        let short = ["goo.gl", "maps.app.goo.gl", "g.co", "vm.tiktok.com", "vt.tiktok.com", "maps.apple", "apple.co"]
+        let short = ["goo.gl", "maps.app.goo.gl", "g.co", "vm.tiktok.com", "vt.tiktok.com", "maps.apple", "apple.co",
+                     // Liens courts des apps de musique et de vidéo.
+                     "spotify.link", "deezer.page.link", "link.deezer.com", "on.soundcloud.com", "snd.sc", "dai.ly"]
         // Liens de partage qui redirigent vers le post (instagram.com/share/…, tiktok.com/t/…).
         let sharePath = (host.hasSuffix("instagram.com") && url.path().hasPrefix("/share/"))
             || (host.hasSuffix("tiktok.com") && url.path().hasPrefix("/t/"))

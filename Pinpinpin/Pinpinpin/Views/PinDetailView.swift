@@ -19,6 +19,7 @@ struct PinDetailView: View {
     /// 0 : l'image ; 180 : le plan.
     @State private var flipAngle: Double = 0
     @State private var confirmDelete = false
+    @State private var addingPlace = false
 
     private let cardHeight: CGFloat = 460
 
@@ -51,6 +52,13 @@ struct PinDetailView: View {
         .onAppear { navigation.hideTabBar() }
         .onDisappear { navigation.showTabBar() }
         .task { location.start() }
+        .sheet(isPresented: $addingPlace) {
+            AddPlaceSheet(pin: pin) {
+                try? context.save()
+                Task { await ProximityReminders.shared.refresh() }
+            }
+            .presentationDetents([.large])
+        }
         .confirmationDialog("Supprimer ce pin ?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Supprimer", role: .destructive) {
                 context.delete(pin)
@@ -64,14 +72,18 @@ struct PinDetailView: View {
 
     private var flipCard: some View {
         ZStack {
+            // Sans lieu (vidéo, titre) : pas de plan au dos.
             PinImageCard(pin: pin, height: cardHeight,
-                         trailingTitle: "Le plan", onTrailing: { flip(toPlan: true) })
+                         trailingTitle: pin.hasLocation ? "Le plan" : nil,
+                         onTrailing: pin.hasLocation ? flipToPlan : nil)
                 .modifier(FlipSide(angle: flipAngle, isBack: false, reduceMotion: reduceMotion))
                 .accessibilityHidden(showsPlan)
 
-            planSide
-                .modifier(FlipSide(angle: flipAngle, isBack: true, reduceMotion: reduceMotion))
-                .accessibilityHidden(!showsPlan)
+            if pin.hasLocation {
+                planSide
+                    .modifier(FlipSide(angle: flipAngle, isBack: true, reduceMotion: reduceMotion))
+                    .accessibilityHidden(!showsPlan)
+            }
         }
         .frame(height: cardHeight)
         .overlay(alignment: .topTrailing) {
@@ -106,6 +118,8 @@ struct PinDetailView: View {
         .accessibilityLabel("Plan")
     }
 
+    private func flipToPlan() { flip(toPlan: true) }
+
     private func flip(toPlan: Bool) {
         let target: Double = toPlan ? 180 : 0
         if reduceMotion {
@@ -123,7 +137,7 @@ struct PinDetailView: View {
         let apps = ["instagram": "Instagram", "tiktok": "TikTok", "youtube": "YouTube", "youtu.be": "YouTube",
                     "facebook": "Facebook", "threads": "Threads", "pinterest": "Pinterest", "x.com": "X",
                     "twitter": "X", "google": "Google Maps", "goo.gl": "Google Maps", "apple": "Plans"]
-        let app = apps.first { host.contains($0.key) }?.value ?? host.replacingOccurrences(of: "www.", with: "")
+        let app = MediaLink.classify(url)?.origin ?? apps.first { host.contains($0.key) }?.value ?? host.replacingOccurrences(of: "www.", with: "")
         return (url, app)
     }
 
@@ -146,6 +160,20 @@ struct PinDetailView: View {
                 }
             }
 
+            if !pin.hasLocation {
+                Button {
+                    addingPlace = true
+                } label: {
+                    Label("Ajouter un lieu", systemImage: "mappin.and.ellipse")
+                        .pinFont(.bodyStrong)
+                        .foregroundStyle(.ink)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 44)
+                        .background(Color.card, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 if let address = pin.address {
                     Text(address)
@@ -157,7 +185,8 @@ struct PinDetailView: View {
                     .pinFont(.boardBody)
                     .foregroundStyle(.ink)
                     .lineLimit(1...10)
-                if let link = sourceLink {
+                // Pin sans lieu : le lien s'ouvre par le bouton du bas.
+                if pin.hasLocation, let link = sourceLink {
                     Button {
                         openURL(link.url)
                     } label: {
@@ -190,6 +219,7 @@ struct PinDetailView: View {
 
     /// « 120 m · 2 min à pied » (marche à 80 m par minute).
     private var distanceText: String? {
+        if let origin = pin.originText { return "\(origin) · pas de lieu" }
         guard let meters = location.distance(to: pin),
               let text = DistanceText.from(location.location, to: pin) else { return nil }
         let minutes = max(1, Int((meters / 80).rounded(.up)))
@@ -240,10 +270,15 @@ struct PinDetailView: View {
     private var bottomBar: some View {
         HStack(spacing: Spacing.m) {
             Button {
-                // Même itinéraire qu'avant : Plans, à partir de la position actuelle.
-                openURL(pin.directionsURL)
+                if !pin.hasLocation, let link = sourceLink {
+                    // Pin sans lieu : la vidéo ou le titre, dans son app.
+                    openURL(link.url)
+                } else {
+                    // Même itinéraire qu'avant : Plans, à partir de la position actuelle.
+                    openURL(pin.directionsURL)
+                }
             } label: {
-                Text("Y aller")
+                Text(pin.hasLocation ? "Y aller" : "Ouvrir le lien")
                     .pinFont(.bodyStrong)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -257,11 +292,18 @@ struct PinDetailView: View {
                           preview: SharePreview(pin.displayTitle)) {
                     Label("À un Pinpal", systemImage: "person.badge.plus")
                 }
-                ShareLink(item: SharedLink(url: pin.appleMapsURL),
-                          subject: Text(pin.displayTitle),
-                          message: Text("📍 \(pin.displayTitle)"),
-                          preview: SharePreview(pin.displayTitle)) {
-                    Label("Lien Plans", systemImage: "link")
+                if pin.hasLocation {
+                    ShareLink(item: SharedLink(url: pin.appleMapsURL),
+                              subject: Text(pin.displayTitle),
+                              message: Text("📍 \(pin.displayTitle)"),
+                              preview: SharePreview(pin.displayTitle)) {
+                        Label("Lien Plans", systemImage: "link")
+                    }
+                } else if let link = sourceLink {
+                    ShareLink(item: link.url, subject: Text(pin.displayTitle),
+                              preview: SharePreview(pin.displayTitle)) {
+                        Label("Le lien \(link.app)", systemImage: "link")
+                    }
                 }
             } label: {
                 Text("Partager")

@@ -5,6 +5,8 @@ import Foundation
 /// - L'app écrit la liste de ses Pinlists (`PinlistSnapshot`) : l'extension les propose.
 /// - L'extension dépose chaque pin dans la boîte d'arrivée (`ShareInbox`) : l'app l'ajoute
 ///   à sa base à la prochaine ouverture. L'extension ne touche jamais la base elle-même.
+/// - Une Pinlist créée depuis la feuille est déposée de la même façon (`InboxPinlist`), dans
+///   `Inbox/Pinlists/` : l'app la crée, avec le même identifiant, avant d'ajouter les pins.
 enum ShareGroup {
     static let id: String? = Bundle.main.object(forInfoDictionaryKey: "PinpinAppGroup") as? String
 
@@ -84,6 +86,20 @@ struct InboxItem: Codable, Identifiable {
     var createdAt: Date
     /// Une image (photo du post) accompagne le pin : `<id>.jpg` dans la boîte.
     var hasImage: Bool
+    /// Lien vidéo ou audio (« video », « audio ») : pin sans lieu. Absent des pins d'avant.
+    var mediaKind: String?
+}
+
+/// Une Pinlist créée depuis la feuille « Ajouter à Pinpin », en attente d'être créée par l'app.
+struct InboxPinlist: Codable, Identifiable {
+    let id: UUID
+    var name: String
+    var colorHex: String
+    var createdAt: Date
+
+    var item: PinlistSnapshot.Item {
+        PinlistSnapshot.Item(id: id, name: name, colorHex: colorHex, originKey: nil)
+    }
 }
 
 enum ShareInbox {
@@ -115,6 +131,37 @@ enum ShareInbox {
         return files.filter { $0.pathExtension == "json" }
             .compactMap { try? JSONDecoder().decode(InboxItem.self, from: Data(contentsOf: $0)) }
             .sorted { $0.createdAt < $1.createdAt }
+    }
+
+    // MARK: Pinlists créées dans la feuille
+
+    private static var pinlistFolder: URL? {
+        guard let folder else { return nil }
+        let pinlists = folder.appending(path: "Pinlists", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: pinlists, withIntermediateDirectories: true)
+        return pinlists
+    }
+
+    @discardableResult
+    static func drop(_ pinlist: InboxPinlist) -> Bool {
+        guard let folder = pinlistFolder, let data = try? JSONEncoder().encode(pinlist) else { return false }
+        return (try? data.write(to: folder.appending(path: "\(pinlist.id.uuidString).json"), options: .atomic)) != nil
+    }
+
+    /// Les Pinlists en attente, de la plus récente à la plus ancienne.
+    static func pendingPinlists() -> [InboxPinlist] {
+        guard let folder = pinlistFolder,
+              let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        else { return [] }
+        return files.filter { $0.pathExtension == "json" }
+            .compactMap { try? JSONDecoder().decode(InboxPinlist.self, from: Data(contentsOf: $0)) }
+            .sorted { $0.createdAt > $1.createdAt }
+    }
+
+    /// À appeler une fois la Pinlist enregistrée dans la base.
+    static func remove(_ pinlist: InboxPinlist) {
+        guard let folder = pinlistFolder else { return }
+        try? FileManager.default.removeItem(at: folder.appending(path: "\(pinlist.id.uuidString).json"))
     }
 
     static func image(for item: InboxItem) -> Data? {

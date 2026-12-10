@@ -98,6 +98,7 @@ struct QuickPinView: View {
         case .plan: return .plan
         case .bird: return .bird
         case .illustration(let id): return .illustration(id)
+        case .media: return .photo
         }
     }
 
@@ -410,7 +411,7 @@ struct QuickPinView: View {
     /// Le pin existant le plus proche, s'il est à moins de `duplicateRadius`.
     private func nearbyDuplicate(of location: CLLocation) -> DuplicateInfo? {
         var best: (pin: Pin, distance: CLLocationDistance)?
-        for pin in existingPins {
+        for pin in existingPins where pin.hasLocation {
             let distance = location.distance(from: CLLocation(latitude: pin.latitude, longitude: pin.longitude))
             guard distance <= duplicateRadius else { continue }
             if best == nil || distance < best!.distance {

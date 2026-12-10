@@ -71,6 +71,11 @@ struct BoardView: View {
         return list
     }
 
+    /// Les pins qui ont un lieu : la carte et « Près de moi » laissent de côté vidéos et titres.
+    private var placedPins: [Pin] {
+        visiblePins.filter(\.hasLocation)
+    }
+
     // MARK: Vue
 
     var body: some View {
@@ -79,7 +84,7 @@ struct BoardView: View {
                 if showsMap {
                     VStack(alignment: .leading, spacing: 0) {
                         topBar
-                        BoardMapView(pins: visiblePins, location: location.location,
+                        BoardMapView(pins: placedPins, location: location.location,
                                      recenterRequest: recenterRequest, focusPinID: mapFocusID) { pin in
                             path.append(.pin(pin))
                         }
@@ -272,7 +277,7 @@ struct BoardView: View {
                 if visiblePins.isEmpty {
                     emptyPinlist(category)
                 } else {
-                    PinlistBanner(category: category, pins: visiblePins) {
+                    PinlistBanner(category: category, pins: placedPins) {
                         navigation.showOnMap(category)
                     }
                     pinlistBar(category)
@@ -294,7 +299,7 @@ struct BoardView: View {
                 NearMeLocationOff(onOpenSettings: openSettings, onBack: { setNearMe(false) })
                     .transition(.opacity)
             } else if let here = location.location {
-                NearMeBoard(pins: visiblePins, location: here) { pin in
+                NearMeBoard(pins: placedPins, location: here) { pin in
                     path.append(.pin(pin))
                 }
             } else {

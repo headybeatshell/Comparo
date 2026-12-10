@@ -37,6 +37,8 @@ targets:
     sources:
       - path: Pinpinpin
       - path: Shared
+      # Illustrations vidéo et audio, partagées avec l'extension « Ajouter à Pinpin ».
+      - path: SharedAssets
     dependencies:
       - target: PinpinpinWidget
       - target: PinpinpinShare
@@ -116,6 +118,8 @@ targets:
     sources:
       - path: PinpinpinShare
       - path: Shared/ShareInbox.swift
+      - path: Shared/LinkKind.swift
+      - path: SharedAssets
       - path: Shared/BrandPin.swift
       - path: Pinpinpin/Design/Theme.swift
       - path: Pinpinpin/Design/BasicComponents.swift

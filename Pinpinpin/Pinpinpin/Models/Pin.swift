@@ -30,6 +30,11 @@ final class Pin {
     /// `nil` : moi (mes pins, et ceux d'avant le partage de la Pinlist).
     var authorID: String?
     var authorName: String?
+    /// Lien vidéo ou audio (« video », « audio ») ajouté par « Ajouter à Pinpin ». `nil` : un lieu.
+    var mediaKindRaw: String?
+    /// `false` : pin sans lieu (vidéo, titre…). Il n'est ni sur la carte, ni dans « Près de moi »,
+    /// ni dans les rappels, jusqu'à ce qu'on lui ajoute un lieu.
+    var hasLocation: Bool = true
 
     init(title: String = "",
          note: String = "",
@@ -49,6 +54,17 @@ final class Pin {
     /// Le pin porte-t-il ce tag (sans tenir compte des majuscules ni des accents) ?
     func hasTag(_ tag: String) -> Bool {
         tags.contains { PinTags.same($0, tag) }
+    }
+
+    /// Vidéo ou titre audio, d'après le lien d'où vient le pin.
+    var media: MediaLink? {
+        guard let kind = mediaKindRaw.flatMap(MediaLink.Kind.init(rawValue:)) else { return nil }
+        return MediaLink.classify(sourceURL) ?? MediaLink(kind: kind, origin: kind.label)
+    }
+
+    /// Ce qu'on affiche à la place de la distance pour un pin sans lieu : « YouTube ».
+    var originText: String? {
+        hasLocation ? nil : (media?.origin ?? "Sans lieu")
     }
 
     var coordinate: CLLocationCoordinate2D {

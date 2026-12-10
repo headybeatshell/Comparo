@@ -47,6 +47,8 @@ enum PinImage: Equatable {
     case bird(color: String, pose: String)
     /// Le plan stylisé, dans cette couleur.
     case plan(colorHex: String)
+    /// Le bouton play (vidéo) ou le CD (audio) : pin d'un lien sans image.
+    case media(MediaLink.Kind)
 
     /// Nom de l'image dans le catalogue (`small` : version légère pour la grille).
     func assetName(small: Bool) -> String? {
@@ -54,6 +56,7 @@ enum PinImage: Equatable {
         switch self {
         case .illustration(let id): return "illu-\(id)\(suffix)"
         case .bird(let color, let pose): return "oiseau-\(color)-\(pose)\(suffix)"
+        case .media(let kind): return kind.illustration
         case .photo, .plan: return nil
         }
     }
@@ -188,7 +191,9 @@ extension Pin {
 
     /// Image par défaut : elle suit la Pinlist (si le pin change de Pinlist, elle change aussi).
     var defaultImage: PinImage {
-        Self.defaultImage(category: category, placeKind: placeKind, name: title, id: id)
+        // Vidéo ou titre : le play ou le CD, quelle que soit la Pinlist.
+        if let media { return .media(media.kind) }
+        return Self.defaultImage(category: category, placeKind: placeKind, name: title, id: id)
     }
 
     /// Image par défaut d'un pin, même avant sa création (aperçu de « Nouveau pin »).
@@ -257,6 +262,8 @@ extension Pin {
         case .plan: .plan
         case .bird: .bird
         case .illustration(let id): .illustration(id)
+        // Pas de choix équivalent : rien n'est coché dans la liste.
+        case .media: .photo
         }
     }
 }

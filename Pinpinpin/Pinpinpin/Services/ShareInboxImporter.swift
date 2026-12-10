@@ -9,6 +9,7 @@ enum ShareInboxImporter {
     /// Ajoute les pins en attente. Renvoie les identifiants des pins ajoutés.
     @discardableResult
     static func importPending(into context: ModelContext) -> [UUID] {
+        importPinlists(into: context)
         let items = ShareInbox.pending()
         guard !items.isEmpty else { return [] }
         let categories = (try? context.fetch(FetchDescriptor<PinCategory>())) ?? []
@@ -17,8 +18,12 @@ enum ShareInboxImporter {
         var added: [UUID] = []
         for item in items where !known.contains(item.id) {
             let coordinate: CLLocationCoordinate2D
+            let isMedia = item.mediaKind != nil
             if let latitude = item.latitude, let longitude = item.longitude {
                 coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+            } else if isMedia {
+                // Vidéo ou titre : pas de lieu du tout.
+                coordinate = CLLocationCoordinate2D(latitude: 0, longitude: 0)
             } else {
                 // Lieu non trouvé : le pin attend dans « À trier », là où l'on se trouve.
                 coordinate = CLLocationManager().location?.coordinate
@@ -29,7 +34,10 @@ enum ShareInboxImporter {
             pin.id = item.id
             pin.placeKind = item.placeKind
             pin.sourceURL = item.sourceURL
-            if item.latitude == nil {
+            pin.mediaKindRaw = item.mediaKind
+            if isMedia {
+                pin.hasLocation = item.latitude != nil
+            } else if item.latitude == nil {
                 pin.note = "Lieu non trouvé dans le post : ouvre le lien pour le retrouver."
             }
             if let data = ShareInbox.image(for: item), let image = UIImage(data: data),
@@ -44,6 +52,26 @@ enum ShareInboxImporter {
         guard (try? context.save()) != nil else { return [] }
         for item in items { ShareInbox.remove(item) }
         return added
+    }
+
+    /// Crée les Pinlists ajoutées depuis la feuille, avec le même identifiant (les pins y renvoient).
+    /// Privées, l'oiseau en image par défaut. Retirées de la boîte une fois enregistrées.
+    static func importPinlists(into context: ModelContext) {
+        let pending = ShareInbox.pendingPinlists()
+        guard !pending.isEmpty else { return }
+        let known = Set(((try? context.fetch(FetchDescriptor<PinCategory>())) ?? []).map(\.id))
+        var created = false
+        for pinlist in pending where !known.contains(pinlist.id) {
+            let category = PinCategory(name: pinlist.name, colorHex: pinlist.colorHex)
+            category.id = pinlist.id
+            category.createdAt = pinlist.createdAt
+            category.visibility = .private
+            context.insert(category)
+            created = true
+        }
+        guard (try? context.save()) != nil else { return }
+        if created { BadgeEvent.createdPinlist.record() }
+        for pinlist in pending { ShareInbox.remove(pinlist) }
     }
 
     /// Les Pinlists, pour l'extension : les cinq d'origine dans leur ordre, puis les Pinlists créées.

@@ -187,7 +187,8 @@ struct BoardPinCard: View {
     private var photoPill: some View {
         switch mode {
         case .board:
-            BoardPill(dotHex: pin.colorHex, text: pin.displayTitle)
+            // Pin sans lieu : son origine (« YouTube ») à côté du nom. Rien de plus pour un lieu.
+            BoardPill(dotHex: pin.colorHex, text: pin.displayTitle, detail: pin.originText)
         case .hero:
             BoardPill(dotHex: pin.colorHex, text: pin.displayTitle, detail: distance)
         case .near, .compact:
@@ -208,7 +209,7 @@ struct BoardPinCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 0)
             BoardPill(dotHex: pin.colorHex, text: pin.displayTitle, plain: true,
-                      detail: mode == .board ? nil : distance)
+                      detail: mode == .board ? pin.originText : distance)
         }
         .padding(16)
         .frame(minHeight: 160)
@@ -267,7 +268,7 @@ struct PinImageView: View {
             } else {
                 FullPhoto(pin: pin)
             }
-        case .illustration, .bird, .plan:
+        case .illustration, .bird, .plan, .media:
             ImageArt(image: image, seed: pin.id.stableSeed, small: small)
         }
     }
@@ -281,7 +282,7 @@ struct ImageArt: View {
 
     var body: some View {
         switch image {
-        case .illustration, .bird:
+        case .illustration, .bird, .media:
             if let name = image.assetName(small: small) {
                 Image(name)
                     .resizable()
@@ -463,8 +464,10 @@ final class BoardLocation: NSObject, ObservableObject, CLLocationManagerDelegate
         if status == .notDetermined { manager.requestWhenInUseAuthorization() }
     }
 
+    /// `nil` sans position, ou pour un pin sans lieu.
     func distance(to pin: Pin) -> CLLocationDistance? {
-        location?.distance(from: CLLocation(latitude: pin.latitude, longitude: pin.longitude))
+        guard pin.hasLocation else { return nil }
+        return location?.distance(from: CLLocation(latitude: pin.latitude, longitude: pin.longitude))
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
