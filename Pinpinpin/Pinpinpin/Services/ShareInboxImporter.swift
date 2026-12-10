@@ -50,7 +50,7 @@ enum ShareInboxImporter {
     static func savePinlists(_ categories: [PinCategory]) {
         let originals = categories.filter { $0.originKey != nil }
             .sorted { (DefaultCategories.order(of: $0.originKey) ?? 0) < (DefaultCategories.order(of: $1.originKey) ?? 0) }
-        let created = categories.filter { $0.originKey == nil }.sorted { $0.createdAt > $1.createdAt }
+        let created = categories.filter { $0.originKey == nil && $0.canAddPins }.sorted { $0.createdAt > $1.createdAt }
         PinlistSnapshot(
             items: (originals + created).map {
                 PinlistSnapshot.Item(id: $0.id, name: $0.name, colorHex: $0.colorHex, originKey: $0.originKey)

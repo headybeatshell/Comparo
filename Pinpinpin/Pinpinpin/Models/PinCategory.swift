@@ -18,6 +18,14 @@ final class PinCategory {
     var originKey: String?
     /// Image par défaut des pins d'une Pinlist créée (voir `PinImageChoice`). `nil` : l'oiseau.
     var defaultImageRaw: String?
+    /// Pinlist à plusieurs : la zone iCloud qui la porte (« pinlist-<id> ») et son propriétaire
+    /// (`CKCurrentUserDefaultName` quand c'est moi). `nil` : Pinlist sur cet iPhone seulement.
+    var cloudZoneName: String?
+    var cloudZoneOwner: String?
+    /// Pinlist à plusieurs : chacun peut ajouter des pins (sinon, seul le créateur).
+    var everyoneCanAdd: Bool = true
+    /// Pinlist à plusieurs : les membres (`PinlistMember`, en JSON), gardés pour l'affichage hors ligne.
+    var membersData: Data?
 
     /// Supprimer une Pinlist ne supprime pas ses pins (ils passent dans « À trier »).
     @Relationship(deleteRule: .nullify, inverse: \Pin.category)
@@ -67,7 +75,7 @@ enum PinlistVisibility: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .private: "Privée"
-        case .shared: "Partagée"
+        case .shared: "À plusieurs"
         case .public: "Publique"
         }
     }
@@ -75,7 +83,7 @@ enum PinlistVisibility: String, CaseIterable, Identifiable {
     var help: String {
         switch self {
         case .private: "Visible par vous seul."
-        case .shared: "Visible par les Pinpals avec qui vous la partagez."
+        case .shared: "Les personnes invitées la voient et y ajoutent leurs pins."
         case .public: "Visible par tous : d'autres pourront la suivre."
         }
     }

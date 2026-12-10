@@ -26,6 +26,10 @@ final class Pin {
     var placeKind: String?
     /// Lien du post d'où vient le pin (Instagram, TikTok…), ajouté par « Ajouter à Pinpin ».
     var sourceURL: String?
+    /// Pinlist à plusieurs : qui a ajouté le pin (identifiant iCloud et prénom).
+    /// `nil` : moi (mes pins, et ceux d'avant le partage de la Pinlist).
+    var authorID: String?
+    var authorName: String?
 
     init(title: String = "",
          note: String = "",

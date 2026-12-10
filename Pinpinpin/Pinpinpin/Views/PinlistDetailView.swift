@@ -207,6 +207,7 @@ struct PinlistDetailView: View {
     private func deleteCategory(includingPins: Bool) {
         guard let category else { return }
         if includingPins { pins.forEach { context.delete($0) } }
+        CloudSharing.shared.deleted(zoneName: category.cloudZoneName, owner: category.cloudZoneOwner)
         context.delete(category)
         try? context.save()
         dismiss()

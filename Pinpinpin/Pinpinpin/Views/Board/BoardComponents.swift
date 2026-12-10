@@ -149,6 +149,13 @@ struct BoardPinCard: View {
             case .plan(let hex): planCard(hex)
             }
         }
+        .overlay(alignment: .topLeading) {
+            // Pinlist à plusieurs : l'initiale de la personne qui a ajouté le pin.
+            if let author = pin.author {
+                MemberAvatar(member: author, size: 30, ring: 2)
+                    .padding(10)
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: Board.radius, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: Board.radius, style: .continuous))
         .accessibilityElement(children: .ignore)
@@ -160,6 +167,7 @@ struct BoardPinCard: View {
         var parts = [pin.displayTitle, pin.category?.name ?? "À trier"]
         if let distance { parts.append(distance) }
         if kind == .note { parts.append(pin.note) }
+        if let author = pin.author { parts.append("ajouté par \(author.name)") }
         return parts.joined(separator: ", ")
     }
 
@@ -191,6 +199,8 @@ struct BoardPinCard: View {
 
     private var noteCard: some View {
         VStack(alignment: .leading, spacing: Spacing.l) {
+            // Le texte descend sous l'avatar de l'auteur.
+            if pin.author != nil { Color.clear.frame(height: 26) }
             Text(pin.note)
                 .pinFont(.noteCard)
                 .foregroundStyle(.ink)

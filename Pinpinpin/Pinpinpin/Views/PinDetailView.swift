@@ -174,7 +174,7 @@ struct PinDetailView: View {
             TagEditor(tags: $pin.tags, suggestions: PinTags.all(in: allPins))
                 .padding(.top, Spacing.s)
 
-            Text(pin.pinnedOnText)
+            Text([pin.pinnedOnText, pin.author.map { "ajouté par \($0.name)" }].compactMap { $0 }.joined(separator: " · "))
                 .pinFont(.secondary)
                 .foregroundStyle(.muted)
                 .padding(.top, Spacing.s)

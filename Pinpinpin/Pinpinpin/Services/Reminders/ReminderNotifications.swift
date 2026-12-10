@@ -1,3 +1,4 @@
+import CloudKit
 import SwiftUI
 import UIKit
 import UserNotifications
@@ -84,8 +85,26 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         MainActor.assumeIsolated {
             ReminderNotifications.registerCategory()
             ProximityReminders.shared.start()
+            CloudSharing.shared.start()
         }
         return true
+    }
+
+    /// Pinlists à plusieurs : iCloud prévient qu'un membre a changé quelque chose.
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+                     fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+        Task { @MainActor in
+            await CloudSharing.shared.fetchNow()
+            completionHandler(.newData)
+        }
+    }
+
+    /// Une scène dont le délégué reçoit les invitations iCloud (lien de Pinlist touché).
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = PinpinSceneDelegate.self
+        return configuration
     }
 
     /// App ouverte : la notification s'affiche quand même.
@@ -113,5 +132,17 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             }
             completionHandler()
         }
+    }
+}
+
+/// Reçoit les invitations à une Pinlist à plusieurs, app ouverte ou lancée par le lien.
+final class PinpinSceneDelegate: NSObject, UIWindowSceneDelegate {
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        guard let metadata = connectionOptions.cloudKitShareMetadata else { return }
+        Task { @MainActor in await CloudSharing.shared.accept(metadata) }
+    }
+
+    func windowScene(_ windowScene: UIWindowScene, userDidAcceptCloudKitShareWith cloudKitShareMetadata: CKShare.Metadata) {
+        Task { @MainActor in await CloudSharing.shared.accept(cloudKitShareMetadata) }
     }
 }

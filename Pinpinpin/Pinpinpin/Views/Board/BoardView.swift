@@ -37,6 +37,7 @@ struct BoardView: View {
     @State private var showRemindersBlocked = false
     @State private var permission = ReminderPermission()
     @ObservedObject private var router = PinRouter.shared
+    @ObservedObject private var cloud = CloudSharing.shared
 
     // MARK: Données
 
@@ -136,6 +137,17 @@ struct BoardView: View {
         }
         .sheet(item: $editing) { category in
             CategoryEditorView(category: category)
+        }
+        // Pinlist à plusieurs : « Inviter » (bouton, avatars, ou juste après la création).
+        .sheet(isPresented: invitingShown) {
+            if let category = categories.first(where: { $0.id == cloud.invitePinlistID }) {
+                InviteSheet(category: category)
+            }
+        }
+        .alert("Pinlist à plusieurs", isPresented: cloudAlertShown) {
+            Button("OK") {}
+        } message: {
+            Text(cloud.alert ?? "")
         }
         .confirmationDialog("Supprimer « \(deleting?.name ?? "") » ?",
                             isPresented: deleteDialogShown, titleVisibility: .visible,
@@ -340,11 +352,46 @@ struct BoardView: View {
 
     private func pinlistBar(_ category: PinCategory) -> some View {
         HStack {
-            Text("\(countLabel(visiblePins.count, "pin")) · \(category.visibility.label)")
-                .pinFont(.boardBody)
-                .foregroundStyle(.muted)
+            if category.visibility == .shared {
+                // À plusieurs : les membres à la place du nombre de pins ; un toucher ouvre « Inviter ».
+                Button {
+                    cloud.invitePinlistID = category.id
+                } label: {
+                    HStack(spacing: Spacing.s) {
+                        MemberStack(members: category.members)
+                        Text(countLabel(max(category.members.count, 1), "membre"))
+                            .pinFont(.boardBody)
+                            .foregroundStyle(.muted)
+                            .lineLimit(1)
+                    }
+                }
+                .buttonStyle(.plain)
+            } else {
+                Text("\(countLabel(visiblePins.count, "pin")) · \(category.visibility.label)")
+                    .pinFont(.boardBody)
+                    .foregroundStyle(.muted)
+            }
             Spacer()
             reminderBell(category)
+            if category.visibility == .shared {
+                Button {
+                    cloud.invitePinlistID = category.id
+                } label: {
+                    Label("Inviter", systemImage: "person.badge.plus")
+                        .pinFont(.bodyStrong)
+                        .foregroundStyle(.ink)
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: Spacing.tapTarget)
+                        .background(.white, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            } else {
+                shareMenu(category)
+            }
+        }
+    }
+
+    private func shareMenu(_ category: PinCategory) -> some View {
             Menu {
                 ShareLink(item: PinPackageFile(name: category.name,
                                                package: PinPackage(pins: visiblePins, categories: [category])),
@@ -363,7 +410,6 @@ struct BoardView: View {
                     .frame(minHeight: Spacing.tapTarget)
                     .background(.white, in: Capsule())
             }
-        }
     }
 
     private var emptyBoard: some View {
@@ -540,6 +586,15 @@ struct BoardView: View {
         DistanceText.from(location.location, to: pin)
     }
 
+    private var invitingShown: Binding<Bool> {
+        Binding(get: { cloud.invitePinlistID != nil && !showNewPinlist && editing == nil },
+                set: { if !$0 { cloud.invitePinlistID = nil } })
+    }
+
+    private var cloudAlertShown: Binding<Bool> {
+        Binding(get: { cloud.alert != nil }, set: { if !$0 { cloud.alert = nil } })
+    }
+
     private var deleteDialogShown: Binding<Bool> {
         Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })
     }
@@ -549,6 +604,7 @@ struct BoardView: View {
         if selectedCategory?.id == category.id { setFilter(.all) }
         ReminderStore.setEnabled(false, for: category.id)
         remindersOn = ReminderStore.enabledPinlists
+        CloudSharing.shared.deleted(zoneName: category.cloudZoneName, owner: category.cloudZoneOwner)
         context.delete(category)
         try? context.save()
     }

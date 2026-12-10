@@ -152,10 +152,15 @@ struct CategoryEditorView: View {
             .background(.white, in: Capsule())
     }
 
-    /// Privée ou publique, d'un toucher.
+    /// Privée, À plusieurs, Publique : chaque toucher passe au choix suivant.
+    /// Une Pinlist reçue d'un autre membre garde ses réglages (seul son créateur les change).
     private var visibilityButton: some View {
         Button {
-            visibility = visibility == .public ? .private : .public
+            switch visibility {
+            case .private: visibility = .shared
+            case .shared: visibility = .public
+            case .public: visibility = .private
+            }
         } label: {
             Text(visibility.label)
                 .pinFont(.bodyStrong)
@@ -166,6 +171,7 @@ struct CategoryEditorView: View {
                 .background(.white, in: Capsule())
         }
         .buttonStyle(.plain)
+        .disabled(category?.isJoinedPinlist == true)
         .accessibilityLabel("Visibilité : \(visibility.label)")
         .accessibilityHint(visibility.help)
     }
@@ -227,6 +233,7 @@ struct CategoryEditorView: View {
             context.insert(result)
             BadgeEvent.createdPinlist.record()
         }
+        let previous = category?.visibility ?? .private
         result.name = trimmedName
         result.visibility = visibility
         if !isOriginal {
@@ -234,6 +241,8 @@ struct CategoryEditorView: View {
             result.defaultImageRaw = imageChoice == .bird ? nil : imageChoice.raw
         }
         try? context.save()
+        // À plusieurs : la Pinlist part sur iCloud (ou en revient), puis « Inviter » s'ouvre.
+        CloudSharing.shared.visibilityChanged(result, from: previous)
         onSave(result)
         dismiss()
     }
