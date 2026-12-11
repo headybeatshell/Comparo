@@ -586,6 +586,25 @@ final class CloudSharing: ObservableObject {
 }
 
 extension CloudSharing {
+    /// Les erreurs d'iCloud que la personne peut régler elle-même, en clair. `nil` pour les autres.
+    nonisolated static func advice(for error: Error) -> String? {
+        guard var error = error as? CKError else { return nil }
+        if error.code == .partialFailure, let first = error.partialErrorsByItemID?.values.first as? CKError {
+            error = first
+        }
+        switch error.code {
+        case .quotaExceeded:
+            return "Ton stockage iCloud est plein : la Pinlist ne peut pas y être enregistrée. "
+                + "Libère de la place ou augmente ton stockage (Réglages › ton nom › iCloud), puis réessaie."
+        case .notAuthenticated:
+            return CloudSharingError.noAccount.errorDescription
+        case .networkUnavailable, .networkFailure:
+            return "Pas de connexion à Internet. Vérifie ta connexion, puis réessaie."
+        default:
+            return nil
+        }
+    }
+
     /// L'erreur d'iCloud en clair, pour comprendre un échec (« serverRejectedRequest (15) : … »).
     nonisolated static func describe(_ error: Error) -> String {
         guard let error = error as? CKError else { return error.localizedDescription }

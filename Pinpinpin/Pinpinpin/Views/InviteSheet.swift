@@ -107,6 +107,8 @@ struct InviteSheet: View {
         } catch {
             if let known = error as? CloudSharingError {
                 self.error = known.errorDescription
+            } else if let advice = CloudSharing.advice(for: error) {
+                self.error = advice
             } else {
                 // Le détail d'iCloud, en dessous : il dit ce qui bloque.
                 self.error = "Impossible de préparer le lien. Vérifie ta connexion et ton compte iCloud.\n"
