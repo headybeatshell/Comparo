@@ -105,8 +105,14 @@ struct InviteSheet: View {
         do {
             link = try await cloud.inviteURL(for: category)
         } catch {
-            self.error = (error as? LocalizedError)?.errorDescription
-                ?? "Impossible de préparer le lien. Vérifie ta connexion et ton compte iCloud."
+            if let known = error as? CloudSharingError {
+                self.error = known.errorDescription
+            } else {
+                // Le détail d'iCloud, en dessous : il dit ce qui bloque.
+                self.error = "Impossible de préparer le lien. Vérifie ta connexion et ton compte iCloud.\n"
+                    + CloudSharing.describe(error)
+            }
+            print("Pinpin · invitation impossible :", error)
         }
     }
 

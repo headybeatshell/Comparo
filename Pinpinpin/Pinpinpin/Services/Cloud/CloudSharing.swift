@@ -319,7 +319,9 @@ final class CloudSharing: ObservableObject {
         record["symbol"] = category.symbol as CKRecordValue
         record["defaultImage"] = category.defaultImageRaw as CKRecordValue?
         record["everyoneCanAdd"] = (category.everyoneCanAdd ? 1 : 0) as CKRecordValue
-        record["memberOrder"] = category.members.sorted { $0.order < $1.order }.map(\.id) as NSArray
+        // Jamais une liste vide : iCloud ne sait pas en déduire le type du champ.
+        let order = category.members.sorted { $0.order < $1.order }.map(\.id)
+        record["memberOrder"] = order.isEmpty ? nil : order as NSArray
         return record
     }
 
@@ -581,6 +583,19 @@ final class CloudSharing: ObservableObject {
     private func pinKey(_ id: UUID) -> String { "pin:\(id.uuidString)" }
     private func pinKey(_ id: String) -> String { "pin:\(id)" }
     private func listKey(_ id: UUID) -> String { "list:\(id.uuidString)" }
+}
+
+extension CloudSharing {
+    /// L'erreur d'iCloud en clair, pour comprendre un échec (« serverRejectedRequest (15) : … »).
+    nonisolated static func describe(_ error: Error) -> String {
+        guard let error = error as? CKError else { return error.localizedDescription }
+        // Échec partiel : la première erreur d'un enregistrement dit ce qui ne va pas.
+        if error.code == .partialFailure,
+           let first = error.partialErrorsByItemID?.values.first {
+            return describe(first)
+        }
+        return "\(String(describing: error.code)) (\(error.code.rawValue)) : \(error.localizedDescription)"
+    }
 }
 
 enum CloudSharingError: LocalizedError {
