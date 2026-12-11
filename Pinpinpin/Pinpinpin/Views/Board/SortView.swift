@@ -19,7 +19,8 @@ struct SortView: View {
     @State private var filed = 0
 
     private var orderedLists: [PinCategory] {
-        let created = categories.filter { $0.originKey == nil }
+        // Une Pinlist rejointe où seul le créateur ajoute des pins n'est pas proposée.
+        let created = categories.filter { $0.originKey == nil && $0.canAddPins }
         let originals = categories
             .filter { $0.originKey != nil }
             .sorted { (DefaultCategories.order(of: $0.originKey) ?? 0) < (DefaultCategories.order(of: $1.originKey) ?? 0) }

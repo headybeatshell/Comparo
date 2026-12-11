@@ -161,7 +161,9 @@ struct QuickPinView: View {
             locator.start()
             if !didPreselect {
                 didPreselect = true
-                selectedID = preselectedID ?? UUID(uuidString: lastCategoryID)
+                // Une Pinlist où l'on ne peut plus ajouter de pins n'est pas présélectionnée.
+                let wanted = preselectedID ?? UUID(uuidString: lastCategoryID)
+                selectedID = orderedLists.contains { $0.id == wanted } ? wanted : nil
             }
         }
         .onDisappear { locator.stop() }

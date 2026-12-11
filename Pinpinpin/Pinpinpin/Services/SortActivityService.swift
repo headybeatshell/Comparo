@@ -12,7 +12,7 @@ enum SortActivityService {
         UserDefaults.standard.removeObject(forKey: "lockScreenTest.log")
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let lists = (try? context.fetch(FetchDescriptor<PinCategory>())) ?? []
-        let created = lists.filter { $0.originKey == nil }
+        let created = lists.filter { $0.originKey == nil && $0.canAddPins }
         let originals = lists
             .filter { $0.originKey != nil }
             .sorted { (DefaultCategories.order(of: $0.originKey) ?? 0) < (DefaultCategories.order(of: $1.originKey) ?? 0) }

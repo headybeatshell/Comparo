@@ -481,6 +481,21 @@ final class CloudSharing: ObservableObject {
         keepAsPrivate(category)
     }
 
+    /// Un pin refusé par iCloud dans une Pinlist rejointe : seul le créateur peut y ajouter des pins.
+    /// Mon pin repasse dans « À trier » (rien n'est perdu), et on le dit.
+    private func refused(pinID: String) {
+        guard let id = UUID(uuidString: pinID),
+              let pin = try? context.fetch(FetchDescriptor<Pin>(predicate: #Predicate { $0.id == id })).first,
+              pin.authorID == nil, let category = pin.category, category.isJoinedPinlist else { return }
+        applying = true
+        category.everyoneCanAdd = false
+        pin.category = nil
+        try? context.save()
+        applying = false
+        alert = "Dans « \(category.name) », seul le créateur peut maintenant ajouter des pins. "
+            + "« \(pin.displayTitle) » t'attend dans À trier."
+    }
+
     /// Membres d'une Pinlist d'après son partage, dans l'ordre d'arrivée.
     private func updateMembers(of category: PinCategory, from share: CKShare) {
         let previous = category.members
@@ -501,6 +516,10 @@ final class CloudSharing: ObservableObject {
         for index in members.indices { members[index].order = order.firstIndex(of: members[index].id) ?? index }
         applying = true
         category.members = members
+        // Invité : le partage dit si l'on peut encore ajouter des pins (le créateur a pu l'interdire).
+        if category.isJoinedPinlist, let me = share.currentUserParticipant {
+            category.everyoneCanAdd = me.permission == .readWrite
+        }
         try? context.save()
         applying = false
     }
@@ -675,8 +694,10 @@ extension CloudSharing: CKSyncEngineDelegate {
                     store.systemFields[recordKey(id)] = nil
                     retry.append(.saveRecord(id))
                 case .permissionFailure:
-                    // Invité sans droit d'ajout : le pin reste sur cet iPhone.
+                    // Invité sans droit d'ajout (le créateur vient de l'interdire) : iCloud a refusé le pin.
                     store.pinZones[id.recordName] = nil
+                    store.fingerprints[pinKey(id.recordName)] = nil
+                    refused(pinID: id.recordName)
                 default:
                     break
                 }

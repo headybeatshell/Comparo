@@ -229,7 +229,8 @@ struct PinDetailView: View {
     /// Pastille de la Pinlist : un toucher pour changer de Pinlist.
     private var pinlistMenu: some View {
         Menu {
-            ForEach(orderedLists) { category in
+            // Pas de déplacement vers une Pinlist rejointe où seul le créateur ajoute des pins.
+            ForEach(orderedLists.filter { $0.canAddPins || $0.id == pin.category?.id }) { category in
                 Button {
                     pin.category = category
                     try? context.save()
