@@ -24,7 +24,7 @@ Le nom affiché comme vendeur sur l'App Store est votre nom (individuel) ou celu
    - **Plateformes** : iOS
    - **Nom** : Studio Buddy. Le nom doit être unique sur l'App Store. S'il est déjà pris, essayez « Studio Buddy – Mix A/B » ou « Studio Buddy Audio ». Le nom sous l'icône de l'iPhone restera « Studio Buddy ».
    - **Langue principale** : Français
-   - **Identifiant de lot** : celui choisi à l'étape 2 (il apparaît dans la liste une fois l'étape 4 faite, ou ajoutez-le sur https://developer.apple.com/account/resources/identifiers).
+   - **Identifiant de lot** : celui choisi à l'étape 2. Il n'apparaît dans la liste qu'une fois enregistré chez Apple. Pour l'enregistrer : https://developer.apple.com/account/resources/identifiers › **+** › **App IDs** › **App** › Description `Studio Buddy`, **Bundle ID** *Explicit* avec exactement l'identifiant saisi dans Xcode, aucune case à cocher › **Continue** › **Register**. Rechargez ensuite la page d'App Store Connect.
    - **SKU** : `studiobuddy-ios` (référence interne, libre).
    - **Accès utilisateur** : Accès complet.
 
