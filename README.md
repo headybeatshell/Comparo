@@ -89,3 +89,7 @@ Après une modification de `index.html`, régénérez-le avec `python3 tools/bui
 - Les fichiers restent sur votre machine : rien n'est envoyé sur Internet.
 
 Le mixeur du système d'exploitation peut toutefois convertir le signal si la fréquence de la carte son est différente de celle du fichier. Pour une écoute bit-perfect, réglez la sortie audio du système sur la même fréquence que vos fichiers.
+
+## Application iOS
+
+Le dossier `ios-app/` contient l'application iPhone et iPad (Capacitor), prête à ouvrir dans Xcode sur un Mac. Elle ajoute au site le son en mode silencieux, la conservation des bounces de Notes dans l'app et « Ouvrir dans Audio Companion ». Les étapes de compilation, de test et d'envoi sur l'App Store sont dans `ios-app/LISEZMOI-iOS.md`.

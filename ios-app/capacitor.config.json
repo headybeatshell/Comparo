@@ -1,0 +1,12 @@
+{
+  "appId": "app.audiocompanion.ios",
+  "appName": "Audio Companion",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#000000",
+    "scheme": "Audio Companion",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

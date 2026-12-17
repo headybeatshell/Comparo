@@ -540,6 +540,71 @@
 </main>
 
 <!-- Loudness meter (ITU-R BS.1770-4 integrated loudness + 4x oversampled true peak), run in a worker -->
+<script>
+// ---------- iOS app (Capacitor): native audio session, files kept in the app, "Open in" ----------
+(() => {
+  // Safari 16.4+ / iOS app: play as media, so the silent switch does not mute the tools
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  const C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform()) { window.acNative = null; return; }
+  document.documentElement.classList.add('native');
+  const FS = C.registerPlugin('Filesystem');
+  const App = C.registerPlugin('App');
+  const DIR = 'DOCUMENTS';
+  const DATA = 'Notes - projets.json';
+  const safe = s => String(s).replace(/[\\/:*?"<>|]+/g, '_').slice(0, 80);
+  const bouncePath = (id, name) => `Bounces/${id} - ${safe(name)}`;
+  let chain = Promise.resolve();
+
+  const toBase64 = blob => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1] || '');
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(blob);
+  });
+  async function fileFromUri(uri, name, type) {
+    const r = await fetch(C.convertFileSrc(uri));
+    if (!r.ok) throw new Error('read ' + r.status);
+    const blob = await r.blob();
+    return new File([blob], name, { type: type || blob.type || 'audio/wav' });
+  }
+
+  window.acNative = {
+    async readProjects() {
+      try { const r = await FS.readFile({ path: DATA, directory: DIR, encoding: 'utf8' }); return JSON.parse(r.data); }
+      catch { return null; }
+    },
+    writeProjects(list) {
+      const data = JSON.stringify(list);
+      chain = chain.then(() => FS.writeFile({ path: DATA, directory: DIR, data, encoding: 'utf8', recursive: true })).catch(e => console.error(e));
+      return chain;
+    },
+    // Bounce audio is copied into the app (Fichiers > Audio Companion > Bounces), in 3 MB chunks
+    async saveAudio(id, file) {
+      const path = bouncePath(id, file.name);
+      const CH = 3 * 1024 * 1024;
+      await FS.writeFile({ path, directory: DIR, data: await toBase64(file.slice(0, CH)), recursive: true });
+      for (let o = CH; o < file.size; o += CH) await FS.appendFile({ path, directory: DIR, data: await toBase64(file.slice(o, o + CH)) });
+      return path;
+    },
+    async loadAudio(path, name) {
+      const { uri } = await FS.getUri({ path, directory: DIR });
+      return fileFromUri(uri, name);
+    },
+    async deleteAudio(path) { try { await FS.deleteFile({ path, directory: DIR }); } catch {} },
+    // Files opened with "Ouvrir dans Audio Companion": the app copies them to tmp/Incoming
+    onOpenFile(handler) {
+      const take = async url => {
+        if (!url || !url.startsWith('file:')) return;
+        const name = decodeURIComponent(url.split('/').pop() || 'audio');
+        try { handler(await fileFromUri(url, name)); } catch (e) { console.error(e); }
+      };
+      App.addListener('appUrlOpen', e => take(e.url));
+      App.getLaunchUrl().then(r => take(r && r.url)).catch(() => {});
+    },
+  };
+})();
+</script>
 <script type="text/plain" id="meter-src">
 function kCoefs(fs) {
   let f0 = 1681.974450955533, G = 3.999843853973347, Q = 0.7071752369554196;
@@ -927,6 +992,7 @@ onmessage = e => {
 
   async function play() {
     if (!tracks.A && !tracks.B) return;
+    if (ctx) ctx.resume(); // iOS: must run inside the tap, before any await
     await decodeAll();
     await ctx.resume();
     if (pauseOffset >= duration()) pauseOffset = 0;
@@ -1087,7 +1153,11 @@ onmessage = e => {
     else if (key === 'b' || key === '2') setActive('B');
   });
 
-  window.comparo = { load: (k, file) => loadFile(k, file), pause };
+  window.comparo = {
+    load: (k, file) => loadFile(k, file),
+    loadNext: file => loadFile(!tracks.A ? 'A' : !tracks.B ? 'B' : active === 'A' ? 'B' : 'A', file),
+    pause,
+  };
 
   updateUI();
   updateOptions();
@@ -1586,7 +1656,10 @@ onmessage = e => {
   let ready = false, mode = 'local', col = null, readOnly = false;
   const chains = new Map();
   const readLocal = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
-  const writeLocal = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(projects)); } catch {} };
+  const writeLocal = () => {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(projects)); } catch {}
+    if (window.acNative) window.acNative.writeProjects(projects);
+  };
   const setMsg = t => { $('storeMsg').textContent = t || ''; };
 
   function onWriteError(e) {
@@ -1627,6 +1700,15 @@ onmessage = e => {
     if (c && typeof c.use === 'function') {
       try { [db, user] = await Promise.all([c.use('db'), c.use('user')]); } catch {}
       if (user) { try { id = await user.id(); } catch {} }
+    }
+    if (window.acNative) {
+      // iOS app: projects live in a file of the app (visible in Fichiers > Audio Companion)
+      const saved = await window.acNative.readProjects();
+      projects = Array.isArray(saved) ? saved : readLocal();
+      if (!Array.isArray(saved) && projects.length) writeLocal();
+      mode = 'local'; ready = true;
+      $('storeInfo').textContent = 'Projets et bounces enregistrés dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Audio Companion.';
+      render(); return;
     }
     if (!db || !id) {
       projects = readLocal(); mode = 'local'; ready = true;
@@ -1758,10 +1840,12 @@ onmessage = e => {
     setVal($('tlComment'), b.comment || '');
     $('tlComment').disabled = readOnly;
     const has = files.has(b.id);
-    $('attachBtn').hidden = has;
+    const loading = !has && (restoring.has(b.id) || restoreAudio(b));
+    $('attachBtn').hidden = has || loading;
     $('toA').hidden = $('toB').hidden = !has || !window.comparo;
     $('nPlay').disabled = !has;
-    if (!has && !$('tlHint').dataset.keep) $('tlHint').textContent = 'Le fichier audio n’est pas conservé : associez-le à nouveau pour écouter cette version. Vous pouvez quand même placer des notes en cliquant sur la timeline.';
+    if (loading && !$('tlHint').dataset.keep) $('tlHint').textContent = 'Chargement du fichier audio…';
+    else if (!has && !$('tlHint').dataset.keep) $('tlHint').textContent = 'Le fichier audio n’est pas conservé : associez-le à nouveau pour écouter cette version. Vous pouvez quand même placer des notes en cliquant sur la timeline.';
     else if (has && !$('tlHint').dataset.keep) $('tlHint').textContent = '';
     $('noWave').hidden = !!(b.peaks && b.peaks.length);
     $('noteInput').disabled = $('noteForm').querySelector('button').disabled = readOnly;
@@ -1906,15 +1990,40 @@ onmessage = e => {
       curB = b.id; audioFor = null;
       delete $('tlHint').dataset.keep;
       persist(p);
+      keepAudio(p, b, file);
     } catch (e) {
       $('tlHint').textContent = `Impossible de lire ${file.name}. Essayez un fichier WAV, AIFF, FLAC ou MP3.`;
       setTimeout(() => { delete $('tlHint').dataset.keep; }, 4000);
     }
   }
 
+  // iOS app: bounce audio is copied into the app, so it is still there next time
+  async function keepAudio(p, b, file) {
+    const N = window.acNative; if (!N) return;
+    try {
+      const old = b.stored;
+      b.stored = await N.saveAudio(b.id, file);
+      if (old && old !== b.stored) N.deleteAudio(old);
+      persist(p, false);
+    } catch (e) { console.error(e); setMsg('Le fichier audio n’a pas pu être copié dans l’app.'); }
+  }
+  const restoring = new Set();
+  function restoreAudio(b) {
+    const N = window.acNative;
+    if (!N || !b.stored || files.has(b.id) || restoring.has(b.id)) return false;
+    restoring.add(b.id);
+    N.loadAudio(b.stored, b.file).then(f => {
+      files.set(b.id, f);
+      if (audioFor === b.id) audioFor = null;
+    }).catch(e => { console.error(e); b.stored = null; })
+      .finally(() => { restoring.delete(b.id); render(); });
+    return true;
+  }
+
   async function attach(file) {
     const p = cur(), b = curBounce(); if (!b || !file) return;
     files.set(b.id, file); audioFor = null;
+    keepAudio(p, b, file);
     if (!b.peaks || !b.peaks.length || !b.duration) {
       try { const r = await analyze(file); b.peaks = r.peaks; b.duration = Math.round(r.duration * 100) / 100; persist(p, false); return; } catch {}
     }
@@ -1962,11 +2071,12 @@ onmessage = e => {
   }
   armed($('delBounce'), 'Supprimer cette version', 'Confirmer : supprimer la version et ses notes', () => {
     const p = cur(), b = curBounce(); if (!b) return;
+    if (b.stored && window.acNative) window.acNative.deleteAudio(b.stored);
     p.bounces = p.bounces.filter(x => x.id !== b.id); files.delete(b.id); curB = null; stopAudio(); persist(p);
   });
   armed($('delProj'), 'Supprimer le projet', 'Confirmer : supprimer le projet entier', () => {
     const p = cur(); if (!p) return;
-    p.bounces.forEach(b => files.delete(b.id)); curP = null; curB = null; stopAudio(); removeProject(p.id);
+    p.bounces.forEach(b => { files.delete(b.id); if (b.stored && window.acNative) window.acNative.deleteAudio(b.stored); }); curP = null; curB = null; stopAudio(); removeProject(p.id);
   });
 
   // Notes on the timeline: the time is taken when you start typing
@@ -2027,6 +2137,11 @@ onmessage = e => {
       writeLocal(); render();
       setMsg(`${plural(list.length, 'projet')} importé${list.length > 1 ? 's' : ''}.`);
     } catch { setMsg('Ce fichier n’est pas une sauvegarde Comparo Notes.'); }
+  });
+
+  if (window.acNative) window.acNative.onOpenFile(file => {
+    if (document.body.dataset.view === 'notes' && curP) { addBounce(file); return; }
+    if (window.comparo) { location.hash = '#comparo'; window.comparo.loadNext(file); }
   });
 
   window.notesApp = {
