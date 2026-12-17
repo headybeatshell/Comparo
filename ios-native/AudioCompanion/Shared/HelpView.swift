@@ -1,0 +1,101 @@
+import SwiftUI
+
+/// Small "?" button at the top right of every tool.
+struct HelpButton: View {
+    @State private var showing = false
+    var body: some View {
+        Button { showing = true } label: {
+            Text("?")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Color.black)
+                .frame(width: 28, height: 28)
+                .background(Color.white, in: Circle())
+                .frame(width: 44, height: 44)   // comfortable touch target
+                .contentShape(Circle())
+        }
+        .buttonStyle(PressScale())
+        .accessibilityLabel("Aide")
+        .fullScreenCover(isPresented: $showing) { HelpView() }
+    }
+}
+
+/// Full-screen explanation on black.
+struct HelpView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            Color.acBackground.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 36) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        MonoLabel(text: "Audio Companion").foregroundStyle(Color.acMuted)
+                        Text("Trois outils pour écouter, suivre et corriger vos mixes.")
+                            .font(.display(34)).tracking(-1)
+                    }
+                    section(logo: AnyView(ComparoLogo()), title: "Comparo", lines: [
+                        "Choisissez deux fichiers, A et B. Ils démarrent ensemble : basculez de l’un à l’autre pendant la lecture, sans décalage.",
+                        "Chaque piste affiche son volume perçu (LUFS) et son true peak. En jaune : une crête au-dessus de −1 dBTP.",
+                        "« Écouter sur » simule un téléphone, des écouteurs, une voiture ou une enceinte Bluetooth.",
+                        "« Normalisation » fait entendre le volume après Spotify, Apple Music ou YouTube.",
+                    ])
+                    section(logo: AnyView(NotesLogo()), title: "Notes", lines: [
+                        "Un projet par morceau, avec son étape, de l’idée au master.",
+                        "Ajoutez vos bounces : ils sont numérotés V1, V2, V3… et gardés dans l’app.",
+                        "Pendant l’écoute, commencez à écrire : la note se place à l’instant où vous avez commencé. Touchez un repère menthe pour y revenir.",
+                        "« Mettre en A » et « Mettre en B » envoient une version dans Comparo.",
+                    ])
+                    section(logo: AnyView(GhostLogo()), title: "Ghost", lines: [
+                        "Chargez deux stems exportés de la même session, par exemple kick et basse.",
+                        "Ghost montre les fréquences où ils se marchent dessus, et quand.",
+                        "Chaque zone a un conseil d’EQ ou de sidechain. « Écouter » isole la zone pour l’entendre.",
+                    ])
+                    VStack(alignment: .leading, spacing: 10) {
+                        MonoLabel(text: "Bon à savoir", size: 12).foregroundStyle(Color.acMuted)
+                        bullet("Depuis l’app Fichiers, AirDrop ou Mail, « Ouvrir dans Audio Companion » envoie un fichier audio vers l’outil ouvert.")
+                        bullet("Le son est lu sans traitement quand les options sont sur « Studio » et « Aucune ».")
+                        bullet("Tout reste sur l’appareil : rien n’est envoyé sur Internet. Vos projets sont dans Fichiers › Sur mon iPhone › Audio Companion.")
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 72).padding(.bottom, 48)
+                .frame(maxWidth: 640, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollIndicators(.hidden)
+            .foregroundStyle(Color.acInk)
+
+            Button { dismiss() } label: {
+                Text("×").font(.system(size: 26, weight: .light)).foregroundStyle(Color.acInk)
+                    .frame(width: 44, height: 44)
+                    .overlay(Circle().strokeBorder(Color.acLine, lineWidth: 1.5))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .padding(.trailing, 16).padding(.top, 8)
+            .accessibilityLabel("Fermer")
+            .keyboardShortcut(.cancelAction)
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private func section(logo: AnyView, title: String, lines: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                logo
+                Text(title.uppercased()).font(.display(20, .medium))
+            }
+            ForEach(lines, id: \.self) { bullet($0) }
+        }
+        .padding(.top, 24)
+        .overlay(alignment: .top) { Rectangle().fill(Color.acLine).frame(height: 1) }
+    }
+
+    private func bullet(_ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Circle().fill(Color.acMint).frame(width: 6, height: 6).alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+            Text(text).font(.text(17)).foregroundStyle(Color.acInk.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}

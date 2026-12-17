@@ -31,6 +31,8 @@ struct AppHeader: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .trailing) { HelpButton().offset(x: 8) }
 
             HStack(spacing: 8) {
                 ForEach(Tool.allCases) { t in
