@@ -45,7 +45,9 @@ Le chiffrement est déjà déclaré dans l'app (aucun chiffrement propre) : la q
 
 ## 6. Remplir la fiche App Store
 
-Dans l'onglet **Distribution** (ou **App Store**), version 1.0.
+Dans l'onglet **Distribution** (ou **App Store**), page de la version 1.0 (« iOS App 1.0 » dans la colonne de gauche). La catégorie, le classement par âge, la confidentialité et le prix sont sur d'autres pages, listées dans la colonne de gauche sous **Général** : voir plus bas.
+
+**Build** : laissez vide tant qu'Apple n'a pas fini de traiter l'envoi (e-mail reçu, build visible dans TestFlight). Cliquez ensuite sur **Ajouter un build** et choisissez « 1.0 (1) ».
 
 ### Textes
 
@@ -102,14 +104,14 @@ Cette page est dans le dépôt (`legal/index.html`). Elle n'est en ligne que si 
 
 **Copyright** : `2026 Votre nom` (ou le nom de votre société).
 
-### Catégorie et classement
+### Catégorie et classement (colonne de gauche › Général › Informations sur l'app)
 - **Catégorie principale** : Musique. **Secondaire** : Utilitaires.
 - **Classification par âge** : répondez « Non » à toutes les questions, ce qui donne 4+.
 
-### Confidentialité de l'app
+### Confidentialité de l'app (colonne de gauche › Général)
 **Confidentialité de l'app** › **Commencer** › « Collectez-vous des données à partir de cette app ? » › **Non, nous ne collectons pas de données**. La fiche affichera « Aucune donnée collectée ».
 
-### Prix
+### Prix (colonne de gauche › Général)
 **Tarifs et disponibilité** : gratuit ou payant, et les pays de distribution. C'est votre choix.
 
 ### Captures d'écran
