@@ -86,11 +86,16 @@ struct PlayDisc: View {
                 .font(.display(size * 0.2))
                 .foregroundStyle(.white)
                 .frame(width: size, height: size)
-                .background(
-                    RadialGradient(colors: playing ? [.acCoral, .acCoral, .acCoralHi] : [.acGreen, .acGreen, .acGreenHi],
-                                   center: .center, startRadius: 0, endRadius: size / 2),
-                    in: Circle())
-                .shadow(color: (playing ? Color.acCoral : Color.acGreen).opacity(enabled ? 0.4 : 0), radius: size * 0.2)
+                .background {
+                    // Green with a soft glow to play; flat coral while playing
+                    if playing {
+                        Circle().fill(Color.acCoral)
+                    } else {
+                        Circle().fill(RadialGradient(colors: [.acGreen, .acGreen, .acGreenHi],
+                                                     center: .center, startRadius: 0, endRadius: size / 2))
+                    }
+                }
+                .shadow(color: Color.acGreen.opacity(enabled && !playing ? 0.4 : 0), radius: size * 0.2)
         }
         .buttonStyle(PressScale())
         .disabled(!enabled)

@@ -32,6 +32,8 @@ struct ComparoView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollIndicators(.hidden)
+        // Black strip behind the status bar, so scrolled content does not show under the clock
+        .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Color.acBackground) }
         .background(Color.acBackground.ignoresSafeArea())
         .foregroundStyle(Color.acInk)
         .fileImporter(isPresented: $showPicker, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
