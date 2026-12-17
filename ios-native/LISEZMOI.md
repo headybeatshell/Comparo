@@ -2,7 +2,7 @@
 
 Version 100 % native (Swift / SwiftUI) d'Audio Companion, pour iPhone et iPad.
 
-**Étapes 1 et 2 : Comparo et Notes.** Ghost suivra à l'étape 3. On passe d'un outil à l'autre avec les boutons sous le logo.
+Les trois outils sont là : **Comparo**, **Notes** et **Ghost**. On passe de l'un à l'autre avec les boutons sous le logo.
 
 ## Ce que fait cette version
 
@@ -30,6 +30,14 @@ Version 100 % native (Swift / SwiftUI) d'Audio Companion, pour iPhone et iPad.
 - **Où sont les données :** dans Fichiers › Sur mon iPhone › Audio Companion (`Notes - projets.json` et le dossier `Bounces`). Elles sont aussi incluses dans les sauvegardes iCloud de l'iPhone.
 - **Depuis le site :** « Importer une sauvegarde du site » reprend un fichier exporté avec « Exporter mes projets ». Les fichiers audio ne sont pas dans la sauvegarde : « Associer le fichier audio » les relie à nouveau.
 
+## Ghost
+
+- **Détecteur de masquage :** chargez deux stems (kick et basse, voix et guitare…) qui démarrent au même moment. L'analyse se fait sur l'iPhone, en quelques secondes.
+- **Spectre moyen :** A en crème, B en menthe, zones de conflit en corail.
+- **Dans le temps :** où et quand les stems se masquent ; touchez pour vous placer.
+- **Zones de conflit :** jusqu'à six zones, avec la part du temps, le stem le plus fort et un conseil (EQ ou sidechain). « Écouter » isole la zone avec un filtre passe-bande ; « A + B », « A seul », « B seul » choisissent ce qu'on entend.
+- Mêmes calculs que sur le site : sur un kick et une basse de test, les zones trouvées sont identiques.
+
 ## Lancer l'app sur votre iPhone
 
 Il faut un Mac avec **Xcode 16** ou plus récent. Node.js n'est pas nécessaire pour cette version.
@@ -50,6 +58,7 @@ Si Xcode affiche des erreurs en rouge, faites une capture d'écran de la liste d
 | `AudioCompanion/Audio/` | Moteur de lecture, chargement des fichiers, mesure LUFS / true peak, réglages des simulateurs |
 | `AudioCompanion/Comparo/` | Écran et logique de Comparo |
 | `AudioCompanion/Notes/` | Projets, versions, notes, forme d'onde, lecteur |
+| `AudioCompanion/Ghost/` | Analyse du masquage, graphiques, écoute par zone |
 | `AudioCompanion/Shared/` | Couleurs, polices et composants communs (bandeau, bouton de lecture…) |
 | `AudioCompanion/Assets.xcassets` | Icône, couleur d'accent, fond de l'écran de lancement |
 | `Support/Info.plist` | Types de fichiers acceptés, lecture en arrière-plan, thème sombre |

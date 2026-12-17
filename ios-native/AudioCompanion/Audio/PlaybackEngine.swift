@@ -186,6 +186,26 @@ final class PlaybackEngine {
         set { state.loop = newValue }
     }
 
+    /// Ghost: play A and B together (or one alone).
+    func setLevels(a: Float, b: Float) {
+        state.swTargetA = a
+        state.swTargetB = b
+    }
+
+    /// Ghost: isolate one frequency zone with a band-pass filter, or nil for the full signal.
+    func setBandpass(center: Double, octaves: Double) {
+        applySimulator(.off)
+        eq.bypass = false
+        let band = eq.bands[0]
+        band.filterType = .bandPass
+        band.frequency = Float(min(center, rate * 0.45))
+        band.bandwidth = Float(min(5, max(0.1, octaves)))
+        band.gain = 0
+        band.bypass = false
+    }
+
+    func clearBandpass() { applySimulator(.off) }
+
     // MARK: - Translation simulator
 
     func setSimulator(_ mode: SimMode, animated: Bool) {
