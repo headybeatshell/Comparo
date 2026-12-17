@@ -1,6 +1,6 @@
 // Offline support: the page and its fonts are cached so Audio Companion opens without a connection.
 // The page itself is fetched network-first, so a new upload on the server is picked up on the next visit.
-const CACHE = 'audio-companion-0139e58c45';
+const CACHE = 'audio-companion-79b032e1f8';
 const SHELL = [
   './',
   'favicon.svg',
