@@ -81,14 +81,12 @@ struct GhostView: View {
     }
 
     private func card<Content: View>(_ title: String, legend: some View, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.display(26, .regular)).tracking(-0.5)
-                Spacer(minLength: 12)
-                legend
-            }
-            content()
+        VStack(alignment: .leading, spacing: 14) {
+            Text(title).font(.display(26, .regular)).tracking(-0.5)
+            legend
+            content().padding(.top, 4)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20).padding(.vertical, 22)
         .background(Color.acChip, in: RoundedRectangle(cornerRadius: 24))
         .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.acLine))
@@ -99,7 +97,7 @@ struct GhostView: View {
             LegendItem(color: .acInk, text: label(.A))
             LegendItem(color: .acMint, text: label(.B))
             LegendItem(color: .acCoral, text: "Masquage", square: true)
-        }.fixedSize()) {
+        }) {
             SpectrumChart(result: r, selected: model.zone?.id).frame(height: 240)
         }
     }

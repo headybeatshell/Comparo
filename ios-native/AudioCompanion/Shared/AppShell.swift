@@ -123,7 +123,7 @@ struct FlowLayout: Layout {
         let width = proposal.width ?? .infinity
         var x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0, maxX: CGFloat = 0
         for v in subviews {
-            let s = v.sizeThatFits(.unspecified)
+            let s = fit(v, width)
             if x > 0 && x + s.width > width { x = 0; y += line + spacing; line = 0 }
             x += s.width + spacing
             maxX = max(maxX, x - spacing)
@@ -132,10 +132,17 @@ struct FlowLayout: Layout {
         return CGSize(width: min(maxX, width), height: y + line)
     }
 
+    /// Natural size, but never wider than the container (long labels truncate or wrap instead of overflowing).
+    private func fit(_ v: LayoutSubview, _ width: CGFloat) -> CGSize {
+        let ideal = v.sizeThatFits(.unspecified)
+        guard width.isFinite, ideal.width > width else { return ideal }
+        return v.sizeThatFits(ProposedViewSize(width: width, height: nil))
+    }
+
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var x = bounds.minX, y = bounds.minY, line: CGFloat = 0
         for v in subviews {
-            let s = v.sizeThatFits(.unspecified)
+            let s = fit(v, bounds.width)
             if x > bounds.minX && x + s.width > bounds.maxX { x = bounds.minX; y += line + spacing; line = 0 }
             v.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(s))
             x += s.width + spacing
