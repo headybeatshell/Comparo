@@ -15,11 +15,6 @@ struct ComparoView: View {
             VStack(spacing: 44) {
                 AppHeader()
                 Banner(text: model.bannerText)
-                Text("Entendre la différence entre A et B")
-                    .font(.display(compact ? 44 : 76))
-                    .tracking(-1.5)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
                 slots
                 transport
                 simulator

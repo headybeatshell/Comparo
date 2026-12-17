@@ -15,10 +15,6 @@ struct NotesView: View {
                     if let p = store.current {
                         ProjectDetail(project: p, compact: compact)
                     } else {
-                        Text("Chaque version, jusqu’au master")
-                            .font(.display(compact ? 44 : 76))
-                            .tracking(-1.5)
-                            .multilineTextAlignment(.center)
                         ProjectList()
                     }
                 }
