@@ -1,0 +1,50 @@
+# Audio Companion — app iOS native
+
+Version 100 % native (Swift / SwiftUI) d'Audio Companion, pour iPhone et iPad.
+
+**Étape 1 : Comparo.** Notes et Ghost suivront dans les étapes 2 et 3.
+
+## Ce que fait cette version
+
+- **Comparaison A/B :** les deux fichiers sont lus par un seul moteur, échantillon par échantillon. A et B ne peuvent donc jamais se décaler. La bascule se fait avec un fondu de 5 ms, puis le gain revient exactement à 1.
+- **Qualité :** le moteur tourne à la fréquence du fichier A. B n'est converti que s'il est à une autre fréquence. Si la sortie de l'iPhone tourne à une autre fréquence, un message l'indique.
+- **Mesures :** volume perçu (LUFS, ITU-R BS.1770-4) et true peak (suréchantillonnage ×4). Ce sont les mêmes calculs que sur le site, vérifiés sur des signaux de référence.
+- **Écouter sur :** téléphone, écouteurs, voiture, enceinte Bluetooth. Ce sont des filtres, un compresseur et une petite pièce, avec les mêmes réglages que sur le site.
+- **Normalisation :** Spotify, Apple Music, YouTube.
+- **Spécifique à l'iPhone :**
+  - le son passe même en mode silencieux ;
+  - la lecture continue écran verrouillé, avec les commandes sur l'écran de verrouillage et dans le Centre de contrôle ;
+  - la lecture se met en pause si un appel arrive ou si on débranche le casque ;
+  - un petit retour haptique se fait sentir à chaque bascule A/B ;
+  - « Ouvrir dans Audio Companion » fonctionne depuis Fichiers, AirDrop, Mail…
+  - sur iPad avec clavier : `Espace` lance ou arrête la lecture, `A` et `B` choisissent la piste.
+- **Formats :** WAV, AIFF, CAF, FLAC, MP3, AAC.
+
+## Lancer l'app sur votre iPhone
+
+Il faut un Mac avec **Xcode 16** ou plus récent. Node.js n'est pas nécessaire pour cette version.
+
+1. Récupérez la branche à jour : `git pull` si vous avez cloné le dépôt, sinon téléchargez à nouveau le ZIP.
+2. Double-cliquez sur `ios-native/AudioCompanion.xcodeproj`. Xcode s'ouvre.
+3. Cliquez sur **AudioCompanion**, tout en haut de la colonne de gauche, puis sur l'onglet **Signing & Capabilities**.
+   - Dans **Team**, choisissez votre compte Apple.
+   - Si l'identifiant `app.audiocompanion.ios` est refusé, remplacez-le par un identifiant à vous, par exemple `fr.votrenom.audiocompanion`.
+4. Branchez l'iPhone, choisissez-le en haut de la fenêtre, puis cliquez sur ▶.
+
+Si Xcode affiche des erreurs en rouge, faites une capture d'écran de la liste des erreurs (icône ⚠︎ dans la colonne de gauche) et envoyez-la. Je n'ai pas pu compiler cette version moi-même : il faut un Mac pour ça.
+
+## Organisation
+
+| Dossier | Contenu |
+|---|---|
+| `AudioCompanion/Audio/` | Moteur de lecture, chargement des fichiers, mesure LUFS / true peak, réglages des simulateurs |
+| `AudioCompanion/Comparo/` | Écran et logique de Comparo |
+| `AudioCompanion/Shared/` | Couleurs, polices et composants communs (bandeau, bouton de lecture…) |
+| `AudioCompanion/Assets.xcassets` | Icône, couleur d'accent, fond de l'écran de lancement |
+| `Support/Info.plist` | Types de fichiers acceptés, lecture en arrière-plan, thème sombre |
+
+Les fichiers ajoutés dans `AudioCompanion/` sont pris en compte automatiquement par Xcode.
+
+## Différence avec `ios-app/`
+
+`ios-app/` est la version hybride : le site affiché dans une app. Cette version-ci la remplace. Elle utilise le même identifiant d'app, ce qui permet de l'envoyer sur l'App Store à la place de la version hybride. Les étapes App Store (TestFlight, fiche, captures) sont les mêmes que dans `ios-app/LISEZMOI-iOS.md`.
