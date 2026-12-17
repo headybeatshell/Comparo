@@ -1,0 +1,483 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct NotesView: View {
+    @EnvironmentObject private var store: NotesStore
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    private var compact: Bool { sizeClass == .compact }
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 44) {
+                    AppHeader().id("top")
+                    Banner(text: bannerText)
+                    if let p = store.current {
+                        ProjectDetail(project: p, compact: compact)
+                    } else {
+                        Text("Chaque version, jusqu’au master")
+                            .font(.display(compact ? 44 : 76))
+                            .tracking(-1.5)
+                            .multilineTextAlignment(.center)
+                        ProjectList()
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 24).padding(.bottom, 48)
+                .frame(maxWidth: 720)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: store.openId) { _, _ in proxy.scrollTo("top", anchor: .top) }
+        }
+        .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Color.acBackground) }
+        .background(Color.acBackground.ignoresSafeArea())
+        .foregroundStyle(Color.acInk)
+    }
+
+    private var bannerText: String {
+        if let p = store.current {
+            return "\(p.name.isEmpty ? "Sans titre" : p.name) · \(p.status) · \(NotesClock.plural(p.bounces.count, "version"))"
+        }
+        if store.projects.isEmpty { return "Créez un projet pour suivre ses versions" }
+        let open = store.projects.filter { !$0.isDone }
+        let stale = open.filter(\.isStale).count
+        return "\(NotesClock.plural(open.count, "projet")) en cours"
+            + (stale > 0 ? " · \(stale) en pause depuis \(NotesClock.staleDays) j ou plus" : "")
+    }
+}
+
+// MARK: - Project list
+
+private struct ProjectList: View {
+    @EnvironmentObject private var store: NotesStore
+    @State private var filter = "open"
+    @State private var importing = false
+
+    private var list: [Project] {
+        store.projects
+            .filter { filter == "all" || (filter == "done" ? $0.isDone : !$0.isDone) }
+            .sorted { $0.updatedAt > $1.updatedAt }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .lastTextBaseline) {
+                SectionTitle("Projets")
+                Spacer()
+                ActionPill(title: "+ Nouveau projet", primary: true) { store.newProject() }
+            }
+            FlowLayout {
+                PillButton(title: "En cours", selected: filter == "open") { filter = "open" }
+                PillButton(title: "Terminés", selected: filter == "done") { filter = "done" }
+                PillButton(title: "Tous", selected: filter == "all") { filter = "all" }
+            }
+            .padding(.top, 18).padding(.bottom, 6)
+
+            if list.isEmpty {
+                EmptyRow(text: filter == "done" ? "Aucun projet terminé pour l’instant."
+                         : store.projects.isEmpty ? "Aucun projet. Créez-en un, puis ajoutez vos bounces pour noter vos retours sur la timeline."
+                         : "Aucun projet en cours : tout est terminé.")
+            }
+            ForEach(list) { p in
+                Button { store.open(p.id) } label: { row(p) }.buttonStyle(.plain)
+            }
+
+            VStack(spacing: 8) {
+                Text("Vos projets et vos bounces sont enregistrés dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Audio Companion.")
+                Button("Importer une sauvegarde du site") { importing = true }
+                    .font(.text(15)).foregroundStyle(Color.acInk).underline()
+                if !store.message.isEmpty { Text(store.message).foregroundStyle(Color.acWarn) }
+            }
+            .font(.text(15))
+            .foregroundStyle(Color.acMuted)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 44)
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { r in
+            if case .success(let url) = r { store.importBackup(url) }
+        }
+    }
+
+    private func row(_ p: Project) -> some View {
+        let last = p.bounces.last?.label ?? "Aucune version"
+        let sub = "\(last) · \(NotesClock.plural(p.noteCount, "note")) · \(p.isStale ? "en pause, " : "")\(NotesClock.ago(p.updatedAt))"
+        return HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(p.name.isEmpty ? "Sans titre" : p.name).font(.display(24)).tracking(-0.5)
+                MonoLabel(text: sub, size: 11.5, tracking: 0.1)
+                    .foregroundStyle(p.isStale ? Color.acCoralHi : Color.acMuted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            StatusChip(text: p.status, done: p.isDone)
+        }
+        .padding(.vertical, 18)
+        .contentShape(Rectangle())
+        .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
+    }
+}
+
+private struct StatusChip: View {
+    let text: String
+    let done: Bool
+    var body: some View {
+        MonoLabel(text: text, size: 12, tracking: 0.14)
+            .foregroundStyle(done ? Color.acMintInk : Color.acMuted)
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .background(done ? Color.acMint : Color.acChip, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(done ? Color.acMint : Color.acLine))
+    }
+}
+
+private struct EmptyRow: View {
+    let text: String
+    var body: some View {
+        Text(text)
+            .font(.text(17)).foregroundStyle(Color.acMuted)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 22)
+            .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
+    }
+}
+
+// MARK: - Project detail
+
+private struct ProjectDetail: View {
+    @EnvironmentObject private var store: NotesStore
+    @EnvironmentObject private var app: AppState
+    @EnvironmentObject private var comparo: ComparoModel
+    let project: Project
+    let compact: Bool
+    @State private var adding = false
+    @State private var confirmDelete = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 44) {
+            VStack(alignment: .leading, spacing: 14) {
+                Button { store.open(nil) } label: { MonoLabel(text: "← Projets").foregroundStyle(Color.acMuted) }
+                    .buttonStyle(.plain)
+                TextField("Nom du projet", text: Binding(
+                    get: { project.name },
+                    set: { v in store.update(project.id) { $0.name = String(v.prefix(120)) } }))
+                    .font(.display(compact ? 40 : 64))
+                    .tracking(-1.5)
+                    .submitLabel(.done)
+                MonoLabel(text: "Créé le \(NotesClock.day(project.createdAt)) · modifié \(NotesClock.ago(project.updatedAt))",
+                          size: 12, tracking: 0.14)
+                    .foregroundStyle(Color.acMuted)
+                FlowLayout {
+                    ForEach(NotesClock.statuses, id: \.self) { s in
+                        PillButton(title: s, selected: project.status == s) {
+                            if project.status != s { store.update(project.id) { $0.status = s } }
+                        }
+                    }
+                }
+                TextField("Notes du projet : ce qu’il reste à faire, idées, références…", text: Binding(
+                    get: { project.notes },
+                    set: { v in store.update(project.id) { $0.notes = v } }), axis: .vertical)
+                    .lineLimit(4...12)
+                    .font(.text(16))
+                    .padding(.horizontal, 16).padding(.vertical, 14)
+                    .background(Color.acChip, in: RoundedRectangle(cornerRadius: 16))
+                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.acLine))
+            }
+
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .lastTextBaseline) {
+                    SectionTitle("Versions")
+                    Spacer()
+                    ActionPill(title: "+ Ajouter un bounce", primary: true) { adding = true }
+                        .disabled(store.busy)
+                }
+                if store.busy || !store.message.isEmpty {
+                    Text(store.message).font(.text(14)).foregroundStyle(store.busy ? Color.acMuted : Color.acWarn)
+                }
+                VStack(spacing: 0) {
+                    if project.bounces.isEmpty {
+                        EmptyRow(text: "Aucune version. Ajoutez un bounce, ou ouvrez un fichier audio dans Audio Companion depuis l’app Fichiers.")
+                    }
+                    ForEach(project.bounces.reversed()) { b in
+                        Button { store.bounceId = b.id } label: { bounceRow(b) }.buttonStyle(.plain)
+                    }
+                }
+            }
+
+            if let b = store.currentBounce {
+                Timeline(project: project, bounce: b) { side in
+                    guard let url = store.audioURL(b) else { return }
+                    comparo.load(side, url)
+                    app.tool = .comparo
+                }
+                .id(b.id)
+            }
+
+            HStack {
+                Spacer()
+                ActionPill(title: confirmDelete ? "Confirmer : supprimer le projet entier" : "Supprimer le projet",
+                           danger: true, armed: confirmDelete) {
+                    if confirmDelete { store.deleteProject(project.id) } else { arm($confirmDelete) }
+                }
+            }
+        }
+        .fileImporter(isPresented: $adding, allowedContentTypes: [.audio], allowsMultipleSelection: true) { r in
+            guard case .success(let urls) = r else { return }
+            let pid = project.id
+            Task { for u in urls { await store.addBounce(to: pid, from: u) } }
+        }
+    }
+
+    private func bounceRow(_ b: Bounce) -> some View {
+        let on = b.id == store.bounceId
+        return HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(b.label + (b.comment.isEmpty ? "" : " · " + b.comment))
+                    .font(.display(24, on ? .regular : .light)).tracking(-0.5)
+                    .lineLimit(2)
+                MonoLabel(text: "\(b.file) · \(Format.time(b.duration)) · \(NotesClock.day(b.createdAt))", size: 11.5, tracking: 0.1)
+                    .foregroundStyle(Color.acMuted)
+                    .lineLimit(2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            MonoLabel(text: NotesClock.plural(b.notes.count, "note"), size: 12, tracking: 0.1).foregroundStyle(Color.acMuted)
+            Circle().fill(on ? Color.acMint : .clear).frame(width: 10, height: 10)
+        }
+        .padding(.vertical, 18)
+        .contentShape(Rectangle())
+        .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Two-tap delete: the first tap arms the button for 4 seconds.
+@MainActor func arm(_ flag: Binding<Bool>) {
+    flag.wrappedValue = true
+    DispatchQueue.main.asyncAfter(deadline: .now() + 4) { flag.wrappedValue = false }
+}
+
+// MARK: - Timeline of one version
+
+private struct Timeline: View {
+    @EnvironmentObject private var store: NotesStore
+    @EnvironmentObject private var player: NotesPlayer
+    let project: Project
+    let bounce: Bounce
+    let sendToComparo: (Side) -> Void
+
+    @State private var noteText = ""
+    @State private var pendingT: Double?
+    @State private var attaching = false
+    @State private var confirmDelete = false
+    @State private var flashId: String?
+    @FocusState private var noteFocused: Bool
+
+    private var hasAudio: Bool { store.audioURL(bounce) != nil }
+    private var sortedNotes: [NoteItem] { bounce.notes.sorted { $0.t < $1.t } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(bounce.label).font(.display(34, .regular)).tracking(-1)
+                Spacer()
+                MonoLabel(text: "\(bounce.file) · \(Format.time(bounce.duration))", size: 12, tracking: 0.1)
+                    .foregroundStyle(Color.acMuted).lineLimit(2).multilineTextAlignment(.trailing)
+            }
+            TextField("Ce qui change dans cette version (ex : voix +1 dB, nouveau limiteur)", text: Binding(
+                get: { bounce.comment },
+                set: { v in store.updateBounce(project.id, bounce.id) { $0.comment = String(v.prefix(300)) } }))
+                .font(.text(16))
+                .padding(.horizontal, 16).padding(.vertical, 14)
+                .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.acLine))
+
+            Waveform(bounce: bounce, position: player.position) { t in
+                player.seek(t, play: false)
+            } onMarker: { n in
+                player.seek(n.t, play: true)
+                flash(n.id)
+            }
+            .frame(height: 128)
+
+            HStack(spacing: 16) {
+                MiniPlay(playing: player.playing, enabled: player.canPlay) { player.toggle() }
+                MonoLabel(text: "\(Format.time(player.position)) / \(Format.time(bounce.duration))")
+                    .foregroundStyle(Color.acMuted).monospacedDigit()
+                Spacer(minLength: 0)
+            }
+            FlowLayout {
+                if hasAudio {
+                    ActionPill(title: "Mettre en A") { sendToComparo(.A) }
+                    ActionPill(title: "Mettre en B") { sendToComparo(.B) }
+                } else {
+                    ActionPill(title: "Associer le fichier audio") { attaching = true }
+                }
+            }
+            if !hasAudio {
+                Text("Le fichier audio de cette version n’est pas dans l’app : associez-le pour l’écouter. Vous pouvez quand même placer des notes en touchant la timeline.")
+                    .font(.text(14)).foregroundStyle(Color.acMuted)
+            }
+
+            HStack(spacing: 12) {
+                MonoLabel(text: Format.time(pendingT ?? player.position), size: 12, tracking: 0.1)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.acMintInk)
+                    .padding(.horizontal, 10).padding(.vertical, 7)
+                    .background(Color.acMint, in: RoundedRectangle(cornerRadius: 10))
+                TextField("Ajouter une note à cet instant…", text: $noteText)
+                    .font(.text(18))
+                    .focused($noteFocused)
+                    .submitLabel(.send)
+                    .onSubmit(addNote)
+                    .padding(.vertical, 8)
+                    .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
+                ActionPill(title: "Ajouter") { addNote() }
+                    .disabled(noteText.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            .onChange(of: noteText) { old, new in
+                // The note's time is taken when you start typing
+                if old.isEmpty && !new.isEmpty && pendingT == nil { pendingT = player.position }
+                if new.isEmpty { pendingT = nil }
+            }
+
+            VStack(spacing: 0) {
+                if sortedNotes.isEmpty {
+                    EmptyRow(text: "Pas encore de note. Lancez la lecture, puis écrivez ce que vous entendez : la note est placée à l’instant où vous commencez à taper.")
+                }
+                ForEach(sortedNotes) { n in noteRow(n) }
+            }
+
+            HStack {
+                Spacer()
+                ActionPill(title: confirmDelete ? "Confirmer : supprimer la version et ses notes" : "Supprimer cette version",
+                           danger: true, armed: confirmDelete) {
+                    if confirmDelete { player.stop(); store.deleteBounce(project.id, bounce.id) } else { arm($confirmDelete) }
+                }
+            }
+        }
+        .padding(.horizontal, 20).padding(.vertical, 22)
+        .background(Color.acChip, in: RoundedRectangle(cornerRadius: 24))
+        .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.acLine))
+        .onAppear { player.load(bounce.id, url: store.audioURL(bounce)) }
+        .onChange(of: bounce.stored) { _, _ in player.load(bounce.id, url: store.audioURL(bounce)) }
+        .fileImporter(isPresented: $attaching, allowedContentTypes: [.audio]) { r in
+            guard case .success(let url) = r else { return }
+            let pid = project.id, bid = bounce.id
+            Task { await store.attachAudio(pid, bid, from: url) }
+        }
+    }
+
+    private func addNote() {
+        let text = noteText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        store.addNote(project.id, bounce.id, at: pendingT ?? player.position, text: String(text.prefix(500)))
+        noteText = ""
+        pendingT = nil
+    }
+
+    private func flash(_ id: String) {
+        withAnimation { flashId = id }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { withAnimation { if flashId == id { flashId = nil } } }
+    }
+
+    private func noteRow(_ n: NoteItem) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Button { player.seek(n.t, play: true) } label: {
+                Text(Format.time(n.t)).font(.mono(13)).monospacedDigit().foregroundStyle(Color.acMint)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Aller à \(Format.time(n.t))")
+            Text(n.text).font(.text(17)).frame(maxWidth: .infinity, alignment: .leading)
+            Button { store.deleteNote(project.id, bounce.id, n.id) } label: {
+                Text("×").font(.system(size: 22, weight: .light)).foregroundStyle(Color.acMuted).padding(.horizontal, 4)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Supprimer la note")
+        }
+        .padding(.vertical, 12)
+        .background(flashId == n.id ? Color.acMint.opacity(0.1) : .clear)
+        .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
+    }
+}
+
+private struct MiniPlay: View {
+    let playing: Bool
+    let enabled: Bool
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text(playing ? "Pause" : "Lecture")
+                .font(.display(15, .regular))
+                .foregroundStyle(.white)
+                .frame(width: 72, height: 72)
+                .background {
+                    if playing { Circle().fill(Color.acCoral) }
+                    else {
+                        Circle().fill(RadialGradient(colors: [.acGreen, .acGreen, .acGreenHi], center: .center, startRadius: 0, endRadius: 36))
+                    }
+                }
+                .shadow(color: Color.acGreen.opacity(enabled && !playing ? 0.3 : 0), radius: 18)
+        }
+        .buttonStyle(PressScale())
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.3)
+    }
+}
+
+/// Peaks as bars (played part in ink), white playhead, a mint marker per note. Tap to move.
+private struct Waveform: View {
+    let bounce: Bounce
+    let position: Double
+    let onSeek: (Double) -> Void
+    let onMarker: (NoteItem) -> Void
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let d = max(bounce.duration, 0.001)
+            let frac = min(1, position / d)
+            ZStack(alignment: .topLeading) {
+                Canvas { ctx, size in
+                    ctx.fill(Path(CGRect(x: 0, y: size.height / 2 - 0.5, width: size.width, height: 1)), with: .color(.acLine))
+                    let peaks = bounce.peaks
+                    guard !peaks.isEmpty else { return }
+                    let n = peaks.count, bw = size.width / CGFloat(n), gap: CGFloat = bw > 3 ? 1 : 0
+                    for (i, p) in peaks.enumerated() {
+                        let a = CGFloat(max(0.02, p)) * (size.height / 2 - 4)
+                        let played = (Double(i) + 0.5) / Double(n) <= frac
+                        let r = CGRect(x: CGFloat(i) * bw, y: size.height / 2 - a, width: max(1, bw - gap), height: a * 2)
+                        ctx.fill(Path(r), with: .color(played ? .acInk : Color.acMuted.opacity(0.55)))
+                    }
+                }
+                .contentShape(Rectangle())
+                .gesture(SpatialTapGesture().onEnded { e in onSeek(Double(e.location.x / max(w, 1)) * d) })
+
+                if bounce.peaks.isEmpty {
+                    Text("Associez le fichier audio pour afficher la forme d’onde")
+                        .font(.text(14)).foregroundStyle(Color.acMuted).multilineTextAlignment(.center).padding(12)
+                        .frame(width: w, height: h)
+                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.acLine, style: StrokeStyle(lineWidth: 1, dash: [4])))
+                        .allowsHitTesting(false)
+                }
+
+                Rectangle().fill(Color.white).frame(width: 1.5, height: h)
+                    .offset(x: CGFloat(frac) * w)
+                    .allowsHitTesting(false)
+
+                ForEach(bounce.notes) { n in
+                    Button { onMarker(n) } label: {
+                        VStack(spacing: 0) {
+                            Circle().fill(Color.acMint).frame(width: 10, height: 10)
+                            Rectangle().fill(Color.acMint.opacity(0.7)).frame(width: 1.5)
+                        }
+                        .frame(width: 24, height: h)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .offset(x: CGFloat(min(1, n.t / d)) * w - 12)
+                    .accessibilityLabel("\(Format.time(n.t)) · \(n.text)")
+                }
+            }
+        }
+    }
+}

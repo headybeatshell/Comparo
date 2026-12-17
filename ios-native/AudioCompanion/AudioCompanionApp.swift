@@ -1,19 +1,41 @@
+import AVFoundation
 import SwiftUI
 
 @main
 struct AudioCompanionApp: App {
+    @StateObject private var app = AppState()
     @StateObject private var comparo = ComparoModel()
+    @StateObject private var notes = NotesStore()
+    @StateObject private var notesPlayer = NotesPlayer()
+    @Environment(\.scenePhase) private var phase
+
+    init() {
+        // Media playback: sound even with the silent switch on
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
+    }
 
     var body: some Scene {
         WindowGroup {
-            ComparoView()
+            RootView()
+                .environmentObject(app)
                 .environmentObject(comparo)
+                .environmentObject(notes)
+                .environmentObject(notesPlayer)
                 .preferredColorScheme(.dark)
-                // "Ouvrir dans Audio Companion" from Files, AirDrop, Mail…
+                // "Ouvrir dans Audio Companion" from Files, AirDrop, Mail…:
+                // a new version of the open Notes project, otherwise a track in Comparo
                 .onOpenURL { url in
                     guard url.isFileURL else { return }
-                    comparo.loadNext(url)
+                    if app.tool == .notes, let pid = notes.openId {
+                        Task { await notes.addBounce(to: pid, from: url) }
+                    } else {
+                        app.tool = .comparo
+                        comparo.loadNext(url)
+                    }
                 }
+        }
+        .onChange(of: phase) { _, p in
+            if p != .active { notes.flush() }
         }
     }
 }

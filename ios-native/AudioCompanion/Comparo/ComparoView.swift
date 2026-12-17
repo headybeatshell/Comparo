@@ -13,7 +13,7 @@ struct ComparoView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 44) {
-                header
+                AppHeader()
                 Banner(text: model.bannerText)
                 Text("Entendre la différence entre A et B")
                     .font(.display(compact ? 44 : 76))
@@ -51,16 +51,6 @@ struct ComparoView: View {
     private func pick(_ side: Side?) { picking = side; showPicker = true }
 
     // MARK: - Sections
-
-    private var header: some View {
-        HStack(spacing: 12) {
-            ComparoLogo()
-            Text("COMPARO").font(.display(20, .medium))
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-    }
 
     @ViewBuilder private var slots: some View {
         let layout = compact ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
@@ -133,7 +123,7 @@ struct ComparoView: View {
 
     private var simulator: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle("Écouter sur")
+            SectionTitle("Écouter sur").padding(.bottom, 8)
             ForEach(SimMode.allCases) { mode in
                 OptionRow(label: mode.label, selected: model.sim == mode, action: { model.setSim(mode) }) {
                     Circle().fill(model.sim == mode ? Color.acMint : .clear).frame(width: 10, height: 10)
@@ -147,7 +137,7 @@ struct ComparoView: View {
 
     private var normalization: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle("Normalisation")
+            SectionTitle("Normalisation").padding(.bottom, 8)
             ForEach(NormMode.allCases) { mode in
                 let on = model.norm == mode
                 OptionRow(label: mode.label, selected: on, action: { model.setNorm(mode) }) {
@@ -175,18 +165,6 @@ struct ComparoView: View {
         .font(.text(15))
         .foregroundStyle(Color.acMuted)
         .multilineTextAlignment(.center)
-    }
-}
-
-private struct SectionTitle: View {
-    let text: String
-    init(_ text: String) { self.text = text }
-    var body: some View {
-        Text(text)
-            .font(.display(48))
-            .tracking(-1.5)
-            .padding(.bottom, 8)
-            .accessibilityAddTraits(.isHeader)
     }
 }
 

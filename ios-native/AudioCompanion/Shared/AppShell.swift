@@ -1,0 +1,159 @@
+import SwiftUI
+
+enum Tool: String, CaseIterable, Identifiable {
+    case comparo, notes
+    var id: String { rawValue }
+    var title: String { self == .comparo ? "Comparo" : "Notes" }
+}
+
+@MainActor
+final class AppState: ObservableObject {
+    @Published var tool: Tool = .comparo
+}
+
+/// Logo + tool name, then the pills to switch tools. At the top of every tool, scrolls with it.
+struct AppHeader: View {
+    @EnvironmentObject private var app: AppState
+
+    var body: some View {
+        VStack(spacing: 20) {
+            HStack(spacing: 12) {
+                Group {
+                    switch app.tool {
+                    case .comparo: ComparoLogo()
+                    case .notes: NotesLogo()
+                    }
+                }
+                Text(app.tool.title.uppercased()).font(.display(20, .medium))
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+
+            HStack(spacing: 8) {
+                ForEach(Tool.allCases) { t in
+                    PillButton(title: t.title, selected: app.tool == t, height: 36) {
+                        withAnimation(.easeOut(duration: 0.15)) { app.tool = t }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// Cream square with three black lines (Notes).
+struct NotesLogo: View {
+    var body: some View {
+        ZStack {
+            Rectangle().fill(Color.acInk)
+            VStack(spacing: 2.75) {
+                ForEach(0..<3, id: \.self) { _ in Rectangle().fill(Color.acBackground).frame(width: 16, height: 2.5) }
+            }
+        }
+        .frame(width: 30, height: 30)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Outlined capsule; solid white when selected (tool switch, filters, stages).
+struct PillButton: View {
+    let title: String
+    var selected = false
+    var height: CGFloat = 34
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            MonoLabel(text: title, size: 11.5, tracking: 0.16)
+                .foregroundStyle(selected ? Color.black : Color.acMuted)
+                .padding(.horizontal, 16)
+                .frame(height: height)
+                .background(selected ? Color.white : Color.clear, in: Capsule())
+                .overlay(Capsule().strokeBorder(selected ? Color.white : Color.acLine, lineWidth: 1.5))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// Action capsule: mint when primary, outlined otherwise; coral outline when armed for deletion.
+struct ActionPill: View {
+    let title: String
+    var primary = false
+    var danger = false
+    var armed = false
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            MonoLabel(text: title, size: 12, tracking: 0.14)
+                .lineLimit(1)
+                .foregroundStyle(primary ? Color.acMintInk : armed ? Color.acCoralHi : danger ? Color.acMuted : Color.acInk)
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                .background(primary ? Color.acMint : Color.clear, in: Capsule())
+                .overlay(Capsule().strokeBorder(primary ? Color.acMint : armed ? Color.acCoral : Color.acLine, lineWidth: 1))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Wraps its children onto several lines.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0, maxX: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > 0 && x + s.width > width { x = 0; y += line + spacing; line = 0 }
+            x += s.width + spacing
+            maxX = max(maxX, x - spacing)
+            line = max(line, s.height)
+        }
+        return CGSize(width: min(maxX, width), height: y + line)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, line: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + s.width > bounds.maxX { x = bounds.minX; y += line + spacing; line = 0 }
+            v.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(s))
+            x += s.width + spacing
+            line = max(line, s.height)
+        }
+    }
+}
+
+/// Big light section title ("Écouter sur", "Projets", "Versions"…).
+struct SectionTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View {
+        Text(text)
+            .font(.display(48))
+            .tracking(-1.5)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Root: the current tool. Switching tools pauses the other one.
+struct RootView: View {
+    @EnvironmentObject private var app: AppState
+    @EnvironmentObject private var comparo: ComparoModel
+    @EnvironmentObject private var notesPlayer: NotesPlayer
+
+    var body: some View {
+        Group {
+            switch app.tool {
+            case .comparo: ComparoView()
+            case .notes: NotesView()
+            }
+        }
+        .onChange(of: app.tool) { _, t in
+            if t != .comparo { comparo.pause() }
+            if t != .notes { notesPlayer.pause() }
+        }
+    }
+}

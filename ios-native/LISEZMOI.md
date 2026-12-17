@@ -2,7 +2,7 @@
 
 Version 100 % native (Swift / SwiftUI) d'Audio Companion, pour iPhone et iPad.
 
-**Étape 1 : Comparo.** Notes et Ghost suivront dans les étapes 2 et 3.
+**Étapes 1 et 2 : Comparo et Notes.** Ghost suivra à l'étape 3. On passe d'un outil à l'autre avec les boutons sous le logo.
 
 ## Ce que fait cette version
 
@@ -19,6 +19,16 @@ Version 100 % native (Swift / SwiftUI) d'Audio Companion, pour iPhone et iPad.
   - « Ouvrir dans Audio Companion » fonctionne depuis Fichiers, AirDrop, Mail…
   - sur iPad avec clavier : `Espace` lance ou arrête la lecture, `A` et `B` choisissent la piste.
 - **Formats :** WAV, AIFF, CAF, FLAC, MP3, AAC.
+
+## Notes
+
+- **Projets :** étapes Idée → Terminé, notes du projet, filtres En cours / Terminés / Tous. Un projet non modifié depuis 14 jours est marqué « en pause ».
+- **Versions :** « + Ajouter un bounce » copie le fichier dans l'app et le numérote V1, V2, V3… Le fichier reste disponible aux prochaines ouvertures.
+- **Notes sur la timeline :** lancez la lecture et commencez à écrire : la note est placée à l'instant où vous avez commencé à taper. Chaque note est un repère menthe sur la forme d'onde ; touchez-le pour y revenir.
+- **Mettre en A / Mettre en B :** envoie la version dans Comparo pour la comparer à une autre.
+- **« Ouvrir dans Audio Companion » :** si un projet Notes est ouvert, le fichier devient une nouvelle version ; sinon il va dans Comparo.
+- **Où sont les données :** dans Fichiers › Sur mon iPhone › Audio Companion (`Notes - projets.json` et le dossier `Bounces`). Elles sont aussi incluses dans les sauvegardes iCloud de l'iPhone.
+- **Depuis le site :** « Importer une sauvegarde du site » reprend un fichier exporté avec « Exporter mes projets ». Les fichiers audio ne sont pas dans la sauvegarde : « Associer le fichier audio » les relie à nouveau.
 
 ## Lancer l'app sur votre iPhone
 
@@ -39,6 +49,7 @@ Si Xcode affiche des erreurs en rouge, faites une capture d'écran de la liste d
 |---|---|
 | `AudioCompanion/Audio/` | Moteur de lecture, chargement des fichiers, mesure LUFS / true peak, réglages des simulateurs |
 | `AudioCompanion/Comparo/` | Écran et logique de Comparo |
+| `AudioCompanion/Notes/` | Projets, versions, notes, forme d'onde, lecteur |
 | `AudioCompanion/Shared/` | Couleurs, polices et composants communs (bandeau, bouton de lecture…) |
 | `AudioCompanion/Assets.xcassets` | Icône, couleur d'accent, fond de l'écran de lancement |
 | `Support/Info.plist` | Types de fichiers acceptés, lecture en arrière-plan, thème sombre |
