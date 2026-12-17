@@ -81,7 +81,7 @@ private struct ProjectList: View {
             }
 
             VStack(spacing: 8) {
-                Text("Vos projets et vos bounces sont enregistrés dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Audio Companion.")
+                Text("Vos projets et vos bounces sont enregistrés dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Studio Buddy.")
                 Button("Importer une sauvegarde du site") { importing = true }
                     .font(.text(15)).foregroundStyle(Color.acInk).underline()
                 if !store.message.isEmpty { Text(store.message).foregroundStyle(Color.acWarn) }
@@ -192,7 +192,7 @@ private struct ProjectDetail: View {
                 }
                 VStack(spacing: 0) {
                     if project.bounces.isEmpty {
-                        EmptyRow(text: "Aucune version. Ajoutez un bounce, ou ouvrez un fichier audio dans Audio Companion depuis l’app Fichiers.")
+                        EmptyRow(text: "Aucune version. Ajoutez un bounce, ou ouvrez un fichier audio dans Studio Buddy depuis l’app Fichiers.")
                     }
                     ForEach(project.bounces.reversed()) { b in
                         Button { store.bounceId = b.id } label: { bounceRow(b) }.buttonStyle(.plain)

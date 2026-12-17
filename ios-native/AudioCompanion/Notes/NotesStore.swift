@@ -3,7 +3,7 @@ import AVFoundation
 import Foundation
 
 /// Projects live in one JSON file in the app's Documents folder, and each bounce's audio is copied
-/// next to it, in "Bounces/". Both are visible in Fichiers › Sur mon iPhone › Audio Companion.
+/// next to it, in "Bounces/". Both are visible in Fichiers › Sur mon iPhone › Studio Buddy.
 /// (Same file names as the earlier hybrid app, so its projects are picked up.)
 @MainActor
 final class NotesStore: ObservableObject {

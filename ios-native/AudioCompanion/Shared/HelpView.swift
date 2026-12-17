@@ -29,7 +29,7 @@ struct HelpView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 36) {
                     VStack(alignment: .leading, spacing: 12) {
-                        MonoLabel(text: "Audio Companion").foregroundStyle(Color.acMuted)
+                        MonoLabel(text: "Studio Buddy").foregroundStyle(Color.acMuted)
                         Text("Trois outils pour écouter, suivre et corriger vos mixes.")
                             .font(.display(34)).tracking(-1)
                     }
@@ -52,9 +52,9 @@ struct HelpView: View {
                     ])
                     VStack(alignment: .leading, spacing: 10) {
                         MonoLabel(text: "Bon à savoir", size: 12).foregroundStyle(Color.acMuted)
-                        bullet("Depuis l’app Fichiers, AirDrop ou Mail, « Ouvrir dans Audio Companion » envoie un fichier audio vers l’outil ouvert.")
+                        bullet("Depuis l’app Fichiers, AirDrop ou Mail, « Ouvrir dans Studio Buddy » envoie un fichier audio vers l’outil ouvert.")
                         bullet("Le son est lu sans traitement quand les options sont sur « Studio » et « Aucune ».")
-                        bullet("Tout reste sur l’appareil : rien n’est envoyé sur Internet. Vos projets sont dans Fichiers › Sur mon iPhone › Audio Companion.")
+                        bullet("Tout reste sur l’appareil : rien n’est envoyé sur Internet. Vos projets sont dans Fichiers › Sur mon iPhone › Studio Buddy.")
                     }
                 }
                 .padding(.horizontal, 24)

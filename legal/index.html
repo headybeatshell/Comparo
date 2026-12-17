@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Buddy · Aide et confidentialité</title>
+<meta name="description" content="Studio Buddy : aide, contact et politique de confidentialité.">
+<style>
+  :root { --bg: #000; --ink: #efebe6; --muted: #8e8a85; --line: #2c2c2c; --mint: #a9ecd5; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 300 17px/1.6 -apple-system, "Helvetica Neue", Arial, sans-serif; padding: 48px max(16px, env(safe-area-inset-left)) 64px; }
+  main { max-width: 680px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 500; font-size: 20px; letter-spacing: .02em; }
+  .logo { width: 30px; height: 30px; background: var(--ink); display: grid; place-items: center; }
+  .logo::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); }
+  h1 { font-weight: 300; font-size: clamp(36px, 8vw, 56px); line-height: 1.05; letter-spacing: -0.03em; margin: 40px 0 12px; }
+  h2 { font-weight: 400; font-size: 26px; letter-spacing: -0.01em; margin: 0 0 12px; }
+  section { border-top: 1px solid var(--line); padding-top: 28px; margin-top: 36px; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  p, li { color: color-mix(in srgb, var(--ink) 88%, transparent); }
+  a { color: var(--mint); }
+  ul { padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><div class="logo" aria-hidden="true"></div>STUDIO BUDDY</div>
+  <h1>Aide et confidentialité</h1>
+  <p class="mono">Dernière mise à jour : décembre 2026</p>
+
+  <section id="confidentialite">
+    <h2>Politique de confidentialité</h2>
+    <p>Studio Buddy ne collecte aucune donnée.</p>
+    <ul>
+      <li>L’app ne demande pas de compte et ne contient ni publicité, ni outil de mesure d’audience, ni traceur.</li>
+      <li>Les fichiers audio que vous ouvrez sont lus et analysés uniquement sur votre appareil. Ils ne sont jamais envoyés sur Internet.</li>
+      <li>Vos projets Notes et les copies de vos bounces sont enregistrés dans l’app, sur votre appareil (visibles dans Fichiers › Sur mon iPhone › Studio Buddy). Ils peuvent être inclus dans la sauvegarde iCloud de votre appareil selon vos réglages iOS ; l’éditeur de l’app n’y a pas accès.</li>
+      <li>L’app n’effectue aucune connexion réseau.</li>
+    </ul>
+    <p>Pour supprimer toutes vos données, supprimez l’app de votre appareil.</p>
+  </section>
+
+  <section id="aide">
+    <h2>Aide</h2>
+    <p><b>Comparo</b> compare deux fichiers audio lus en même temps, avec mesure LUFS / true peak, simulation d’écoute (téléphone, écouteurs, voiture, enceinte) et aperçu de la normalisation des plateformes de streaming.</p>
+    <p><b>Notes</b> suit vos projets, leurs versions et des notes placées sur la timeline de chaque version.</p>
+    <p><b>Ghost</b> détecte les zones de fréquences où deux stems se masquent et propose des corrections.</p>
+    <p>Dans l’app, le bouton « ? » en haut à droite rappelle le fonctionnement de chaque outil.</p>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>Une question, un problème, une idée ? Écrivez-nous en ouvrant un ticket : <a href="https://github.com/headybeatshell/Comparo/issues">github.com/headybeatshell/Comparo/issues</a>.</p>
+  </section>
+</main>
+</body>
+</html>

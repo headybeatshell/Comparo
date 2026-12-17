@@ -24,7 +24,7 @@ struct AudioCompanionApp: App {
                 .environmentObject(notesPlayer)
                 .environmentObject(ghost)
                 .preferredColorScheme(.dark)
-                // "Ouvrir dans Audio Companion" from Files, AirDrop, Mail…:
+                // "Ouvrir dans Studio Buddy" from Files, AirDrop, Mail…:
                 // a new version of the open Notes project, a stem in Ghost, otherwise a track in Comparo
                 .onOpenURL { url in
                     guard url.isFileURL else { return }

@@ -1,6 +1,6 @@
-# Audio Companion — app iOS native
+# Studio Buddy — app iOS native
 
-Version 100 % native (Swift / SwiftUI) d'Audio Companion, pour iPhone et iPad.
+Version 100 % native (Swift / SwiftUI), publiée sous le nom **Studio Buddy**, pour iPhone et iPad.
 
 Les trois outils sont là : **Comparo**, **Notes** et **Ghost**. On passe de l'un à l'autre avec les boutons sous le logo.
 
@@ -16,7 +16,7 @@ Les trois outils sont là : **Comparo**, **Notes** et **Ghost**. On passe de l'u
   - la lecture continue écran verrouillé, avec les commandes sur l'écran de verrouillage et dans le Centre de contrôle ;
   - la lecture se met en pause si un appel arrive ou si on débranche le casque ;
   - un petit retour haptique se fait sentir à chaque bascule A/B ;
-  - « Ouvrir dans Audio Companion » fonctionne depuis Fichiers, AirDrop, Mail…
+  - « Ouvrir dans Studio Buddy » fonctionne depuis Fichiers, AirDrop, Mail…
   - sur iPad avec clavier : `Espace` lance ou arrête la lecture, `A` et `B` choisissent la piste.
 - **Formats :** WAV, AIFF, CAF, FLAC, MP3, AAC.
 
@@ -26,8 +26,8 @@ Les trois outils sont là : **Comparo**, **Notes** et **Ghost**. On passe de l'u
 - **Versions :** « + Ajouter un bounce » copie le fichier dans l'app et le numérote V1, V2, V3… Le fichier reste disponible aux prochaines ouvertures.
 - **Notes sur la timeline :** lancez la lecture et commencez à écrire : la note est placée à l'instant où vous avez commencé à taper. Chaque note est un repère menthe sur la forme d'onde ; touchez-le pour y revenir.
 - **Mettre en A / Mettre en B :** envoie la version dans Comparo pour la comparer à une autre.
-- **« Ouvrir dans Audio Companion » :** si un projet Notes est ouvert, le fichier devient une nouvelle version ; sinon il va dans Comparo.
-- **Où sont les données :** dans Fichiers › Sur mon iPhone › Audio Companion (`Notes - projets.json` et le dossier `Bounces`). Elles sont aussi incluses dans les sauvegardes iCloud de l'iPhone.
+- **« Ouvrir dans Studio Buddy » :** si un projet Notes est ouvert, le fichier devient une nouvelle version ; sinon il va dans Comparo.
+- **Où sont les données :** dans Fichiers › Sur mon iPhone › Studio Buddy (`Notes - projets.json` et le dossier `Bounces`). Elles sont aussi incluses dans les sauvegardes iCloud de l'iPhone.
 - **Depuis le site :** « Importer une sauvegarde du site » reprend un fichier exporté avec « Exporter mes projets ». Les fichiers audio ne sont pas dans la sauvegarde : « Associer le fichier audio » les relie à nouveau.
 
 ## Ghost

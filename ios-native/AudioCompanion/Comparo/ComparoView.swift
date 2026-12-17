@@ -154,7 +154,7 @@ struct ComparoView: View {
 
     private var footer: some View {
         VStack(spacing: 8) {
-            Text("Touchez une carte pour choisir un fichier, ou ouvrez un fichier audio depuis l’app Fichiers avec « Ouvrir dans Audio Companion ».")
+            Text("Touchez une carte pour choisir un fichier, ou ouvrez un fichier audio depuis l’app Fichiers avec « Ouvrir dans Studio Buddy ».")
             Text("Comparo lit vos fichiers sur l’appareil. Rien n’est envoyé sur Internet.")
         }
         .font(.text(15))
