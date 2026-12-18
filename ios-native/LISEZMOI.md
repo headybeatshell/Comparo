@@ -2,7 +2,7 @@
 
 Version 100 % native (Swift / SwiftUI), publiée sous le nom **Studio Buddy**, pour iPhone et iPad.
 
-Les trois outils sont là : **Comparo**, **Notes** et **Ghost**. On passe de l'un à l'autre avec les boutons sous le logo.
+Quatre outils : **Comparo**, **Notes** (avec Rec), **Ghost** et **Chop**. On passe de l'un à l'autre avec les boutons sous le logo.
 
 ## Ce que fait cette version
 
@@ -51,6 +51,17 @@ Les trois outils sont là : **Comparo**, **Notes** et **Ghost**. On passe de l'u
 - **Dans le temps :** où et quand les stems se masquent ; touchez pour vous placer.
 - **Zones de conflit :** jusqu'à six zones, avec la part du temps, le stem le plus fort et un conseil (EQ ou sidechain). « Écouter » isole la zone avec un filtre passe-bande ; « A + B », « A seul », « B seul » choisissent ce qu'on entend.
 - Mêmes calculs que sur le site : sur un kick et une basse de test, les zones trouvées sont identiques.
+
+## Chop (version 1.2)
+
+- **Importer un jam :** depuis Fichiers, une version de Notes ou une idée de Rec. Le fichier est copié dans l'app (dossier `Chop`) et n'est jamais modifié. Les jams déjà importés restent dans la liste « Jams ».
+- **Bouton ⋯ :** tempo (− / + / Tap), premier temps (‹ › par pas de 10 ms, ou « Ici » pour le placer à la tête de lecture), caler sur les mesures, clic, lecture en boucle de l'arrangement.
+- **Découper :** pendant l'écoute, « Marquer le début » puis « Marquer la fin ». Le passage devient un bloc (A à H, huit au plus), calé sur la mesure la plus proche si « Caler sur les mesures » est actif. La lettre fait écouter le bloc en boucle, « + » l'ajoute à l'arrangement, un appui long le supprime. Le nom de chaque bloc se modifie directement.
+- **Arranger :** les blocs s'alignent sur une grille de 16 mesures par ligne. Touchez un bloc pour le choisir (la tête de lecture y va) : ← → le déplacent, ×2 le double, « Retirer » l'enlève. Les boutons « + A », « + B »… ajoutent un bloc après celui choisi, ou à la fin.
+- **Lecture :** le jam est lu par morceaux depuis le disque (un jam de 20 minutes ne tient pas en mémoire). Les passages s'enchaînent sans trou ; un fondu de 2 ms adoucit chaque coupe. Le clic suit la grille du jam.
+- **Exporter :** WAV 24 bits à la fréquence du jam, avec le tempo dans le nom. « Nouvelle version dans Notes » l'ajoute au projet d'où vient le jam (ou crée un projet à son nom), « Mettre en B dans Comparo » le charge en B, « Partager le WAV » ouvre la feuille de partage.
+- **Données :** `Chop - jams.json` et le dossier `Chop`, dans Fichiers › Sur mon iPhone › Studio Buddy.
+- **« Ouvrir dans Studio Buddy »** quand Chop est affiché : le fichier devient un nouveau jam.
 
 ## Lancer l'app sur votre iPhone
 

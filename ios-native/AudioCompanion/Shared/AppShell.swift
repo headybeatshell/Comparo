@@ -1,10 +1,15 @@
 import SwiftUI
 
 enum Tool: String, CaseIterable, Identifiable {
-    case comparo, notes, ghost
+    case comparo, notes, ghost, chop
     var id: String { rawValue }
     var title: String {
-        switch self { case .comparo: return "Comparo"; case .notes: return "Notes"; case .ghost: return "Ghost" }
+        switch self {
+        case .comparo: return "Comparo"
+        case .notes: return "Notes"
+        case .ghost: return "Ghost"
+        case .chop: return "Chop"
+        }
     }
 }
 
@@ -38,6 +43,7 @@ struct AppHeader: View {
                     case .comparo: ComparoLogo()
                     case .notes: NotesLogo()
                     case .ghost: GhostLogo()
+                    case .chop: ChopLogo()
                     }
                 }
                 Text(app.tool.title.uppercased()).font(.display(20, .medium))
@@ -184,6 +190,7 @@ struct RootView: View {
     @EnvironmentObject private var comparo: ComparoModel
     @EnvironmentObject private var notesPlayer: NotesPlayer
     @EnvironmentObject private var ghost: GhostModel
+    @EnvironmentObject private var chop: ChopModel
     @EnvironmentObject private var ideas: IdeasStore
     @EnvironmentObject private var recorder: IdeaRecorder
 
@@ -193,12 +200,14 @@ struct RootView: View {
             case .comparo: ComparoView()
             case .notes: NotesView()
             case .ghost: GhostView()
+            case .chop: ChopView()
             }
         }
         .onChange(of: app.tool) { _, t in
             if t != .comparo { comparo.pause() }
             if t != .notes { notesPlayer.pause(); recorder.stop() }   // leaving Notes ends the take (it is kept)
             if t != .ghost { ghost.pause() }
+            if t != .chop { chop.stop() }
         }
         .onAppear {
             let store = ideas

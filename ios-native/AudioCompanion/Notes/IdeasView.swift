@@ -286,7 +286,7 @@ private struct LevelMeter: View {
     }
 }
 
-private struct OnOff: View {
+struct OnOff: View {
     let on: Bool
     var body: some View {
         HStack(spacing: 10) {

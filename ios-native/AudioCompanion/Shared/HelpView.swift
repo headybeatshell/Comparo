@@ -30,7 +30,7 @@ struct HelpView: View {
                 VStack(alignment: .leading, spacing: 36) {
                     VStack(alignment: .leading, spacing: 12) {
                         MonoLabel(text: "Studio Buddy").foregroundStyle(Color.acMuted)
-                        Text("Trois outils pour écouter, suivre et corriger vos mixes.")
+                        Text("Quatre outils pour écouter, suivre, corriger et réarranger votre musique.")
                             .font(.display(34)).tracking(-1)
                     }
                     section(logo: AnyView(ComparoLogo()), title: "Comparo", lines: [
@@ -53,6 +53,13 @@ struct HelpView: View {
                         "Chargez deux stems exportés de la même session, par exemple kick et basse.",
                         "Ghost montre les fréquences où ils se marchent dessus, et quand.",
                         "Chaque zone a un conseil d’EQ ou de sidechain. « Écouter » isole la zone pour l’entendre.",
+                    ])
+                    section(logo: AnyView(ChopLogo()), title: "Chop", lines: [
+                        "Importez un jam joué au clic : depuis Fichiers, une version de Notes ou une idée de Rec.",
+                        "Le bouton ⋯ règle le tempo (avec Tap) et le premier temps, pour que la grille tombe sur le 1.",
+                        "Découper : pendant l’écoute, touchez « Marquer le début » puis « Marquer la fin ». Le passage devient un bloc A, B, C…, calé sur les mesures.",
+                        "Arranger : ajoutez les blocs dans l’ordre voulu, sur une grille de 16 mesures par ligne. Touchez un bloc pour le déplacer, le doubler ou le retirer.",
+                        "Exportez en WAV vers Notes, dans Comparo ou par le partage. Le jam d’origine n’est jamais modifié.",
                     ])
                     VStack(alignment: .leading, spacing: 10) {
                         MonoLabel(text: "Bon à savoir", size: 12).foregroundStyle(Color.acMuted)
