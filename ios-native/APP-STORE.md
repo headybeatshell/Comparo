@@ -14,7 +14,7 @@ Le nom affiché comme vendeur sur l'App Store est votre nom (individuel) ou celu
 
 1. Ouvrez `ios-native/AudioCompanion.xcodeproj`, cliquez sur **AudioCompanion** en haut à gauche, puis sur l'onglet **Signing & Capabilities**.
 2. Dans **Team**, choisissez l'équipe de votre compte développeur payant (pas « Personal Team »).
-3. **Bundle Identifier** : c'est l'identifiant technique de l'app. Il est invisible pour les utilisateurs, mais il ne peut plus changer une fois l'app publiée. L'actuel est `app.audiocompanion.ios`. Je conseille de le remplacer maintenant par un identifiant à vous, par exemple `fr.votrenom.studiobuddy`.
+3. **Bundle Identifier** : c'est l'identifiant technique de l'app. Il est invisible pour les utilisateurs, mais il ne peut plus changer une fois l'app publiée. Celui de l'app est `fr.benjaminmenard.studiobuddy`.
 4. Onglet **General** : **Version** `1.0`, **Build** `1`. À chaque nouvel envoi, augmentez **Build** (2, 3…).
 
 ## 3. Créer l'app dans App Store Connect

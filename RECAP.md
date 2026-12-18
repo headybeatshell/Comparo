@@ -19,12 +19,12 @@ Il y a un bouton « ? » en haut à droite qui ouvre une aide plein écran sur f
 ## 2. Où en est la publication (18 décembre 2026)
 
 - Compte Apple Developer actif, équipe « Benjamin Menard ».
-- Identifiant de l'app (bundle ID) choisi dans Xcode : `fr.benjaminmenard.studiobuddy` (à vérifier dans Xcode : seul le début `fr.benjaminmenard.studi…` était visible sur la capture).
+- Identifiant de l'app (bundle ID) : `fr.benjaminmenard.studiobuddy`, enregistré chez Apple et inscrit dans le projet Xcode du dépôt. Il ne doit plus changer.
 - Version 1.0 (build 1) archivée et envoyée sur App Store Connect le 17 décembre, avec un simple avertissement : à partir d'avril 2027, les envois devront être compilés avec Xcode 27.
 - En cours : remplissage de la fiche App Store, puis ajout du build, TestFlight et soumission. Le guide complet est dans `ios-native/APP-STORE.md`.
 - Page de confidentialité et d'assistance : `legal/index.html`, prévue à l'adresse https://headybeatshell.github.io/Comparo/legal/ (nécessite GitHub Pages activé sur la branche).
 
-**À faire avant la prochaine version** : le dépôt contient encore l'ancien identifiant `app.audiocompanion.ios` dans `ios-native/AudioCompanion.xcodeproj/project.pbxproj` (2 lignes `PRODUCT_BUNDLE_IDENTIFIER`). Remplacez-le par votre vrai identifiant, sinon un nouveau téléchargement du dépôt compilerait une app différente. Pour chaque mise à jour, augmentez aussi `MARKETING_VERSION` (1.1…) et `CURRENT_PROJECT_VERSION` (2, 3…).
+**Pour chaque mise à jour**, augmentez `MARKETING_VERSION` (1.1…) et `CURRENT_PROJECT_VERSION` (2, 3…).
 
 ## 3. Le code
 

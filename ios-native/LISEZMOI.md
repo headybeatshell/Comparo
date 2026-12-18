@@ -46,7 +46,7 @@ Il faut un Mac avec **Xcode 16** ou plus récent. Node.js n'est pas nécessaire 
 2. Double-cliquez sur `ios-native/AudioCompanion.xcodeproj`. Xcode s'ouvre.
 3. Cliquez sur **AudioCompanion**, tout en haut de la colonne de gauche, puis sur l'onglet **Signing & Capabilities**.
    - Dans **Team**, choisissez votre compte Apple.
-   - Si l'identifiant `app.audiocompanion.ios` est refusé, remplacez-le par un identifiant à vous, par exemple `fr.votrenom.audiocompanion`.
+   - L'identifiant de l'app est `fr.benjaminmenard.studiobuddy`. Ne le changez pas : c'est celui enregistré sur l'App Store.
 4. Branchez l'iPhone, choisissez-le en haut de la fenêtre, puis cliquez sur ▶.
 
 Si Xcode affiche des erreurs en rouge, faites une capture d'écran de la liste des erreurs (icône ⚠︎ dans la colonne de gauche) et envoyez-la. Je n'ai pas pu compiler cette version moi-même : il faut un Mac pour ça.
