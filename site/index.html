@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Audio Companion</title>
-<meta name="description" content="Audio Companion : comparaison A/B de fichiers audio, suivi des projets et détecteur de masquage. Tout se passe dans le navigateur.">
+<title>Studio Buddy</title>
+<meta name="description" content="Studio Buddy : comparaison A/B de fichiers audio, suivi des projets et détecteur de masquage. Tout se passe dans le navigateur.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -567,7 +567,7 @@
       chain = chain.then(() => FS.writeFile({ path: DATA, directory: DIR, data, encoding: 'utf8', recursive: true })).catch(e => console.error(e));
       return chain;
     },
-    // Bounce audio is copied into the app (Fichiers > Audio Companion > Bounces), in 3 MB chunks
+    // Bounce audio is copied into the app (Fichiers > Studio Buddy > Bounces), in 3 MB chunks
     async saveAudio(id, file) {
       const path = bouncePath(id, file.name);
       const CH = 3 * 1024 * 1024;
@@ -580,7 +580,7 @@
       return fileFromUri(uri, name);
     },
     async deleteAudio(path) { try { await FS.deleteFile({ path, directory: DIR }); } catch {} },
-    // Files opened with "Ouvrir dans Audio Companion": the app copies them to tmp/Incoming
+    // Files opened with "Ouvrir dans Studio Buddy": the app copies them to tmp/Incoming
     onOpenFile(handler) {
       const take = async url => {
         if (!url || !url.startsWith('file:')) return;
@@ -1690,12 +1690,12 @@ onmessage = e => {
       if (user) { try { id = await user.id(); } catch {} }
     }
     if (window.acNative) {
-      // iOS app: projects live in a file of the app (visible in Fichiers > Audio Companion)
+      // iOS app: projects live in a file of the app (visible in Fichiers > Studio Buddy)
       const saved = await window.acNative.readProjects();
       projects = Array.isArray(saved) ? saved : readLocal();
       if (!Array.isArray(saved) && projects.length) writeLocal();
       mode = 'local'; ready = true;
-      $('storeInfo').textContent = 'Projets et bounces enregistrés dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Audio Companion.';
+      $('storeInfo').textContent = 'Projets et bounces enregistrés dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Studio Buddy.';
       render(); return;
     }
     if (!db || !id) {
@@ -2099,10 +2099,10 @@ onmessage = e => {
 
   // Backup (browser storage only): export to a JSON file, import and merge by project id
   $('exportBtn').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify({ app: 'audio-companion-notes', version: 1, exportedAt: new Date().toISOString(), projects }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: 'studio-buddy-notes', version: 1, exportedAt: new Date().toISOString(), projects }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `audio-companion-notes-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `studio-buddy-notes-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });

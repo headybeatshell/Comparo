@@ -1,6 +1,6 @@
 {
-  "name": "Audio Companion",
-  "short_name": "Audio Companion",
+  "name": "Studio Buddy",
+  "short_name": "Studio Buddy",
   "description": "Comparo, Notes et Ghost : comparaison A/B de fichiers audio, suivi des projets et détecteur de masquage.",
   "lang": "fr",
   "start_url": "./",

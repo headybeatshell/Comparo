@@ -33,7 +33,7 @@ Dépôt GitHub : `headybeatshell/Comparo`, branche `claude/audio-ab-comparison-t
 | Dossier | Contenu |
 |---|---|
 | `ios-native/` | **L'app Studio Buddy** (Swift / SwiftUI). C'est la version à faire évoluer. |
-| `index.html` | Version web d'origine, un seul fichier (Comparo, Notes, Ghost). Nom affiché : « Audio Companion ». |
+| `index.html` | Version web d'origine, un seul fichier (Comparo, Notes, Ghost). Nom affiché : « Studio Buddy ». |
 | `site/` | La version web prête à déposer sur un serveur, générée par `python3 tools/build-site.py` à partir de `index.html`. |
 | `ios-app/` | Ancienne app hybride (Capacitor, le site dans une coquille). Remplacée par `ios-native/`, gardée pour mémoire. |
 | `legal/` | Page confidentialité et assistance de l'App Store. |
@@ -91,7 +91,6 @@ Choix déjà tranchés : pas d'accroche (grand titre) en haut des outils, pas de
 
 ## 6. Idées pour la suite (non commencées)
 
-- Renommer aussi la version web et le site en « Studio Buddy ».
 - Fusionner la branche dans `main` pour simplifier le dépôt.
 - Ajuster à l'oreille les simulateurs « Écouter sur ».
 - Préparer la compilation avec Xcode 27 avant avril 2027.

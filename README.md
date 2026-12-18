@@ -1,4 +1,4 @@
-# Audio Companion
+# Studio Buddy
 
 Trois outils audio dans le navigateur, sans rien installer :
 
@@ -92,4 +92,4 @@ Le mixeur du système d'exploitation peut toutefois convertir le signal si la fr
 
 ## Application iOS
 
-Le dossier `ios-app/` contient l'application iPhone et iPad (Capacitor), prête à ouvrir dans Xcode sur un Mac. Elle ajoute au site le son en mode silencieux, la conservation des bounces de Notes dans l'app et « Ouvrir dans Audio Companion ». Les étapes de compilation, de test et d'envoi sur l'App Store sont dans `ios-app/LISEZMOI-iOS.md`.
+Le dossier `ios-app/` contient l'application iPhone et iPad (Capacitor), prête à ouvrir dans Xcode sur un Mac. Elle ajoute au site le son en mode silencieux, la conservation des bounces de Notes dans l'app et « Ouvrir dans Studio Buddy ». Les étapes de compilation, de test et d'envoi sur l'App Store sont dans `ios-app/LISEZMOI-iOS.md`.
