@@ -3,11 +3,13 @@ import SwiftUI
 
 @main
 struct AudioCompanionApp: App {
-    @StateObject private var app = AppState()
+    @StateObject private var app = AppState.shared
     @StateObject private var comparo = ComparoModel()
     @StateObject private var notes = NotesStore()
     @StateObject private var notesPlayer = NotesPlayer()
     @StateObject private var ghost = GhostModel()
+    @StateObject private var ideas = IdeasStore()
+    @StateObject private var recorder = IdeaRecorder()
     @Environment(\.scenePhase) private var phase
 
     init() {
@@ -23,13 +25,18 @@ struct AudioCompanionApp: App {
                 .environmentObject(notes)
                 .environmentObject(notesPlayer)
                 .environmentObject(ghost)
+                .environmentObject(ideas)
+                .environmentObject(recorder)
                 .preferredColorScheme(.dark)
                 // "Ouvrir dans Studio Buddy" from Files, AirDrop, Mail…:
-                // a new version of the open Notes project, a stem in Ghost, otherwise a track in Comparo
+                // a new version of the open Notes project, an idea in the notebook, a stem in Ghost,
+                // otherwise a track in Comparo
                 .onOpenURL { url in
                     guard url.isFileURL else { return }
                     if app.tool == .notes, let pid = notes.openId {
                         Task { await notes.addBounce(to: pid, from: url) }
+                    } else if app.tool == .notes, app.notesSection == .ideas {
+                        Task { await ideas.importFile(url) }
                     } else if app.tool == .ghost {
                         ghost.loadNext(url)
                     } else {
@@ -39,7 +46,7 @@ struct AudioCompanionApp: App {
                 }
         }
         .onChange(of: phase) { _, p in
-            if p != .active { notes.flush() }
+            if p != .active { notes.flush(); ideas.flush() }
         }
     }
 }

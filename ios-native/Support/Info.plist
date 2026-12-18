@@ -34,6 +34,8 @@
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 	</dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Studio Buddy utilise le micro pour enregistrer vos idées (mélodies, riffs, accords) dans Rec. Les enregistrements restent sur votre appareil.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

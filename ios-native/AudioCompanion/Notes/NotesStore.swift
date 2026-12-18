@@ -95,6 +95,18 @@ final class NotesStore: ObservableObject {
         return p.id
     }
 
+    /// A project made from an idea of the notebook: its recording (already in "Bounces/") becomes V1.
+    @discardableResult
+    func newProject(name: String, notes: String, bounce: Bounce) -> String {
+        let now = NotesClock.now
+        let p = Project(id: NotesClock.uid(), name: String(name.prefix(120)), status: NotesClock.statuses[0],
+                        notes: notes, bounces: [bounce], createdAt: now, updatedAt: now)
+        projects.append(p)
+        scheduleSave()
+        open(p.id)
+        return p.id
+    }
+
     func deleteProject(_ id: String) {
         guard let p = project(id) else { return }
         for b in p.bounces { removeAudio(b) }

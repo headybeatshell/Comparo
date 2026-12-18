@@ -84,12 +84,19 @@ Choix déjà tranchés : pas d'accroche (grand titre) en haut des outils, pas de
 
 ## 5. Méthode de travail
 
+- Maquette de design (Rec et Chop) : https://claude.ai/artifact/27Qe1kMnxYSQAEwEVpPJ6k
+
 - Claude écrit le code, mais ne peut pas compiler une app iOS : il faut Xcode sur votre Mac.
 - Boucle habituelle : Claude modifie des fichiers → vous les remplacez dans le projet → ▶ dans Xcode → en cas d'erreur, vous envoyez une capture de la liste des erreurs (icône ⚠︎) → Claude corrige.
 - Pour une nouvelle version : **Product › Archive** puis **Distribute App**, après avoir augmenté le numéro de build.
 - Les fiches App Store en français et les textes prêts à copier sont dans `ios-native/APP-STORE.md`.
 
-## 6. Idées pour la suite (non commencées)
+## 6. Version 1.1 en cours (décembre 2026)
+
+- **Rec** (dans Notes, pilule « Rec » à côté de « Projets ») : code écrit le 18 décembre, design validé le même jour, **pas encore compilé**. Fichiers : `Notes/IdeaRecorder.swift`, `IdeasStore.swift`, `IdeasView.swift`, `IdeasData.swift`, `Shared/RecordIdeaIntent.swift`, plus de petites modifications de `NotesView`, `NotesStore`, `AppShell`, `AudioCompanionApp`, `HelpView` et `Support/Info.plist` (autorisation du micro). Enregistrement WAV 24 bits sans traitement iOS ; bouton ⋯ qui ouvre une feuille de réglages (entrée, clic au casque, décompte, tempo avec Tap) ; favoris (cœur sur chaque idée, cœur-filtre à côté de « Importer ») à la place des filtres par étiquette ; étiquettes, « Créer un projet » (l'idée devient la V1), partage, import, raccourci « Enregistrer une idée ». Données : `Notes - idées.json` et dossier `Idées/`.
+- **Chop** (4ᵉ outil, prévu en 1.2) : découper un jam et réarranger les passages. Décisions : outil à part entière ; jams joués au clic, donc tempo saisi ou tapé + premier temps, marqueurs posés à l'écoute calés sur la mesure, arrangement sur une grille en mesures, montage non destructif, lecture du fichier par morceaux (un jam de 20 min ne tient pas en mémoire), export WAV vers Notes ou Comparo. Mode libre sans grille en option. Design validé le 18 décembre : 4ᵉ pilule « Chop » dans l'en-tête, deux vues Découper / Arranger, bouton ⋯ pour les réglages (tempo, premier temps, caler sur les mesures, clic, boucle), blocs de couleur A, B, C…, arrangement sur une grille de 16 mesures par ligne. Pas encore codé.
+
+## 7. Idées pour la suite (non commencées)
 
 - Fusionner la branche dans `main` pour simplifier le dépôt.
 - Ajuster à l'oreille les simulateurs « Écouter sur ».

@@ -3,6 +3,10 @@ import UniformTypeIdentifiers
 
 struct NotesView: View {
     @EnvironmentObject private var store: NotesStore
+    @EnvironmentObject private var ideas: IdeasStore
+    @EnvironmentObject private var recorder: IdeaRecorder
+    @EnvironmentObject private var player: NotesPlayer
+    @EnvironmentObject private var app: AppState
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var compact: Bool { sizeClass == .compact }
 
@@ -15,7 +19,19 @@ struct NotesView: View {
                     if let p = store.current {
                         ProjectDetail(project: p, compact: compact)
                     } else {
-                        ProjectList()
+                        VStack(alignment: .leading, spacing: 28) {
+                            HStack(spacing: 8) {
+                                PillButton(title: "Projets", selected: app.notesSection == .projects) {
+                                    withAnimation(.easeOut(duration: 0.15)) { app.notesSection = .projects }
+                                }
+                                PillButton(title: "Rec", selected: app.notesSection == .ideas) {
+                                    withAnimation(.easeOut(duration: 0.15)) { app.notesSection = .ideas }
+                                }
+                                Spacer(minLength: 0)
+                                if app.notesSection == .ideas { RecordSettingsButton() }
+                            }
+                            if app.notesSection == .ideas { IdeasPanel() } else { ProjectList() }
+                        }
                     }
                 }
                 .padding(.horizontal, 16)
@@ -25,14 +41,40 @@ struct NotesView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: store.openId) { _, _ in proxy.scrollTo("top", anchor: .top) }
+            .onChange(of: app.notesSection) { _, _ in player.pause() }
         }
+        .onAppear(perform: quickRecord)
+        .onChange(of: app.quickRecord) { _, on in if on { quickRecord() } }
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Color.acBackground) }
         .background(Color.acBackground.ignoresSafeArea())
         .foregroundStyle(Color.acInk)
     }
 
+    /// "Enregistrer une idée" from Siri, Shortcuts or the Action button: straight to Rec, recording.
+    private func quickRecord() {
+        guard app.quickRecord else { return }
+        app.quickRecord = false
+        store.open(nil)
+        app.notesSection = .ideas
+        guard !recorder.isActive else { return }
+        player.pause()
+        Task {
+            try? await Task.sleep(for: .milliseconds(400))   // let the app finish coming to the front
+            recorder.record(into: ideas)
+        }
+    }
+
     private var bannerText: String {
+        switch recorder.phase {
+        case .countIn(let n): return "Décompte · \(n)"
+        case .recording: return "● Enregistrement · \(Format.time(recorder.elapsed))"
+        case .idle: break
+        }
+        if store.current == nil && app.notesSection == .ideas {
+            return ideas.ideas.isEmpty ? "Enregistrez une idée en un geste"
+                : "\(NotesClock.plural(ideas.ideas.count, "idée")) enregistrée\(ideas.ideas.count > 1 ? "s" : "")"
+        }
         if let p = store.current {
             return "\(p.name.isEmpty ? "Sans titre" : p.name) · \(p.status) · \(NotesClock.plural(p.bounces.count, "version"))"
         }
@@ -127,7 +169,7 @@ private struct StatusChip: View {
     }
 }
 
-private struct EmptyRow: View {
+struct EmptyRow: View {
     let text: String
     var body: some View {
         Text(text)
@@ -396,7 +438,7 @@ private struct Timeline: View {
     }
 }
 
-private struct MiniPlay: View {
+struct MiniPlay: View {
     let playing: Bool
     let enabled: Bool
     let action: () -> Void

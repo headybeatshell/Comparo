@@ -30,6 +30,20 @@ Les trois outils sont là : **Comparo**, **Notes** et **Ghost**. On passe de l'u
 - **Où sont les données :** dans Fichiers › Sur mon iPhone › Studio Buddy (`Notes - projets.json` et le dossier `Bounces`). Elles sont aussi incluses dans les sauvegardes iCloud de l'iPhone.
 - **Depuis le site :** « Importer une sauvegarde du site » reprend un fichier exporté avec « Exporter mes projets ». Les fichiers audio ne sont pas dans la sauvegarde : « Associer le fichier audio » les relie à nouveau.
 
+## Rec (dans Notes, version 1.1)
+
+- **Enregistrer :** pilule « Rec » sous le bandeau de Notes, puis le gros bouton corail. Le son est pris sans le traitement automatique de la voix d'iOS (pas de gain auto ni de réduction de bruit), en WAV 24 bits à la fréquence du matériel (48 kHz en général). Une interface audio branchée est utilisée d'office.
+- **Bouton ⋯ :** à droite des pilules Projets / Rec, il ouvre les réglages d'enregistrement : entrée utilisée, clic au casque, décompte d'une mesure, tempo (réglable ou tapé au doigt). Une pastille menthe s'allume quand le clic ou le décompte est actif, et la ligne sous le vu-mètre les rappelle (« Clic · Décompte · 92 BPM »). Le tempo est gardé avec l'idée.
+- **Vu-mètre :** menthe, jaune au-dessus de −3 dBFS, corail si le signal a saturé.
+- **Favoris :** le cœur d'une idée la met en favori ; le cœur à côté de « Importer » n'affiche que les favoris.
+- **Ranger :** nom, étiquette (Mélodie, Riff, Accords, Rythme, Voix, Autre), tempo, tonalité, texte libre.
+- **Créer un projet :** l'idée devient un projet à l'étape Idée, son enregistrement devient la V1.
+- **Partager le fichier :** une copie au nom lisible (« Idée du 18 déc. à 13 h 20 - 92 BPM.wav »), pour AirDrop vers le Mac.
+- **Importer :** un mémo du Dictaphone ou n'importe quel fichier audio ; « Ouvrir dans Studio Buddy » fonctionne aussi quand Rec est affiché.
+- **Raccourci :** « Enregistrer une idée » apparaît tout seul dans Raccourcis et Spotlight, marche avec Siri (« Enregistrer une idée dans Studio Buddy ») et peut aller sur le bouton Action.
+- **Données :** `Notes - idées.json` et le dossier `Idées`, à côté des projets. Le fichier des projets n'est pas modifié.
+- Quitter Notes ou recevoir un appel arrête l'enregistrement, en gardant ce qui a été joué.
+
 ## Ghost
 
 - **Détecteur de masquage :** chargez deux stems (kick et basse, voix et guitare…) qui démarrent au même moment. L'analyse se fait sur l'iPhone, en quelques secondes.

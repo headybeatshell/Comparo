@@ -44,6 +44,10 @@ struct HelpView: View {
                         "Ajoutez vos bounces : ils sont numérotés V1, V2, V3… et gardés dans l’app.",
                         "Pendant l’écoute, commencez à écrire : la note se place à l’instant où vous avez commencé. Touchez un repère menthe pour y revenir.",
                         "« Mettre en A » et « Mettre en B » envoient une version dans Comparo.",
+                        "Rec : touchez « Enregistrer » et jouez. Le son est pris sans traitement, en WAV. Le bouton ⋯ règle le clic au casque, le décompte et le tempo.",
+                        "Le cœur d’une idée la met en favori ; le cœur à côté de « Importer » n’affiche que les favoris.",
+                        "Une idée qui prend forme devient un projet en un geste : son enregistrement devient la V1.",
+                        "Raccourci : dites « Enregistrer une idée dans Studio Buddy », ou mettez ce raccourci sur le bouton Action.",
                     ])
                     section(logo: AnyView(GhostLogo()), title: "Ghost", lines: [
                         "Chargez deux stems exportés de la même session, par exemple kick et basse.",

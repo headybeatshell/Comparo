@@ -8,9 +8,22 @@ enum Tool: String, CaseIterable, Identifiable {
     }
 }
 
+enum NotesSection { case projects, ideas }
+
 @MainActor
 final class AppState: ObservableObject {
+    /// One instance, so the "Enregistrer une idée" shortcut can reach it.
+    static let shared = AppState()
+
     @Published var tool: Tool = .comparo
+    @Published var notesSection: NotesSection = .projects
+    /// Set by the shortcut; Notes starts a recording and clears it.
+    @Published var quickRecord = false
+
+    func requestQuickRecord() {
+        tool = .notes
+        quickRecord = true
+    }
 }
 
 /// Logo + tool name, then the pills to switch tools. At the top of every tool, scrolls with it.
@@ -171,6 +184,8 @@ struct RootView: View {
     @EnvironmentObject private var comparo: ComparoModel
     @EnvironmentObject private var notesPlayer: NotesPlayer
     @EnvironmentObject private var ghost: GhostModel
+    @EnvironmentObject private var ideas: IdeasStore
+    @EnvironmentObject private var recorder: IdeaRecorder
 
     var body: some View {
         Group {
@@ -182,8 +197,12 @@ struct RootView: View {
         }
         .onChange(of: app.tool) { _, t in
             if t != .comparo { comparo.pause() }
-            if t != .notes { notesPlayer.pause() }
+            if t != .notes { notesPlayer.pause(); recorder.stop() }   // leaving Notes ends the take (it is kept)
             if t != .ghost { ghost.pause() }
+        }
+        .onAppear {
+            let store = ideas
+            recorder.onFinish = { take in Task { await store.add(take) } }
         }
     }
 }
