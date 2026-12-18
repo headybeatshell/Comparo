@@ -1,0 +1,97 @@
+# Studio Buddy — récapitulatif du projet
+
+Document de passation : il résume tout le travail fait jusqu'ici (décembre 2026), pour continuer dans une autre conversation avec Claude. Donnez ce fichier à Claude en début de conversation, avec les fichiers de code concernés par ce que vous voulez changer.
+
+## 1. Le produit
+
+**Studio Buddy** est une app iOS native (iPhone et iPad) pour producteurs et ingénieurs du son. Elle regroupe trois outils, accessibles par trois pilules sous le logo :
+
+| Outil | Rôle |
+|---|---|
+| **Comparo** | Comparaison A/B de deux fichiers audio lus en parfaite synchronisation, avec bascule sans coupure. Mesure LUFS intégré (ITU-R BS.1770) et true peak (suréchantillonnage 4x). « Écouter sur » : simulation téléphone, écouteurs bas de gamme, voiture, enceinte Bluetooth. « Normalisation » : volume appliqué par Spotify (−14 LUFS), Apple Music (−16 LUFS) ou YouTube (−14 LUFS, jamais monté). |
+| **Notes** | Suivi des projets inachevés : étapes (Idée, Composition, Arrangement, Mix, Master, Terminé), versions de bounce V1, V2…, notes horodatées sur la forme d'onde. Un projet non modifié depuis 14 jours est « en pause ». « Mettre en A / B » envoie une version dans Comparo. |
+| **Ghost** | Détecteur de masquage : deux stems (kick et basse, voix et guitare…), analyse spectrale par tranches de 1/6 d'octave, zones où les deux sons se masquent (moins de 12 dB d'écart), spectre moyen, carte temps/fréquence, conseils EQ ou sidechain, écoute filtrée d'une zone. |
+
+Principes : tout se fait sur l'appareil, aucune donnée collectée, aucun compte. Lecture fidèle : sans option, le son n'est ni rééchantillonné ni traité (seul un fondu de 5 ms à la bascule A/B évite les clics).
+
+Il y a un bouton « ? » en haut à droite qui ouvre une aide plein écran sur fond noir.
+
+## 2. Où en est la publication (18 décembre 2026)
+
+- Compte Apple Developer actif, équipe « Benjamin Menard ».
+- Identifiant de l'app (bundle ID) choisi dans Xcode : `fr.benjaminmenard.studiobuddy` (à vérifier dans Xcode : seul le début `fr.benjaminmenard.studi…` était visible sur la capture).
+- Version 1.0 (build 1) archivée et envoyée sur App Store Connect le 17 décembre, avec un simple avertissement : à partir d'avril 2027, les envois devront être compilés avec Xcode 27.
+- En cours : remplissage de la fiche App Store, puis ajout du build, TestFlight et soumission. Le guide complet est dans `ios-native/APP-STORE.md`.
+- Page de confidentialité et d'assistance : `legal/index.html`, prévue à l'adresse https://headybeatshell.github.io/Comparo/legal/ (nécessite GitHub Pages activé sur la branche).
+
+**À faire avant la prochaine version** : le dépôt contient encore l'ancien identifiant `app.audiocompanion.ios` dans `ios-native/AudioCompanion.xcodeproj/project.pbxproj` (2 lignes `PRODUCT_BUNDLE_IDENTIFIER`). Remplacez-le par votre vrai identifiant, sinon un nouveau téléchargement du dépôt compilerait une app différente. Pour chaque mise à jour, augmentez aussi `MARKETING_VERSION` (1.1…) et `CURRENT_PROJECT_VERSION` (2, 3…).
+
+## 3. Le code
+
+Dépôt GitHub : `headybeatshell/Comparo`, branche `claude/audio-ab-comparison-tool-4ksj1l` (pas encore fusionnée dans `main`).
+
+| Dossier | Contenu |
+|---|---|
+| `ios-native/` | **L'app Studio Buddy** (Swift / SwiftUI). C'est la version à faire évoluer. |
+| `index.html` | Version web d'origine, un seul fichier (Comparo, Notes, Ghost). Nom affiché : « Audio Companion ». |
+| `site/` | La version web prête à déposer sur un serveur, générée par `python3 tools/build-site.py` à partir de `index.html`. |
+| `ios-app/` | Ancienne app hybride (Capacitor, le site dans une coquille). Remplacée par `ios-native/`, gardée pour mémoire. |
+| `legal/` | Page confidentialité et assistance de l'App Store. |
+| `versions/comparo-v1.html` | Première version, Comparo seul. |
+
+### Structure de l'app native (`ios-native/AudioCompanion/`)
+
+Le projet Xcode s'appelle encore `AudioCompanion` en interne : c'est sans importance, seul le nom affiché compte (« Studio Buddy »). Tout fichier `.swift` ajouté dans ce dossier est inclus automatiquement dans le projet (Xcode 16, dossiers synchronisés). Cible : iOS 17, Swift 5.
+
+| Fichier | Rôle |
+|---|---|
+| `AudioCompanionApp.swift` | Point d'entrée, session audio `.playback`, réception des fichiers « Ouvrir dans Studio Buddy ». |
+| `Shared/Theme.swift` | Couleurs, polices et composants de base (bouton lecture, bandeau, lignes d'options). |
+| `Shared/AppShell.swift` | En-tête (logo, nom, bouton ?), pilules Comparo / Notes / Ghost, logos, `FlowLayout`. |
+| `Shared/HelpView.swift` | L'écran d'aide plein écran. |
+| `Audio/PlaybackEngine.swift` | Moteur de lecture A/B (AVAudioEngine, rendu échantillon par échantillon, fondus, chaîne EQ / compresseur / réverb pour « Écouter sur »). Aussi utilisé par Ghost. |
+| `Audio/Loudness.swift` | Mesure LUFS et true peak (version rapide avec Accelerate + version de référence). |
+| `Audio/Presets.swift` | Réglages des simulateurs « Écouter sur », plateformes de normalisation, formatage des nombres en français. |
+| `Audio/AudioFileLoader.swift` | Chargement des fichiers (WAV, AIFF, FLAC, MP3, AAC) et rééchantillonnage si besoin. |
+| `Comparo/ComparoModel.swift`, `ComparoView.swift` | Logique et écran de Comparo (écran de verrouillage, vibration à la bascule…). |
+| `Notes/NotesData.swift`, `NotesStore.swift`, `NotesPlayer.swift`, `NotesView.swift` | Données, enregistrement, lecture et écrans de Notes. |
+| `Ghost/GhostAnalysis.swift`, `GhostModel.swift`, `GhostView.swift` | Analyse de masquage, logique et écran de Ghost. |
+
+### Données de Notes
+
+Dans le dossier Documents de l'app, visible dans **Fichiers › Sur mon iPhone › Studio Buddy** :
+- `Notes - projets.json` : tous les projets, versions et notes (format compatible avec les sauvegardes exportées par la version web) ;
+- `Bounces/` : les fichiers audio des versions.
+
+Toute évolution du format doit rester capable de relire les anciens fichiers.
+
+## 4. Le design
+
+Inspiré de capital.xyz. Thème sombre uniquement.
+
+| Élément | Valeur |
+|---|---|
+| Fond | noir |
+| Texte | crème |
+| Cartes | crème, texte noir ; la piste écoutée passe en carte claire |
+| Bandeau d'état | menthe, en haut de chaque outil |
+| Bouton lecture | rond, vert `#00A86B` avec halo à l'arrêt ; corail **uni, sans dégradé** pendant la lecture (Pause) |
+| Boutons A / B sélectionnés | aplat blanc, lettre noire ; non sélectionné : contour |
+| Options « Écouter sur » | lignes à filets fins, pas de « › », une petite puce ronde menthe sur l'option choisie |
+| Typographie | grands titres en grotesque fine, libellés en mono majuscule espacée |
+
+Choix déjà tranchés : pas d'accroche (grand titre) en haut des outils, pas de libellé de marque au-dessus du logo, pas de « .wav » dans le bandeau.
+
+## 5. Méthode de travail
+
+- Claude écrit le code, mais ne peut pas compiler une app iOS : il faut Xcode sur votre Mac.
+- Boucle habituelle : Claude modifie des fichiers → vous les remplacez dans le projet → ▶ dans Xcode → en cas d'erreur, vous envoyez une capture de la liste des erreurs (icône ⚠︎) → Claude corrige.
+- Pour une nouvelle version : **Product › Archive** puis **Distribute App**, après avoir augmenté le numéro de build.
+- Les fiches App Store en français et les textes prêts à copier sont dans `ios-native/APP-STORE.md`.
+
+## 6. Idées pour la suite (non commencées)
+
+- Renommer aussi la version web et le site en « Studio Buddy ».
+- Fusionner la branche dans `main` pour simplifier le dépôt.
+- Ajuster à l'oreille les simulateurs « Écouter sur ».
+- Préparer la compilation avec Xcode 27 avant avril 2027.
