@@ -347,8 +347,8 @@ private struct IdeaDetail: View {
 
             Button { withAnimation(.easeOut(duration: 0.15)) { details.toggle() } } label: {
                 HStack(spacing: 8) {
-                    MonoLabel(text: L("Détails"), size: 12, tracking: 0.14)
-                    Image(systemName: details ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .semibold))
+                    MonoLabel(text: details ? L("Masquer les détails") : L("Ajouter des détails"), size: 12, tracking: 0.14)
+                    Image(systemName: details ? "minus" : "plus").font(.system(size: 11, weight: .semibold))
                 }
                 .foregroundStyle(Color.acMuted)
                 .padding(.vertical, 6)
@@ -399,8 +399,6 @@ private struct IdeaDetail: View {
                     if let url = ideas.shareURL(idea) { share = ShareFile(url: url) }
                 }
             }
-            Text(L("« Créer un projet » ouvre un projet à l’étape Idée, avec cet enregistrement en V1."))
-                .font(.text(14)).foregroundStyle(Color.acMuted)
 
             HStack {
                 Spacer()
