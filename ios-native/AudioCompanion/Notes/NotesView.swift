@@ -170,10 +170,13 @@ private struct StageMenu: View {
         } label: {
             HStack(spacing: 10) {
                 MonoLabel(text: L("Étape :"), size: 12, tracking: 0.14).foregroundStyle(Color.acMuted)
-                MonoLabel(text: NotesClock.statusLabel(status), size: 12, tracking: 0.14).foregroundStyle(Color.black)
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(Color.white, in: Capsule())
-                Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.acMuted)
+                HStack(spacing: 8) {
+                    MonoLabel(text: NotesClock.statusLabel(status), size: 12, tracking: 0.14)
+                    Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold))
+                }
+                .foregroundStyle(Color.black)
+                .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 8)
+                .background(Color.white, in: Capsule())
             }
             .contentShape(Rectangle())
         }
@@ -265,6 +268,7 @@ private struct ProjectDetail: View {
                            danger: true, armed: confirmDelete) {
                     if confirmDelete { store.deleteProject(project.id) } else { arm($confirmDelete) }
                 }
+                Spacer()
             }
         }
         .fileImporter(isPresented: $adding, allowedContentTypes: [.audio], allowsMultipleSelection: true) { r in
@@ -397,6 +401,7 @@ private struct Timeline: View {
                            danger: true, armed: confirmDelete) {
                     if confirmDelete { player.stop(); store.deleteBounce(project.id, bounce.id) } else { arm($confirmDelete) }
                 }
+                Spacer()
             }
         }
         .padding(.horizontal, 20).padding(.vertical, 22)

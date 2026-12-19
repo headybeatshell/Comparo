@@ -212,9 +212,9 @@ struct WarnBadge: View {
             Text(message)
                 .font(.text(15))
                 .foregroundStyle(Color.acInk)
+                .frame(width: 250, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: 300, alignment: .leading)
-                .padding(18)
+                .padding(.horizontal, 24).padding(.vertical, 22)
                 .presentationCompactAdaptation(.popover)
                 .presentationBackground(Color.acChip)
         }

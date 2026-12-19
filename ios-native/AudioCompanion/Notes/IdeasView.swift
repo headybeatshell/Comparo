@@ -408,6 +408,7 @@ private struct IdeaDetail: View {
                            danger: true, armed: confirmDelete) {
                     if confirmDelete { player.stop(); ideas.delete(idea.id) } else { arm($confirmDelete) }
                 }
+                Spacer()
             }
         }
         .padding(.horizontal, 20).padding(.vertical, 22)
