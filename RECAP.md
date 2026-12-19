@@ -16,12 +16,12 @@ Principes : tout se fait sur l'appareil, aucune donnée collectée, aucun compte
 
 Il y a un bouton « ? » en haut à droite qui ouvre une aide plein écran sur fond noir.
 
-## 2. Où en est la publication (18 décembre 2026)
+## 2. Où en est la publication (19 décembre 2026)
 
 - Compte Apple Developer actif, équipe « Benjamin Menard ».
 - Identifiant de l'app (bundle ID) : `fr.benjaminmenard.studiobuddy`, enregistré chez Apple et inscrit dans le projet Xcode du dépôt. Il ne doit plus changer.
 - Version 1.0 (build 1) archivée et envoyée sur App Store Connect le 17 décembre, avec un simple avertissement : à partir d'avril 2027, les envois devront être compilés avec Xcode 27.
-- En cours : remplissage de la fiche App Store, puis ajout du build, TestFlight et soumission. Le guide complet est dans `ios-native/APP-STORE.md`.
+- Fiche remplie et 1.0 soumise. Apple a répondu « Guideline 2.1 – Information Needed » (demande de vidéo et d'explications, pas un refus). Réponse envoyée le 19 décembre avec une vidéo sur iPhone et le texte de `ios-native/APP-REVIEW-REPLY.md` ; fichiers de démo dans `demo/studio-buddy-demo.zip`. **En attente d'Apple.** Le guide de publication est dans `ios-native/APP-STORE.md`.
 - Page de confidentialité et d'assistance : `legal/index.html`, prévue à l'adresse https://headybeatshell.github.io/Comparo/legal/ (nécessite GitHub Pages activé sur la branche).
 
 **Pour chaque mise à jour**, augmentez `MARKETING_VERSION` (1.1…) et `CURRENT_PROJECT_VERSION` (2, 3…).
@@ -84,6 +84,8 @@ Choix déjà tranchés : pas d'accroche (grand titre) en haut des outils, pas de
 
 ## 5. Méthode de travail
 
+- L'historique complet des échanges et des décisions est dans `HISTORIQUE.md`.
+
 - Maquette de design (Rec et Chop) : https://claude.ai/artifact/27Qe1kMnxYSQAEwEVpPJ6k
 
 - Claude écrit le code, mais ne peut pas compiler une app iOS : il faut Xcode sur votre Mac.
@@ -94,10 +96,11 @@ Choix déjà tranchés : pas d'accroche (grand titre) en haut des outils, pas de
 ## 6. Version 1.1 (décembre 2026)
 
 - **Rec** (dans Notes, pilule « Rec » à côté de « Projets ») : code écrit et design validé le 18 décembre, compilé et testé sur iPhone le même jour : tout fonctionne. Le décompte s'entend toujours, même sans le clic. Version 1.1 (build 2) dans le projet Xcode, à archiver une fois la 1.0 validée par Apple. Fichiers : `Notes/IdeaRecorder.swift`, `IdeasStore.swift`, `IdeasView.swift`, `IdeasData.swift`, `Shared/RecordIdeaIntent.swift`, plus de petites modifications de `NotesView`, `NotesStore`, `AppShell`, `AudioCompanionApp`, `HelpView` et `Support/Info.plist` (autorisation du micro). Enregistrement WAV 24 bits sans traitement iOS ; bouton ⋯ qui ouvre une feuille de réglages (entrée, clic au casque, décompte, tempo avec Tap) ; favoris (cœur sur chaque idée, cœur-filtre à côté de « Importer ») à la place des filtres par étiquette ; étiquettes, « Créer un projet » (l'idée devient la V1), partage, import, raccourci « Enregistrer une idée ». Données : `Notes - idées.json` et dossier `Idées/`.
-- **Chop** (4ᵉ outil, prévu en 1.2) : **codé le 18 décembre, pas encore compilé**. Fichiers : `Chop/ChopData.swift` (jam, blocs, arrangement), `ChopEngine.swift` (lecture par morceaux depuis le disque sur un fil de lecture, anneau de tampons, clic calé sur la grille, fondus de 2 ms aux coupes, export WAV 24 bits), `ChopModel.swift`, `ChopView.swift`, plus `AppShell` (4ᵉ pilule, logo à deux barres), `AudioCompanionApp`, `HelpView`. Ajouts à la maquette : liste « Jams » des jams déjà importés, bouton « Ici » pour placer le premier temps à la tête de lecture, « Annuler » pendant le marquage, appui long pour supprimer un bloc. Données : `Chop - jams.json` et dossier `Chop/`.
+- **Chop** (4ᵉ outil) : codé le 18 décembre, **compilé et testé sur iPhone : tout fonctionne**. Recommandation : le sortir avec Rec dans la 1.1. Fichiers : `Chop/ChopData.swift` (jam, blocs, arrangement), `ChopEngine.swift` (lecture par morceaux depuis le disque sur un fil de lecture, anneau de tampons, clic calé sur la grille, fondus de 2 ms aux coupes, export WAV 24 bits), `ChopModel.swift`, `ChopView.swift`, plus `AppShell` (4ᵉ pilule, logo à deux barres), `AudioCompanionApp`, `HelpView`. Ajouts à la maquette : liste « Jams » des jams déjà importés, bouton « Ici » pour placer le premier temps à la tête de lecture, « Annuler » pendant le marquage, appui long pour supprimer un bloc. Données : `Chop - jams.json` et dossier `Chop/`.
 
 ## 7. Idées pour la suite (non commencées)
 
+- Version anglaise de l'app pour la 1.1 (proposée, pas commencée).
 - Fusionner la branche dans `main` pour simplifier le dépôt.
 - Ajuster à l'oreille les simulateurs « Écouter sur ».
 - Préparer la compilation avec Xcode 27 avant avril 2027.
