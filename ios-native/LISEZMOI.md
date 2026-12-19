@@ -108,3 +108,11 @@ Les fichiers ajoutés dans `AudioCompanion/` sont pris en compte automatiquement
 ## Différence avec `ios-app/`
 
 `ios-app/` est la version hybride : le site affiché dans une app. Cette version-ci la remplace. Elle utilise le même identifiant d'app, ce qui permet de l'envoyer sur l'App Store à la place de la version hybride. Les étapes App Store (TestFlight, fiche, captures) sont les mêmes que dans `ios-app/LISEZMOI-iOS.md`.
+
+## Widget « Rec » (version 2.0)
+
+- Code : `RecWidget/RecWidget.swift` (cible Xcode `RecWidget`, extension WidgetKit intégrée à l'app). Info.plist de l'extension : `Support/RecWidget-Info.plist`.
+- Tailles : petit widget d'écran d'accueil, rond et ligne de l'écran verrouillé. Un toucher ouvre `studiobuddy://rec` : l'app passe sur Rec et lance l'enregistrement (comme le raccourci « Enregistrer une idée »).
+- Signature : dans **Signing & Capabilities**, choisir la même équipe pour la cible `RecWidget` que pour l'app. Identifiant : `fr.benjaminmenard.studiobuddy.RecWidget`.
+- **À chaque nouvelle version**, changer `MARKETING_VERSION` et `CURRENT_PROJECT_VERSION` dans les deux cibles (App et RecWidget) : Apple refuse un envoi où elles diffèrent.
+

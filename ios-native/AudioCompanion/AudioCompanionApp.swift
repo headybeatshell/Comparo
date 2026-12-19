@@ -33,6 +33,11 @@ struct AudioCompanionApp: App {
                 // a new version of the open Notes project, an idea in the notebook, a jam in Chop,
                 // otherwise a track in Comparo
                 .onOpenURL { url in
+                    // studiobuddy://rec: the Rec widget, straight to recording
+                    if url.scheme == "studiobuddy" {
+                        if url.host == "rec" { app.requestQuickRecord() }
+                        return
+                    }
                     guard url.isFileURL else { return }
                     if app.tool == .notes, let pid = notes.openId {
                         Task { await notes.addBounce(to: pid, from: url) }
