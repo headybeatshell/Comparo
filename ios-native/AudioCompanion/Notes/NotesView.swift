@@ -148,20 +148,20 @@ private struct StatusChip: View {
     }
 }
 
-/// "Avancement": shows only the current stage; touch it to pick another.
+/// "Étape": shows only the current stage; touch it to pick another.
 private struct StageMenu: View {
     let status: String
     let set: (String) -> Void
     var body: some View {
         Menu {
-            Picker(L("Avancement"), selection: Binding(get: { status }, set: set)) {
+            Picker(L("Étape"), selection: Binding(get: { status }, set: set)) {
                 ForEach(NotesClock.statuses, id: \.self) { s in
                     Text(NotesClock.statusLabel(s)).tag(s)
                 }
             }
         } label: {
             HStack(spacing: 10) {
-                MonoLabel(text: L("Avancement"), size: 12, tracking: 0.14).foregroundStyle(Color.acMuted)
+                MonoLabel(text: L("Étape :"), size: 12, tracking: 0.14).foregroundStyle(Color.acMuted)
                 MonoLabel(text: NotesClock.statusLabel(status), size: 12, tracking: 0.14).foregroundStyle(Color.black)
                     .padding(.horizontal, 14).padding(.vertical, 8)
                     .background(Color.white, in: Capsule())
@@ -169,7 +169,7 @@ private struct StageMenu: View {
             }
             .contentShape(Rectangle())
         }
-        .accessibilityLabel(L("Avancement : \(NotesClock.statusLabel(status))"))
+        .accessibilityLabel(L("Étape : \(NotesClock.statusLabel(status))"))
     }
 }
 
