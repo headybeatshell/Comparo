@@ -21,7 +21,7 @@ struct IdeasPanel: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: 8) {
-                    SectionTitle("Idées")
+                    SectionTitle(L("Idées"))
                     Spacer()
                     Button {
                         withAnimation(.easeOut(duration: 0.15)) { favOnly.toggle(); ideas.openId = nil }
@@ -35,9 +35,9 @@ struct IdeasPanel: View {
                             .contentShape(Circle())
                     }
                     .buttonStyle(PressScale())
-                    .accessibilityLabel("Afficher seulement les favoris")
+                    .accessibilityLabel(L("Afficher seulement les favoris"))
                     .accessibilityAddTraits(favOnly ? .isSelected : [])
-                    ActionPill(title: "Importer") { importing = true }
+                    ActionPill(title: L("Importer")) { importing = true }
                         .disabled(ideas.busy)
                 }
                 if !ideas.message.isEmpty {
@@ -47,8 +47,8 @@ struct IdeasPanel: View {
                 }
                 if list.isEmpty {
                     EmptyRow(text: ideas.ideas.isEmpty
-                             ? "Aucune idée pour l’instant. Touchez « Enregistrer » et jouez : mélodie, riff, accords… Vous pouvez aussi importer un mémo du Dictaphone."
-                             : "Aucune idée en favori. Touchez le cœur d’une idée pour la retrouver ici.")
+                             ? L("Aucune idée pour l’instant. Touchez « Enregistrer » et jouez : mélodie, riff, accords… Vous pouvez aussi importer un mémo du Dictaphone.")
+                             : L("Aucune idée en favori. Touchez le cœur d’une idée pour la retrouver ici."))
                 }
                 ForEach(list) { i in
                     row(i)
@@ -56,7 +56,7 @@ struct IdeasPanel: View {
                         IdeaDetail(idea: i).padding(.vertical, 16).id(i.id)
                     }
                 }
-                Text("Les idées sont enregistrées en WAV dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Studio Buddy › Idées.")
+                Text(L("Les idées sont enregistrées en WAV dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Studio Buddy › Idées."))
                     .font(.text(15)).foregroundStyle(Color.acMuted)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -101,7 +101,7 @@ struct IdeasPanel: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressScale())
-            .accessibilityLabel(i.fav ? "Retirer des favoris" : "Ajouter aux favoris")
+            .accessibilityLabel(i.fav ? L("Retirer des favoris") : L("Ajouter aux favoris"))
         }
         .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
     }
@@ -140,17 +140,17 @@ private struct RecordPanel: View {
     }
 
     private var statusLine: String {
-        if recorder.clipped { return "Saturation : baissez le niveau ou éloignez le micro" }
+        if recorder.clipped { return L("Saturation : baissez le niveau ou éloignez le micro") }
         switch recorder.phase {
         case .idle:
             // The settings live behind ⋯: recall the ones that are on
             var parts: [String] = []
-            if recorder.clickOn { parts.append("Clic") }
-            if recorder.countIn { parts.append("Décompte") }
+            if recorder.clickOn { parts.append(L("Clic")) }
+            if recorder.countIn { parts.append(L("Décompte")) }
             if !parts.isEmpty { parts.append("\(recorder.bpm) BPM") }
-            return parts.isEmpty ? "Touchez pour enregistrer" : parts.joined(separator: " · ")
-        case .countIn: return "Décompte… jouez sur le 1"
-        case .recording: return recorder.inputName.isEmpty ? "Enregistrement" : "Enregistrement · \(recorder.inputName)"
+            return parts.isEmpty ? L("Touchez pour enregistrer") : parts.joined(separator: " · ")
+        case .countIn: return L("Décompte… jouez sur le 1")
+        case .recording: return recorder.inputName.isEmpty ? L("Enregistrement") : L("Enregistrement · \(recorder.inputName)")
         }
     }
 }
@@ -179,7 +179,7 @@ struct RecordSettingsButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(PressScale())
-        .accessibilityLabel("Réglages d’enregistrement")
+        .accessibilityLabel(L("Réglages d’enregistrement"))
         .sheet(isPresented: $open) {
             RecordSettingsSheet { open = false }
                 .environmentObject(recorder)
@@ -200,23 +200,23 @@ private struct RecordSettingsSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    MonoLabel(text: "Réglages d’enregistrement", size: 12, tracking: 0.16).foregroundStyle(Color.acMuted)
+                    MonoLabel(text: L("Réglages d’enregistrement"), size: 12, tracking: 0.16).foregroundStyle(Color.acMuted)
                     Spacer()
                     ActionPill(title: "OK", action: done)
                 }
                 .padding(.bottom, 4)
                 HStack(spacing: 16) {
-                    Text("Entrée").font(.text(20)).foregroundStyle(Color.acInk)
+                    Text(L("Entrée")).font(.text(20)).foregroundStyle(Color.acInk)
                     Spacer()
-                    MonoLabel(text: recorder.inputName.isEmpty ? "Micro de l’iPhone" : recorder.inputName, size: 11.5, tracking: 0.12)
+                    MonoLabel(text: recorder.inputName.isEmpty ? L("Micro de l’iPhone") : recorder.inputName, size: 11.5, tracking: 0.12)
                         .foregroundStyle(Color.acMuted).lineLimit(1)
                 }
                 .padding(.vertical, 18)
                 .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
-                OptionRow(label: "Clic au casque", selected: recorder.clickOn, action: { recorder.clickOn.toggle() }) {
+                OptionRow(label: L("Clic au casque"), selected: recorder.clickOn, action: { recorder.clickOn.toggle() }) {
                     OnOff(on: recorder.clickOn)
                 }
-                OptionRow(label: "Décompte d’une mesure", selected: recorder.countIn, action: { recorder.countIn.toggle() }) {
+                OptionRow(label: L("Décompte d’une mesure"), selected: recorder.countIn, action: { recorder.countIn.toggle() }) {
                     OnOff(on: recorder.countIn)
                 }
                 .disabled(recorder.isActive)
@@ -224,7 +224,7 @@ private struct RecordSettingsSheet: View {
                     TempoRow().disabled(recorder.isActive)
                 }
                 if recorder.clickOn {
-                    Text("Sans casque, le clic s’entendra dans l’enregistrement. Un casque filaire de préférence : en Bluetooth, le clic arrive en retard.")
+                    Text(L("Sans casque, le clic s’entendra dans l’enregistrement. Un casque filaire de préférence : en Bluetooth, le clic arrive en retard."))
                         .font(.text(14)).foregroundStyle(Color.acMuted)
                         .padding(.top, 14)
                 }
@@ -247,7 +247,7 @@ struct RecordDisc: View {
                 switch phase {
                 case .idle:
                     Circle().fill(Color.acCoral)
-                    Text("Enregistrer").font(.display(size * 0.12, .regular)).foregroundStyle(.white)
+                    Text(L("Enregistrer")).font(.display(size * 0.12, .regular)).foregroundStyle(.white)
                 case .countIn(let n):
                     Circle().strokeBorder(Color.acCoral, lineWidth: 3)
                     Text("\(n)").font(.display(size * 0.42)).foregroundStyle(Color.acInk).monospacedDigit()
@@ -265,7 +265,7 @@ struct RecordDisc: View {
             .contentShape(Circle())
         }
         .buttonStyle(PressScale())
-        .accessibilityLabel(phase == .idle ? "Enregistrer une idée" : "Arrêter l’enregistrement")
+        .accessibilityLabel(phase == .idle ? L("Enregistrer une idée") : L("Arrêter l’enregistrement"))
     }
 }
 
@@ -290,7 +290,7 @@ struct OnOff: View {
     let on: Bool
     var body: some View {
         HStack(spacing: 10) {
-            MonoLabel(text: on ? "Oui" : "Non", size: 12).foregroundStyle(on ? Color.acInk : Color.acMuted)
+            MonoLabel(text: on ? L("Oui") : L("Non"), size: 12).foregroundStyle(on ? Color.acInk : Color.acMuted)
             Circle().fill(on ? Color.acMint : .clear).frame(width: 8, height: 8)
         }
     }
@@ -303,16 +303,16 @@ private struct TempoRow: View {
         HStack(spacing: 10) {
             Text("Tempo").font(.text(20)).foregroundStyle(Color.acInk)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            step("−", "Ralentir") { recorder.bpm -= 1 }
+            step("−", L("Ralentir")) { recorder.bpm -= 1 }
             VStack(spacing: 0) {
                 Text("\(recorder.bpm)").font(.display(26)).monospacedDigit()
                 MonoLabel(text: "BPM", size: 10).foregroundStyle(Color.acMuted)
             }
             .frame(minWidth: 52)
             .accessibilityElement(children: .combine)
-            step("+", "Accélérer") { recorder.bpm += 1 }
+            step("+", L("Accélérer")) { recorder.bpm += 1 }
             ActionPill(title: "Tap") { recorder.tap() }
-                .accessibilityLabel("Taper le tempo")
+                .accessibilityLabel(L("Taper le tempo"))
         }
         .padding(.vertical, 14)
         .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
@@ -348,12 +348,12 @@ private struct IdeaDetail: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            TextField("Nom de l’idée", text: Binding(
+            TextField(L("Nom de l’idée"), text: Binding(
                 get: { idea.name },
                 set: { v in ideas.update(idea.id) { $0.name = String(v.prefix(120)) } }))
                 .font(.display(30)).tracking(-1)
                 .submitLabel(.done)
-            MonoLabel(text: "Enregistrée le \(NotesClock.day(idea.createdAt)) · \(Format.time(idea.duration))", size: 12, tracking: 0.12)
+            MonoLabel(text: L("Enregistrée le \(NotesClock.day(idea.createdAt)) · \(Format.time(idea.duration))"), size: 12, tracking: 0.12)
                 .foregroundStyle(Color.acMuted)
 
             PeaksBar(peaks: idea.peaks, progress: position / max(idea.duration, 0.001)) { frac in
@@ -372,14 +372,14 @@ private struct IdeaDetail: View {
 
             FlowLayout {
                 ForEach(IdeaTags.all, id: \.self) { t in
-                    PillButton(title: t, selected: idea.tag == t) {
+                    PillButton(title: IdeaTags.label(t), selected: idea.tag == t) {
                         ideas.update(idea.id) { $0.tag = $0.tag == t ? "" : t }
                     }
                 }
             }
 
             HStack(spacing: 12) {
-                field("Tempo (BPM)", text: Binding(
+                field(L("Tempo (BPM)"), text: Binding(
                     get: { idea.bpm.map { String($0) } ?? "" },
                     set: { v in
                         let digits = String(v.filter(\.isNumber).prefix(3))
@@ -387,12 +387,12 @@ private struct IdeaDetail: View {
                     }))
                     .keyboardType(.numberPad)
                     .frame(maxWidth: 150)
-                field("Tonalité (ex : La mineur)", text: Binding(
+                field(L("Tonalité (ex : La mineur)"), text: Binding(
                     get: { idea.key },
                     set: { v in ideas.update(idea.id) { $0.key = String(v.prefix(40)) } }))
             }
 
-            TextField("Ce que c’est, où ça pourrait aller…", text: Binding(
+            TextField(L("Ce que c’est, où ça pourrait aller…"), text: Binding(
                 get: { idea.text },
                 set: { v in ideas.update(idea.id) { $0.text = String(v.prefix(2000)) } }), axis: .vertical)
                 .lineLimit(2...8)
@@ -402,20 +402,20 @@ private struct IdeaDetail: View {
                 .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.acLine))
 
             FlowLayout {
-                ActionPill(title: "Créer un projet", primary: true) {
+                ActionPill(title: L("Créer un projet"), primary: true) {
                     player.stop()
                     if ideas.makeProject(idea.id, in: notes) != nil { app.notesSection = .projects }
                 }
-                ActionPill(title: "Partager le fichier") {
+                ActionPill(title: L("Partager le fichier")) {
                     if let url = ideas.shareURL(idea) { share = ShareFile(url: url) }
                 }
             }
-            Text("« Créer un projet » ouvre un projet à l’étape Idée, avec cet enregistrement en V1.")
+            Text(L("« Créer un projet » ouvre un projet à l’étape Idée, avec cet enregistrement en V1."))
                 .font(.text(14)).foregroundStyle(Color.acMuted)
 
             HStack {
                 Spacer()
-                ActionPill(title: confirmDelete ? "Confirmer : supprimer l’idée" : "Supprimer l’idée",
+                ActionPill(title: confirmDelete ? L("Confirmer : supprimer l’idée") : L("Supprimer l’idée"),
                            danger: true, armed: confirmDelete) {
                     if confirmDelete { player.stop(); ideas.delete(idea.id) } else { arm($confirmDelete) }
                 }

@@ -54,7 +54,7 @@ final class ChopModel: ObservableObject {
     private func load() {
         guard let data = try? Data(contentsOf: dataURL) else { return }
         if let list = try? JSONDecoder().decode([ChopSession].self, from: data) { sessions = list }
-        else { message = "Le fichier des jams de Chop n’a pas pu être lu." }
+        else { message = L("Le fichier des jams de Chop n’a pas pu être lu.") }
     }
 
     private func scheduleSave() {
@@ -118,7 +118,7 @@ final class ChopModel: ObservableObject {
     func importFile(_ url: URL, name: String? = nil, projectId: String? = nil) async {
         guard !busy else { return }
         busy = true
-        message = "Import de \(url.lastPathComponent)…"
+        message = L("Import de \(url.lastPathComponent)…")
         let id = NotesClock.uid()
         let docs = self.docs, folder = Self.folder
         let result = await Task.detached(priority: .userInitiated) {
@@ -150,7 +150,7 @@ final class ChopModel: ObservableObject {
             scheduleSave()
             open(id)
         case .failure:
-            message = "Impossible de lire \(url.lastPathComponent). Essayez un fichier WAV, AIFF, M4A ou MP3."
+            message = L("Impossible de lire \(url.lastPathComponent). Essayez un fichier WAV, AIFF, M4A ou MP3.")
         }
     }
 
@@ -210,7 +210,7 @@ final class ChopModel: ObservableObject {
 
     func play() {
         guard let s = current, let url = audioURL(s) else {
-            message = "Le fichier audio de ce jam est introuvable."
+            message = L("Le fichier audio de ce jam est introuvable.")
             return
         }
         do {
@@ -241,7 +241,7 @@ final class ChopModel: ObservableObject {
             playing = true
             startTimer()
         } catch {
-            message = "La lecture n’a pas pu démarrer."
+            message = L("La lecture n’a pas pu démarrer.")
         }
     }
 
@@ -348,15 +348,15 @@ final class ChopModel: ObservableObject {
         markStart = nil
         let a = min(start, bar), len = abs(bar - start)
         guard len >= (s.grid ? 1 : 0.25) else {
-            message = "Passage trop court : touchez au début, laissez jouer, puis touchez à la fin."
+            message = L("Passage trop court : touchez au début, laissez jouer, puis touchez à la fin.")
             return
         }
         guard let letter = ChopPalette.letters.first(where: { l in !s.blocks.contains { $0.id == l } }) else {
-            message = "Huit blocs au plus : supprimez-en un pour en marquer un autre."
+            message = L("Huit blocs au plus : supprimez-en un pour en marquer un autre.")
             return
         }
         message = ""
-        update { $0.blocks.append(ChopBlock(id: letter, name: "Bloc \(letter)", start: max(0, a), len: len)) }
+        update { $0.blocks.append(ChopBlock(id: letter, name: L("Bloc \(letter)"), start: max(0, a), len: len)) }
     }
 
     func cancelMark() { markStart = nil }
@@ -432,7 +432,7 @@ final class ChopModel: ObservableObject {
         stop()
         busy = true
         notice = ""
-        message = "Export de l’arrangement…"
+        message = L("Export de l’arrangement…")
         let base = "\(s.name) - arrangement - \(s.bpm) BPM"
         let safe = String(base.map { "/:\\?%*|\"<>".contains($0) ? "-" : $0 }.prefix(120))
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("Chop/\(NotesClock.uid())", isDirectory: true)
@@ -455,7 +455,7 @@ final class ChopModel: ObservableObject {
             message = ""
             return u
         case .failure:
-            message = "L’export a échoué (espace de stockage plein ?)."
+            message = L("L’export a échoué (espace de stockage plein ?).")
             return nil
         }
     }
@@ -476,12 +476,12 @@ final class ChopModel: ObservableObject {
         try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
         let name = notes.project(pid)?.name ?? s.name
         let label = notes.project(pid)?.bounces.last?.label ?? ""
-        notice = "Exporté : \(label) de « \(name) » dans Notes."
+        notice = L("Exporté : \(label) de « \(name) » dans Notes.")
     }
 
     func exportToComparo(_ comparo: ComparoModel) async {
         guard let file = await renderArrangement() else { return }
         comparo.load(.B, file)
-        notice = "Exporté et mis en B dans Comparo."
+        notice = L("Exporté et mis en B dans Comparo.")
     }
 }

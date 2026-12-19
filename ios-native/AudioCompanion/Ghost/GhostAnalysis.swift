@@ -128,42 +128,60 @@ enum GhostAnalysis {
     // MARK: - Texts (same wording as the web version)
 
     static func freq(_ f: Double) -> String {
-        f < 1000 ? "\(Int(f.rounded())) Hz"
-            : String(format: "%.1f", (f / 100).rounded() / 10).replacingOccurrences(of: ".", with: ",")
-                .replacingOccurrences(of: ",0", with: "") + " kHz"
+        if f < 1000 { return "\(Int(f.rounded())) Hz" }
+        let k = (f / 100).rounded() / 10
+        return (k == k.rounded() ? String(Int(k)) : Lang.decimal(k, 1)) + " kHz"
     }
 
     static func range(_ a: Double, _ b: Double) -> String {
         a < 1000 && b < 1000 ? "\(Int(a.rounded()))–\(Int(b.rounded())) Hz" : "\(freq(a)) – \(freq(b))"
     }
 
+    /// Internal name of the frequency region (picks the advice). `regionLabel` is what the user reads.
     static func region(_ f: Double) -> String {
         f < 60 ? "Sub" : f < 250 ? "Grave" : f < 500 ? "Bas-médium" : f < 2000 ? "Médium"
             : f < 4000 ? "Haut-médium" : f < 8000 ? "Présence" : "Air"
     }
 
+    static func regionLabel(_ f: Double) -> String {
+        switch region(f) {
+        case "Sub": return L("Sub")
+        case "Grave": return L("Grave")
+        case "Bas-médium": return L("Bas-médium")
+        case "Médium": return L("Médium")
+        case "Haut-médium": return L("Haut-médium")
+        case "Présence": return L("Présence")
+        default: return L("Air")
+        }
+    }
+
     static func stats(_ z: GhostZone) -> String {
-        let dom = abs(z.diff) < 1.5 ? "niveaux très proches"
-            : "\(z.diff > 0 ? "A" : "B") plus fort de \(Format.db(abs(z.diff))) dB"
-        return "Masquage \(Int((z.share * 100).rounded())) % du temps · \(dom)"
+        let dom = abs(z.diff) < 1.5 ? L("niveaux très proches")
+            : L("\(z.diff > 0 ? "A" : "B") plus fort de \(Format.db(abs(z.diff))) dB")
+        return L("Masquage \(percent(z.share)) du temps · \(dom)")
+    }
+
+    /// "42 %" in French, "42%" in English
+    static func percent(_ share: Double) -> String {
+        let n = Int((share * 100).rounded())
+        return Lang.isFrench ? "\(n) %" : "\(n)%"
     }
 
     static func advice(_ z: GhostZone) -> String {
         let close = abs(z.diff) < 1.5
         let strong = z.diff > 0 ? "A" : "B", weak = z.diff > 0 ? "B" : "A"
         let at = freq(z.center), r = region(z.center), inter = z.share < 0.4
-        let who = close ? "Décidez lequel des deux doit occuper cette zone, puis" : "\(strong) domine ici :"
-        let target = close ? "creusez l’autre" : "creusez \(weak)"
-        if r == "Sub" || r == "Grave" {
-            return inter
-                ? "Conflit par moments vers \(at). Un sidechain ou un EQ dynamique sur l’un des deux, déclenché par l’autre, libère la place seulement quand ils jouent ensemble."
-                : "\(who) \(target) de 2 à 4 dB vers \(at) avec un Q moyen. Si le grave n’est pas son rôle, un filtre passe-haut juste en dessous aide aussi."
+        let low = r == "Sub" || r == "Grave"
+        if low && inter {
+            return L("Conflit par moments vers \(at). Un sidechain ou un EQ dynamique sur l’un des deux, déclenché par l’autre, libère la place seulement quand ils jouent ensemble.")
         }
-        if r == "Bas-médium" { return "\(who) \(target) de 2 à 3 dB vers \(at). C’est souvent là que le mix devient boueux." }
-        if r == "Médium" || r == "Haut-médium" {
-            return "\(who) \(target) de 2 à 3 dB vers \(at) pour laisser l’autre devant. Un panoramique différent peut aussi les séparer."
-        }
-        return "\(who) \(target) de 1 à 3 dB vers \(at), ou décalez la zone de brillance de l’un des deux."
+        let amount = low ? L("de 2 à 4 dB") : (r == "Bas-médium" || r == "Médium" || r == "Haut-médium") ? L("de 2 à 3 dB") : L("de 1 à 3 dB")
+        let cut = close ? L("Décidez lequel des deux doit occuper cette zone, puis creusez l’autre \(amount) vers \(at)")
+            : L("\(strong) domine ici : creusez \(weak) \(amount) vers \(at)")
+        if low { return L("\(cut) avec un Q moyen. Si le grave n’est pas son rôle, un filtre passe-haut juste en dessous aide aussi.") }
+        if r == "Bas-médium" { return L("\(cut). C’est souvent là que le mix devient boueux.") }
+        if r == "Médium" || r == "Haut-médium" { return L("\(cut) pour laisser l’autre devant. Un panoramique différent peut aussi les séparer.") }
+        return L("\(cut), ou décalez la zone de brillance de l’un des deux.")
     }
 }
 

@@ -93,14 +93,17 @@ Choix déjà tranchés : pas d'accroche (grand titre) en haut des outils, pas de
 - Pour une nouvelle version : **Product › Archive** puis **Distribute App**, après avoir augmenté le numéro de build.
 - Les fiches App Store en français et les textes prêts à copier sont dans `ios-native/APP-STORE.md`.
 
-## 6. Version 1.1 (décembre 2026)
+## 6. Version 2.0 (décembre 2026)
 
-- **Rec** (dans Notes, pilule « Rec » à côté de « Projets ») : code écrit et design validé le 18 décembre, compilé et testé sur iPhone le même jour : tout fonctionne. Le décompte s'entend toujours, même sans le clic. Version 1.1 (build 2) dans le projet Xcode, à archiver une fois la 1.0 validée par Apple. Fichiers : `Notes/IdeaRecorder.swift`, `IdeasStore.swift`, `IdeasView.swift`, `IdeasData.swift`, `Shared/RecordIdeaIntent.swift`, plus de petites modifications de `NotesView`, `NotesStore`, `AppShell`, `AudioCompanionApp`, `HelpView` et `Support/Info.plist` (autorisation du micro). Enregistrement WAV 24 bits sans traitement iOS ; bouton ⋯ qui ouvre une feuille de réglages (entrée, clic au casque, décompte, tempo avec Tap) ; favoris (cœur sur chaque idée, cœur-filtre à côté de « Importer ») à la place des filtres par étiquette ; étiquettes, « Créer un projet » (l'idée devient la V1), partage, import, raccourci « Enregistrer une idée ». Données : `Notes - idées.json` et dossier `Idées/`.
+La 1.0 sert de test pour découvrir la publication sur l'App Store. **La 2.0 est la version complète et définitive** : Rec, Chop et l'anglais. Elle est dans le projet Xcode en **2.0 (build 3)**, à envoyer une fois la 1.0 validée (guide : `ios-native/APP-STORE.md`, section 8, avec la fiche en anglais).
+
+- **Anglais** (ajouté le 19 décembre, pas encore compilé) : l'app suit la langue de l'iPhone (français, sinon anglais). Textes via `L("…")` dans `Shared/Localization.swift`, traductions dans `Localizable.xcstrings`, `InfoPlist.xcstrings` (micro) et `AppShortcuts.xcstrings` (Siri). Nombres et dates selon la langue. Les étapes et étiquettes restent stockées en français. Contrôle : `python3 ios-native/tools/check-strings.py`. Détails : `ios-native/LISEZMOI.md`, section « Langues ».
+
+- **Rec** (dans Notes, pilule « Rec » à côté de « Projets ») : code écrit et design validé le 18 décembre, compilé et testé sur iPhone le même jour : tout fonctionne. Le décompte s'entend toujours, même sans le clic. Fichiers : `Notes/IdeaRecorder.swift`, `IdeasStore.swift`, `IdeasView.swift`, `IdeasData.swift`, `Shared/RecordIdeaIntent.swift`, plus de petites modifications de `NotesView`, `NotesStore`, `AppShell`, `AudioCompanionApp`, `HelpView` et `Support/Info.plist` (autorisation du micro). Enregistrement WAV 24 bits sans traitement iOS ; bouton ⋯ qui ouvre une feuille de réglages (entrée, clic au casque, décompte, tempo avec Tap) ; favoris (cœur sur chaque idée, cœur-filtre à côté de « Importer ») à la place des filtres par étiquette ; étiquettes, « Créer un projet » (l'idée devient la V1), partage, import, raccourci « Enregistrer une idée ». Données : `Notes - idées.json` et dossier `Idées/`.
 - **Chop** (4ᵉ outil) : codé le 18 décembre, **compilé et testé sur iPhone : tout fonctionne**. Recommandation : le sortir avec Rec dans la 1.1. Fichiers : `Chop/ChopData.swift` (jam, blocs, arrangement), `ChopEngine.swift` (lecture par morceaux depuis le disque sur un fil de lecture, anneau de tampons, clic calé sur la grille, fondus de 2 ms aux coupes, export WAV 24 bits), `ChopModel.swift`, `ChopView.swift`, plus `AppShell` (4ᵉ pilule, logo à deux barres), `AudioCompanionApp`, `HelpView`. Ajouts à la maquette : liste « Jams » des jams déjà importés, bouton « Ici » pour placer le premier temps à la tête de lecture, « Annuler » pendant le marquage, appui long pour supprimer un bloc. Données : `Chop - jams.json` et dossier `Chop/`.
 
 ## 7. Idées pour la suite (non commencées)
 
-- Version anglaise de l'app pour la 1.1 (proposée, pas commencée).
 - Fusionner la branche dans `main` pour simplifier le dépôt.
 - Ajuster à l'oreille les simulateurs « Écouter sur ».
 - Préparer la compilation avec Xcode 27 avant avril 2027.

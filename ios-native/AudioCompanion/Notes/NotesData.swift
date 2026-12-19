@@ -58,7 +58,7 @@ struct Project: Codable, Identifiable, Equatable {
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         id = try c.decode(String.self, forKey: .id)
-        name = (try? c.decode(String.self, forKey: .name)) ?? "Sans titre"
+        name = (try? c.decode(String.self, forKey: .name)) ?? L("Sans titre")
         let s = (try? c.decode(String.self, forKey: .status)) ?? ""
         status = NotesClock.statuses.contains(s) ? s : NotesClock.statuses[0]
         notes = (try? c.decode(String.self, forKey: .notes)) ?? ""
@@ -99,19 +99,30 @@ enum NotesClock {
     /// "à l’instant", "il y a 5 min", "il y a 3 h", "il y a 12 j"
     static func ago(_ ms: Double) -> String {
         let s = (now - ms) / 1000
-        if s < 60 { return "à l’instant" }
-        if s < 3600 { return "il y a \(Int(s / 60)) min" }
-        if s < 86400 { return "il y a \(Int(s / 3600)) h" }
-        return "il y a \(Int(s / 86400)) j"
+        if s < 60 { return L("à l’instant") }
+        if s < 3600 { return L("il y a \(Int(s / 60)) min") }
+        if s < 86400 { return L("il y a \(Int(s / 3600)) h") }
+        return L("il y a \(Int(s / 86400)) j")
     }
 
-    /// "12 déc. 2026"
+    /// "12 déc. 2026" / "Dec 12, 2026"
     static func day(_ ms: Double) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "fr_FR")
+        f.locale = Lang.locale
         f.setLocalizedDateFormatFromTemplate("d MMM y")
         return f.string(from: Date(timeIntervalSince1970: ms / 1000))
     }
 
-    static func plural(_ n: Int, _ word: String) -> String { "\(n) \(word)\(n > 1 ? "s" : "")" }
+    /// The stages are stored in French (same data as the website); this is what the user reads.
+    static func statusLabel(_ s: String) -> String {
+        switch s {
+        case "Idée": return L("Idée")
+        case "Composition": return L("Composition")
+        case "Arrangement": return L("Arrangement")
+        case "Mix": return L("Mix")
+        case "Master": return L("Master")
+        case "Terminé": return L("Terminé")
+        default: return s
+        }
+    }
 }

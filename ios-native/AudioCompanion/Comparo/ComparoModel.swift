@@ -71,7 +71,7 @@ final class ComparoModel: ObservableObject {
                 case .failure(let e):
                     self.update(side) {
                         $0.audio = nil; $0.meter = nil; $0.loading = false
-                        $0.error = (e as? LocalizedError)?.errorDescription ?? "Fichier illisible"
+                        $0.error = (e as? LocalizedError)?.errorDescription ?? L("Fichier illisible")
                     }
                     self.rebuildPlayback(thenPlay: wasPlaying)
                 }
@@ -226,9 +226,9 @@ final class ComparoModel: ObservableObject {
     var bannerText: String {
         let n = Side.allCases.filter { slot($0).loaded }.count
         switch n {
-        case 0: return "Choisissez deux fichiers · A et B"
-        case 1: return "Ajoutez la piste \(slot(.A).loaded ? "B" : "A") pour comparer"
-        default: return playing ? "Lecture · vous écoutez \(active.rawValue)" : "Prêt · appuyez sur Lecture"
+        case 0: return L("Choisissez deux fichiers · A et B")
+        case 1: return L("Ajoutez la piste \(slot(.A).loaded ? "B" : "A") pour comparer")
+        default: return playing ? L("Lecture · vous écoutez \(active.rawValue)") : L("Prêt · appuyez sur Lecture")
         }
     }
 
@@ -239,10 +239,10 @@ final class ComparoModel: ObservableObject {
         if let ma = slot(.A).meter, let mb = slot(.B).meter, ma.lufs.isFinite, mb.lufs.isFinite {
             let la = ma.lufs + normGain(.A), lb = mb.lufs + normGain(.B)
             let d = la - lb
-            let who = abs(d) < 0.05 ? "A et B sont au même niveau"
-                : "**\(d > 0 ? "A" : "B")** est \(Format.db(abs(d))) dB plus fort"
-            parts.append(norm == .off ? "Sans normalisation : \(who)."
-                         : "Après normalisation : A \(Format.db(la)) LUFS, B \(Format.db(lb)) LUFS. \(who).")
+            let who = abs(d) < 0.05 ? L("A et B sont au même niveau")
+                : L("**\(d > 0 ? "A" : "B")** est \(Format.db(abs(d))) dB plus fort")
+            parts.append(norm == .off ? L("Sans normalisation : \(who).")
+                         : L("Après normalisation : A \(Format.db(la)) LUFS, B \(Format.db(lb)) LUFS. \(who)."))
         }
         return parts.joined(separator: "\n")
     }
@@ -251,11 +251,11 @@ final class ComparoModel: ObservableObject {
         var msgs: [String] = []
         let a = slot(.A).audio, b = slot(.B).audio
         if let a, let b, a.sampleRate != b.sampleRate {
-            msgs.append("Fréquences différentes (\(Int(a.sampleRate)) / \(Int(b.sampleRate)) Hz) : B est rééchantillonné.")
+            msgs.append(L("Fréquences différentes (\(Int(a.sampleRate)) / \(Int(b.sampleRate)) Hz) : B est rééchantillonné."))
         }
         let out = engine.outputRate
         if engine.rate > 0, out > 0, abs(out - engine.rate) > 1 {
-            msgs.append("La sortie audio tourne à \(Format.khz(out)) : iOS convertit le son des fichiers en \(Format.khz(engine.rate)).")
+            msgs.append(L("La sortie audio tourne à \(Format.khz(out)) : iOS convertit le son des fichiers en \(Format.khz(engine.rate))."))
         }
         warning = msgs.joined(separator: " ")
     }

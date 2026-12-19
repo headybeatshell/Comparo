@@ -76,7 +76,7 @@ struct ComparoView: View {
                     .disabled(!enabled)
                     .opacity(enabled ? 1 : 0.35)
                     .keyboardShortcut(KeyEquivalent(Character(side.rawValue.lowercased())), modifiers: [])
-                    .accessibilityLabel("Écouter \(side.rawValue)")
+                    .accessibilityLabel(L("Écouter \(side.rawValue)"))
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
@@ -101,14 +101,14 @@ struct ComparoView: View {
             })
             .tint(Color.acInk)
             .disabled(!model.anyLoaded)
-            .accessibilityLabel("Position")
+            .accessibilityLabel(L("Position"))
 
             HStack(alignment: .top, spacing: 12) {
                 Text(model.warning)
                     .font(.text(14))
                     .foregroundStyle(Color.acWarn)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Toggle(isOn: $model.loop) { MonoLabel(text: "Boucle").foregroundStyle(Color.acMuted) }
+                Toggle(isOn: $model.loop) { MonoLabel(text: L("Boucle")).foregroundStyle(Color.acMuted) }
                     .toggleStyle(.button)
                     .tint(Color.acMint)
                     .fixedSize()
@@ -118,7 +118,7 @@ struct ComparoView: View {
 
     private var simulator: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle("Écouter sur").padding(.bottom, 8)
+            SectionTitle(L("Écouter sur")).padding(.bottom, 8)
             ForEach(SimMode.allCases) { mode in
                 OptionRow(label: mode.label, selected: model.sim == mode, action: { model.setSim(mode) }) {
                     Circle().fill(model.sim == mode ? Color.acMint : .clear).frame(width: 10, height: 10)
@@ -132,7 +132,7 @@ struct ComparoView: View {
 
     private var normalization: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle("Normalisation").padding(.bottom, 8)
+            SectionTitle(L("Normalisation")).padding(.bottom, 8)
             ForEach(NormMode.allCases) { mode in
                 let on = model.norm == mode
                 OptionRow(label: mode.label, selected: on, action: { model.setNorm(mode) }) {
@@ -154,8 +154,8 @@ struct ComparoView: View {
 
     private var footer: some View {
         VStack(spacing: 8) {
-            Text("Touchez une carte pour choisir un fichier, ou ouvrez un fichier audio depuis l’app Fichiers avec « Ouvrir dans Studio Buddy ».")
-            Text("Comparo lit vos fichiers sur l’appareil. Rien n’est envoyé sur Internet.")
+            Text(L("Touchez une carte pour choisir un fichier, ou ouvrez un fichier audio depuis l’app Fichiers avec « Ouvrir dans Studio Buddy »."))
+            Text(L("Comparo lit vos fichiers sur l’appareil. Rien n’est envoyé sur Internet."))
         }
         .font(.text(15))
         .foregroundStyle(Color.acMuted)
@@ -180,16 +180,16 @@ private struct SlotCard: View {
         Button(action: pick) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top) {
-                    MonoLabel(text: "Piste \(side.rawValue)").foregroundStyle(muted)
+                    MonoLabel(text: L("Piste \(side.rawValue)")).foregroundStyle(muted)
                     Spacer()
                     if slot.loaded {
-                        MonoLabel(text: "Changer", size: 11, tracking: 0.14)
+                        MonoLabel(text: L("Changer"), size: 11, tracking: 0.14)
                             .padding(.horizontal, 12).padding(.vertical, 5)
                             .overlay(Capsule().strokeBorder(lineWidth: 1))
                             .opacity(0.7)
                     }
                 }
-                Text(slot.name ?? "Choisir un fichier")
+                Text(slot.name ?? L("Choisir un fichier"))
                     .font(.display(24, .regular))
                     .foregroundStyle(slot.loaded || slot.loading ? (on ? Color.acCardInk : Color.acInk) : Color.acMuted)
                     .lineLimit(3)
@@ -207,15 +207,15 @@ private struct SlotCard: View {
             .animation(.easeOut(duration: 0.2), value: on)
         }
         .buttonStyle(PressScale())
-        .accessibilityLabel("Piste \(side.rawValue), \(slot.name ?? "vide")")
-        .accessibilityHint("Choisir un fichier")
+        .accessibilityLabel(L("Piste \(side.rawValue), \(slot.name ?? L("vide"))"))
+        .accessibilityHint(L("Choisir un fichier"))
     }
 
     private var meta: String {
-        if slot.loading { return "Chargement…" }
+        if slot.loading { return L("Chargement…") }
         if let e = slot.error { return e }
         if let a = slot.audio { return a.info.summary }
-        return "Touchez pour choisir"
+        return L("Touchez pour choisir")
     }
 
     @ViewBuilder private var loudness: some View {
@@ -234,10 +234,10 @@ private struct SlotCard: View {
                         }
                     }
                     .lineLimit(2)
-                    .accessibilityHint(m.truePeak > -1 ? "Crête au-dessus de −1 dBTP : risque de saturation après encodage" : "")
+                    .accessibilityHint(m.truePeak > -1 ? L("Crête au-dessus de −1 dBTP : risque de saturation après encodage") : "")
                 }
             } else if slot.measuring {
-                MonoLabel(text: "Mesure du volume…", size: 11.5, tracking: 0.1).foregroundStyle(muted)
+                MonoLabel(text: L("Mesure du volume…"), size: 11.5, tracking: 0.1).foregroundStyle(muted)
             }
         }
     }

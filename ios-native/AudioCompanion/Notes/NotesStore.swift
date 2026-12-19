@@ -26,7 +26,7 @@ final class NotesStore: ObservableObject {
         guard let data = try? Data(contentsOf: dataURL) else { return }
         if let list = try? JSONDecoder().decode([Project].self, from: data) { projects = list }
         else if let b = try? JSONDecoder().decode(NotesBackup.self, from: data) { projects = b.projects }
-        else { message = "Le fichier des projets n’a pas pu être lu." }
+        else { message = L("Le fichier des projets n’a pas pu être lu.") }
     }
 
     private func scheduleSave() {
@@ -88,7 +88,7 @@ final class NotesStore: ObservableObject {
     @discardableResult
     func newProject() -> String {
         let now = NotesClock.now
-        let p = Project(id: NotesClock.uid(), name: "Nouveau projet", status: NotesClock.statuses[0], createdAt: now, updatedAt: now)
+        let p = Project(id: NotesClock.uid(), name: L("Nouveau projet"), status: NotesClock.statuses[0], createdAt: now, updatedAt: now)
         projects.append(p)
         scheduleSave()
         open(p.id)
@@ -121,7 +121,7 @@ final class NotesStore: ObservableObject {
     func addBounce(to pid: String, from url: URL) async {
         guard project(pid) != nil else { return }
         busy = true
-        message = "Analyse de \(url.lastPathComponent)…"
+        message = L("Analyse de \(url.lastPathComponent)…")
         let id = NotesClock.uid()
         let docs = self.docs
         let result = await Task.detached(priority: .userInitiated) {
@@ -142,7 +142,7 @@ final class NotesStore: ObservableObject {
             }
             if openId == pid { bounceId = id }
         case .failure:
-            message = "Impossible de lire \(url.lastPathComponent). Essayez un fichier WAV, AIFF, FLAC ou MP3."
+            message = L("Impossible de lire \(url.lastPathComponent). Essayez un fichier WAV, AIFF, FLAC ou MP3.")
         }
     }
 
@@ -157,7 +157,7 @@ final class NotesStore: ObservableObject {
             }
         }.value
         guard case .success(let (rel, duration, peaks)) = result else {
-            message = "Impossible de lire \(url.lastPathComponent)."
+            message = L("Impossible de lire \(url.lastPathComponent).")
             return
         }
         updateBounce(pid, bid, touch: false) { b in
@@ -194,15 +194,15 @@ final class NotesStore: ObservableObject {
     func importBackup(_ url: URL) {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url) else { message = "Fichier illisible."; return }
+        guard let data = try? Data(contentsOf: url) else { message = L("Fichier illisible."); return }
         let list = (try? JSONDecoder().decode(NotesBackup.self, from: data).projects)
             ?? (try? JSONDecoder().decode([Project].self, from: data)) ?? []
-        guard !list.isEmpty else { message = "Ce fichier n’est pas une sauvegarde Notes."; return }
+        guard !list.isEmpty else { message = L("Ce fichier n’est pas une sauvegarde Notes."); return }
         for p in list {
             if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i] = p } else { projects.append(p) }
         }
         scheduleSave()
-        message = "\(NotesClock.plural(list.count, "projet")) importé\(list.count > 1 ? "s" : "")."
+        message = L("\(list.count) projets importés.")
     }
 
     // MARK: - File work (off the main thread)

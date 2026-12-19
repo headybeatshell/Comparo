@@ -95,6 +95,18 @@ Pour reprendre dans une nouvelle conversation, donnez les deux fichiers à Claud
 23. **L'utilisateur a répondu à Apple avec la vidéo** (19 décembre). Il ne trouvait pas où recoller le texte : le champ **Notes** est tout en bas de la page de la version 1.0 (onglet Distribution), section « Informations relatives à la vérification de l'app ». S'il est grisé pendant l'examen, ce n'est pas grave. Précision ajoutée au guide.
 24. **Demande de ce fichier** pour sauvegarder le contexte.
 
+### Phase 6 — Version 2 : l'anglais (19 décembre)
+
+25. **Décision de l'utilisateur :** en attendant Apple, avancer sur la **version 2**, « plus complète et définitive », qui intégrera l'anglais. La 1.0 est vue comme un test pour découvrir la publication. Le projet Xcode passe en **2.0 (build 3)** ; la 2.0 regroupera Rec, Chop et l'anglais.
+26. **Localisation anglaise de l'app native :**
+    - **Mécanisme :** une fonction `L("…")` (`Shared/Localization.swift`) qui appelle `String(localized:)`. La clé est le texte français. Choix fait pour être prévisible sans pouvoir compiler : tous les textes passent par le même chemin, y compris ceux affichés par `Text`, `Button`, `TextField`.
+    - **Piège des clés :** une valeur insérée devient `%@` (String) ou `%lld` (Int) dans la clé. Les valeurs Double sont toujours converties en texte avant (`Format.db`, `Lang.decimal`), et jamais de « % » littéral dans une clé (il deviendrait `%%`) : le pourcentage passe par `GhostAnalysis.percent`.
+    - **Pluriels :** variantes du catalogue, une seule valeur `%lld` par clé (`Count.projects`, `Count.notes`…).
+    - **Phrases recomposées :** les conseils de Ghost étaient assemblés de morceaux ; réécrits en phrases complètes traduisibles. Les étapes de projet et étiquettes d'idée restent stockées en français (compatibilité avec le site), traduites seulement à l'affichage.
+    - **Langue de repli :** `CFBundleDevelopmentRegion = en` dans `Support/Info.plist`, pour qu'un iPhone en allemand ou en espagnol affiche l'anglais. Le français reste la langue source du catalogue, avec une valeur française explicite pour chaque clé, pour que `fr.lproj` contienne tout.
+    - **Vérifications ici :** 318 textes, tous traduits (script `ios-native/tools/check-strings.py`) ; syntaxe Swift de tous les fichiers vérifiée avec `swiftc -parse` dans Docker. **Pas encore compilé dans Xcode.**
+27. **Fiche App Store en anglais** et nouveautés de la 2.0 ajoutées à `ios-native/APP-STORE.md` (section 8), avec de nouvelles notes pour l'examinateur (micro, raccourci Siri, Chop).
+
 ---
 
 ## 3. Réflexions techniques à retenir
@@ -155,7 +167,7 @@ L'utilisateur valide vite quand c'est bon (« C'est parfait », « c'est ok ») 
 
 ## 6. Questions ouvertes et suite prévue
 
-1. **Version anglaise pour la 1.1** : proposée, pas encore lancée. Question posée à l'utilisateur : commencer maintenant ou attendre la réponse d'Apple. Travail prévu : tous les textes de l'app en `String Catalog` (français + anglais selon la langue de l'iPhone), fiche App Store et captures en anglais.
+1. **Version anglaise** : faite dans la 2.0 (phase 6), à compiler et tester sur iPhone. Reste : captures d'écran en anglais pour la fiche, et éventuellement la version web en anglais.
 2. **Envoi de la 1.1** après validation de la 1.0 : nouvelle version dans App Store Connect, Archive, notes de version (« Rec : enregistrez vos idées en un geste… »), description et captures mises à jour, et nouvelles explications pour l'examinateur (micro, raccourci Siri, Chop).
 3. **Décision à confirmer :** sortir Rec et Chop ensemble en 1.1 (recommandé) ou Rec seul d'abord.
 4. Fusionner la branche dans `main` (ouvrir une pull request sur demande).

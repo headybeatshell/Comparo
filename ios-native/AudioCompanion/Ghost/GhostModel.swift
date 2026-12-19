@@ -4,7 +4,7 @@ import SwiftUI
 enum GhostSolo: String, CaseIterable, Identifiable {
     case both, a, b
     var id: String { rawValue }
-    var label: String { self == .both ? "A + B" : self == .a ? "A seul" : "B seul" }
+    var label: String { self == .both ? "A + B" : self == .a ? L("A seul") : L("B seul") }
 }
 
 @MainActor
@@ -36,22 +36,23 @@ final class GhostModel: ObservableObject {
     /// "1 zone de masquage · la plus marquée vers 56 Hz"
     var bannerText: String {
         let a = slot(.A).loaded, b = slot(.B).loaded
-        if !a && !b { return "Chargez deux stems · A et B" }
-        if !(a && b) { return "Ajoutez le stem \(a ? "B" : "A")" }
-        if failed { return "L’analyse a échoué. Essayez avec des fichiers WAV." }
-        if let p = progress { return "Analyse des fréquences… \(Int(p * 100)) %" }
-        guard let r = result else { return "Analyse des fréquences…" }
+        if !a && !b { return L("Chargez deux stems · A et B") }
+        if !(a && b) { return L("Ajoutez le stem \(a ? "B" : "A")") }
+        if failed { return L("L’analyse a échoué. Essayez avec des fichiers WAV.") }
+        if let p = progress { return L("Analyse des fréquences… \(GhostAnalysis.percent(p))") }
+        guard let r = result else { return L("Analyse des fréquences…") }
         if let z = r.zones.first {
-            return "\(r.zones.count) zone\(r.zones.count > 1 ? "s" : "") de masquage · la plus marquée vers \(GhostAnalysis.freq(z.center))"
+            let zones = L("\(r.zones.count) zones de masquage")
+            return L("\(zones) · la plus marquée vers \(GhostAnalysis.freq(z.center))")
         }
-        return "Aucun masquage marqué entre A et B"
+        return L("Aucun masquage marqué entre A et B")
     }
 
     var hint: String {
         if let a = slot(.A).audio, let b = slot(.B).audio, abs(a.info.duration - b.info.duration) > 1 {
-            return "Les deux stems n’ont pas la même durée (écart de \(Format.time(abs(a.info.duration - b.info.duration)))). Vérifiez qu’ils démarrent au même moment, sinon les zones détectées seront fausses."
+            return L("Les deux stems n’ont pas la même durée (écart de \(Format.time(abs(a.info.duration - b.info.duration)))). Vérifiez qu’ils démarrent au même moment, sinon les zones détectées seront fausses.")
         }
-        return "Les deux stems doivent démarrer au même moment, comme des pistes exportées de la même session."
+        return L("Les deux stems doivent démarrer au même moment, comme des pistes exportées de la même session.")
     }
 
     // MARK: - Loading
@@ -74,7 +75,7 @@ final class GhostModel: ObservableObject {
                 s.loading = false
                 switch r {
                 case .success(let audio): s.audio = audio
-                case .failure(let e): s.audio = nil; s.error = (e as? LocalizedError)?.errorDescription ?? "Fichier illisible"
+                case .failure(let e): s.audio = nil; s.error = (e as? LocalizedError)?.errorDescription ?? L("Fichier illisible")
                 }
                 self.slots[side] = s
                 self.result = nil; self.heatmap = nil; self.zone = nil; self.failed = false

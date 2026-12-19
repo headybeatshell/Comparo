@@ -32,7 +32,7 @@ struct Idea: Codable, Identifiable, Equatable {
         let c = try d.container(keyedBy: CodingKeys.self)
         id = try c.decode(String.self, forKey: .id)
         stored = try c.decode(String.self, forKey: .stored)
-        name = (try? c.decode(String.self, forKey: .name)) ?? "Idée"
+        name = (try? c.decode(String.self, forKey: .name)) ?? L("Idée")
         tag = (try? c.decode(String.self, forKey: .tag)) ?? ""
         text = (try? c.decode(String.self, forKey: .text)) ?? ""
         duration = (try? c.decode(Double.self, forKey: .duration)) ?? 0
@@ -44,12 +44,12 @@ struct Idea: Codable, Identifiable, Equatable {
         updatedAt = (try? c.decode(Double.self, forKey: .updatedAt)) ?? createdAt
     }
 
-    var displayName: String { name.trimmingCharacters(in: .whitespaces).isEmpty ? "Idée sans nom" : name }
+    var displayName: String { name.trimmingCharacters(in: .whitespaces).isEmpty ? L("Idée sans nom") : name }
 
     /// "Riff · 0:42 · 92 BPM · La mineur"
     var summary: String {
         var parts: [String] = []
-        if !tag.isEmpty { parts.append(tag) }
+        if !tag.isEmpty { parts.append(IdeaTags.label(tag)) }
         parts.append(Format.time(duration))
         if let bpm { parts.append("\(bpm) BPM") }
         if !key.trimmingCharacters(in: .whitespaces).isEmpty { parts.append(key) }
@@ -66,18 +66,34 @@ struct RecordedTake: Equatable {
 }
 
 enum IdeaTags {
+    /// Stored in French in the ideas file; `label` is what the user reads.
     static let all = ["Mélodie", "Riff", "Accords", "Rythme", "Voix", "Autre"]
+
+    static func label(_ t: String) -> String {
+        switch t {
+        case "Mélodie": return L("Mélodie")
+        case "Riff": return L("Riff")
+        case "Accords": return L("Accords")
+        case "Rythme": return L("Rythme")
+        case "Voix": return L("Voix")
+        case "Autre": return L("Autre")
+        default: return t
+        }
+    }
 }
 
 extension NotesClock {
-    /// "Idée du 18 déc. à 13 h 20" (no colon, so the name also works as a file name)
+    /// "Idée du 18 déc. à 13 h 20" / "Idea Dec 18 at 1.20 PM" (no colon, so the name also works as a file name)
     static func ideaName(_ ms: Double) -> String {
         let date = Date(timeIntervalSince1970: ms / 1000)
         let f = DateFormatter()
-        f.locale = Locale(identifier: "fr_FR")
+        f.locale = Lang.locale
         f.setLocalizedDateFormatFromTemplate("d MMM")
+        let day = f.string(from: date)
         let cal = Calendar.current
         let h = cal.component(.hour, from: date), m = cal.component(.minute, from: date)
-        return "Idée du \(f.string(from: date)) à \(h) h \(m < 10 ? "0" : "")\(m)"
+        let mm = m < 10 ? "0\(m)" : "\(m)"
+        let time = Lang.isFrench ? "\(h) h \(mm)" : "\(h % 12 == 0 ? 12 : h % 12).\(mm) \(h < 12 ? "AM" : "PM")"
+        return L("Idée du \(day) à \(time)")
     }
 }

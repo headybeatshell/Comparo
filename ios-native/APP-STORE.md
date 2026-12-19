@@ -143,3 +143,105 @@ Si possible, joignez deux courts fichiers WAV de démonstration (pièce jointe d
 1. En haut de la page de la version : **Ajouter pour examen** puis **Soumettre pour examen**.
 2. Choisissez la sortie : automatique dès validation, ou manuelle.
 3. L'examen prend en général de 24 à 48 heures. Si Apple demande une modification, le message arrive dans App Store Connect : envoyez-le-moi et je vous aide à corriger.
+
+## 8. Version 2.0 (français + anglais)
+
+La version 2.0 (build 3 dans le projet Xcode) ajoute Rec, Chop et l'anglais. L'app s'affiche en français sur un iPhone réglé en français, en anglais sur un iPhone réglé en anglais, et en anglais pour toutes les autres langues.
+
+À envoyer **une fois la 1.0 validée** :
+1. App Store Connect › Studio Buddy › Distribution › **+** à côté de « iOS App » › `2.0`.
+2. Xcode : **Product › Archive** › **Distribute App** › **Upload**. Ajoutez le build « 2.0 (3) » à la version 2.0.
+3. **Ajouter l'anglais à la fiche** : sur la page de la version, menu des langues en haut à droite (« Français ») › **Ajouter une langue** › **English (U.S.)**. Chaque langue a ses propres textes et captures : remplissez la partie anglaise avec les textes ci-dessous, et des captures faites avec un simulateur réglé en anglais (Réglages › Général › Langue et région).
+4. Mettez aussi à jour la partie française (description avec Rec et Chop, nouveautés).
+
+### Nouveautés de la version (« What's New »)
+
+Français :
+```
+• Rec : enregistrez une idée en un geste, en WAV sans traitement, avec clic au casque et décompte. Raccourci Siri et bouton Action.
+• Chop : découpez un jam en blocs calés sur les mesures, réarrangez-les et exportez le résultat en WAV.
+• Studio Buddy parle maintenant anglais.
+```
+
+English:
+```
+• Rec: capture an idea in one tap, as unprocessed WAV, with a headphone click and count-in. Works with Siri and the Action button.
+• Chop: cut a jam into bar-snapped blocks, rearrange them and export the result as WAV.
+• Studio Buddy is now available in English.
+```
+
+### Fiche en anglais
+
+**Subtitle** (30 caractères max) :
+```
+A/B, notes, ideas & masking
+```
+
+**Promotional Text** (170 caractères max) :
+```
+Compare two mixes A/B, measure LUFS and true peak, track your versions, capture ideas and find the frequencies that clash. Everything stays on your iPhone.
+```
+
+**Description** :
+```
+Studio Buddy brings together four tools to listen to, track, fix and rearrange your music, right on your iPhone or iPad.
+
+COMPARO — A/B COMPARISON
+• Load two files: they start together, sample-accurate.
+• Switch between A and B during playback, with no gap or offset.
+• Perceived loudness (LUFS, ITU-R BS.1770) and true peak for each file.
+• "Listen on": simulate a phone speaker, cheap earbuds, a car or a Bluetooth speaker.
+• "Normalization": hear your tracks at the volume Spotify, Apple Music or YouTube would apply, and find out if an over-compressed master loses against a reference.
+• Faithful playback: with no option on, audio is neither resampled nor processed.
+
+NOTES — TRACK YOUR PROJECTS
+• One project per song, from idea to master.
+• Your bounces are numbered V1, V2, V3… and kept in the app.
+• Drop notes on the timeline while listening: each note lands at the moment you start typing.
+• Send two versions to Comparo to compare them.
+
+REC — CAPTURE IDEAS
+• Record a melody, a riff or chords in one tap, as unprocessed WAV.
+• Headphone click, one-bar count-in, tap tempo.
+• Favorites, tags, and an idea becomes a project in one tap.
+• "Record an idea in Studio Buddy" with Siri, Shortcuts or the Action button.
+
+GHOST — MASKING DETECTOR
+• Load two stems (kick and bass, vocals and guitar…).
+• Ghost shows the frequencies where they step on each other, and when.
+• For each zone: EQ or sidechain advice, and isolated listening.
+
+CHOP — CUT AND REARRANGE A JAM
+• Import a jam played to a click, set the tempo and the first beat.
+• Mark blocks while listening: cuts snap to the bars.
+• Arrange the blocks on a 16-bar grid and export as 24-bit WAV, to Notes, to Comparo or anywhere.
+
+ALSO
+• Open files from the Files app, AirDrop or Mail with "Open in Studio Buddy".
+• Background playback and silent-mode playback.
+• WAV, AIFF, FLAC, MP3, AAC.
+• No account, no ads, no data collected: everything stays on your device.
+```
+
+**Keywords** (100 caractères max) :
+```
+mix,mastering,LUFS,true peak,A/B,compare,wav,bounce,stems,masking,EQ,loudness,recorder,jam,producer
+```
+
+**Support URL** et **Privacy Policy URL** : les mêmes que pour la fiche française.
+
+### Notes pour l'examinateur (version 2.0)
+
+À coller dans **Informations relatives à la vérification de l'app › Notes**, à la place du texte de la 1.0 :
+```
+Studio Buddy works fully offline, with no account, no network calls, no analytics and no in-app purchases. All audio is played, recorded and analyzed on the device (AVAudioEngine, Accelerate).
+
+New in 2.0:
+- Rec (Notes tab > "Rec"): records musical ideas from the microphone as WAV files saved in the app. The microphone is used only while the user records; recordings never leave the device unless the user shares a file. An App Shortcut "Record an idea in Studio Buddy" opens Rec and starts recording.
+- Chop (4th tab): cuts an imported audio file into blocks and exports a rearranged WAV.
+- English localization (the app follows the device language: French or English).
+
+Demo files (two mixes and two stems): https://raw.githubusercontent.com/headybeatshell/Comparo/claude/audio-ab-comparison-tool-4ksj1l/demo/studio-buddy-demo.zip
+The "?" button at the top right explains each tool.
+```
+Joignez la même vidéo que pour la 1.0, complétée par Rec et Chop si Apple redemande une vidéo.

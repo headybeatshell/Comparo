@@ -14,10 +14,10 @@ struct ChopView: View {
                 if let s = model.current {
                     VStack(alignment: .leading, spacing: 32) {
                         HStack(spacing: 8) {
-                            PillButton(title: "Découper", selected: model.mode == .cut) {
+                            PillButton(title: L("Découper"), selected: model.mode == .cut) {
                                 withAnimation(.easeOut(duration: 0.15)) { model.mode = .cut }
                             }
-                            PillButton(title: "Arranger", selected: model.mode == .arrange) {
+                            PillButton(title: L("Arranger"), selected: model.mode == .arrange) {
                                 withAnimation(.easeOut(duration: 0.15)) { model.mode = .arrange }
                             }
                             Spacer(minLength: 0)
@@ -55,17 +55,17 @@ struct ChopView: View {
 
     private var bannerText: String {
         guard let s = model.current else {
-            return model.busy && !model.message.isEmpty ? model.message : "Importez un jam pour commencer"
+            return model.busy && !model.message.isEmpty ? model.message : L("Importez un jam pour commencer")
         }
         if model.busy && !model.message.isEmpty { return model.message }
         if model.mode == .arrange {
-            return "Arrangement · \(Format.bars(s.arrBars)) · \(Format.time(model.arrSeconds))"
+            return L("Arrangement · \(Format.bars(s.arrBars)) · \(Format.time(model.arrSeconds))")
         }
         if model.playing {
-            return "▶ Mesure \(barNumber(s, model.cutBar)) · \(Format.time(model.cutPos))"
+            return L("▶ Mesure \(barNumber(s, model.cutBar)) · \(Format.time(model.cutPos))")
         }
         let n = s.blocks.count
-        return "\(s.name) · \(s.bpm) BPM · \(n) bloc\(n > 1 ? "s" : "")"
+        return "\(s.name) · \(s.bpm) BPM · \(Count.blocks(n))"
     }
 }
 
@@ -91,23 +91,23 @@ private struct ChopImportPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle("Importer un jam").padding(.bottom, 8)
-            row("Depuis Fichiers", "WAV · AIFF · M4A") { importing = true }
-            row("Une version de Notes", NotesClock.plural(projectsWithAudio.count, "projet")) { pickNotes = true }
+            SectionTitle(L("Importer un jam")).padding(.bottom, 8)
+            row(L("Depuis Fichiers"), "WAV · AIFF · M4A") { importing = true }
+            row(L("Une version de Notes"), Count.projects(projectsWithAudio.count)) { pickNotes = true }
                 .disabled(projectsWithAudio.isEmpty)
-            row("Une idée de Rec", NotesClock.plural(ideas.ideas.count, "idée")) { pickIdea = true }
+            row(L("Une idée de Rec"), Count.ideas(ideas.ideas.count)) { pickIdea = true }
                 .disabled(ideas.ideas.isEmpty)
             if !model.message.isEmpty {
                 Text(model.message).font(.text(15))
                     .foregroundStyle(model.busy ? Color.acMuted : Color.acWarn)
                     .padding(.top, 16)
             }
-            Text("Jouez au clic : Chop cale les coupes sur les mesures, et les passages s’enchaînent sans décalage. Le fichier d’origine n’est jamais modifié.")
+            Text(L("Jouez au clic : Chop cale les coupes sur les mesures, et les passages s’enchaînent sans décalage. Le fichier d’origine n’est jamais modifié."))
                 .font(.text(15)).foregroundStyle(Color.acMuted)
                 .padding(.top, 20)
 
             if !model.sessions.isEmpty {
-                SectionTitle("Jams").padding(.top, 44).padding(.bottom, 8)
+                SectionTitle(L("Jams")).padding(.top, 44).padding(.bottom, 8)
                 ForEach(model.sessions.sorted { $0.updatedAt > $1.updatedAt }) { s in
                     jamRow(s)
                 }
@@ -119,15 +119,15 @@ private struct ChopImportPanel: View {
             Task { await model.importFile(u) }
         }
         .sheet(isPresented: $pickNotes) {
-            ChopPickSheet(title: "Une version de Notes", done: { pickNotes = false }) {
+            ChopPickSheet(title: L("Une version de Notes"), done: { pickNotes = false }) {
                 ForEach(projectsWithAudio) { p in
-                    MonoLabel(text: p.name.isEmpty ? "Sans titre" : p.name, size: 11.5, tracking: 0.14)
+                    MonoLabel(text: p.name.isEmpty ? L("Sans titre") : p.name, size: 11.5, tracking: 0.14)
                         .foregroundStyle(Color.acMuted).padding(.top, 20)
                     ForEach(p.bounces.reversed()) { b in
                         if let url = notes.audioURL(b) {
                             pickRow(b.label, "\(Format.time(b.duration)) · \(b.file)") {
                                 pickNotes = false
-                                let name = "\(p.name.isEmpty ? "Sans titre" : p.name) – \(b.label)"
+                                let name = "\(p.name.isEmpty ? L("Sans titre") : p.name) – \(b.label)"
                                 Task { await model.importFile(url, name: name, projectId: p.id) }
                             }
                         }
@@ -136,7 +136,7 @@ private struct ChopImportPanel: View {
             }
         }
         .sheet(isPresented: $pickIdea) {
-            ChopPickSheet(title: "Une idée de Rec", done: { pickIdea = false }) {
+            ChopPickSheet(title: L("Une idée de Rec"), done: { pickIdea = false }) {
                 ForEach(ideas.ideas.sorted { $0.createdAt > $1.createdAt }) { i in
                     if let url = ideas.audioURL(i) {
                         pickRow(i.displayName, i.summary) {
@@ -183,7 +183,7 @@ private struct ChopImportPanel: View {
             Button { model.open(s.id) } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(s.name).font(.display(24)).tracking(-0.5).lineLimit(2)
-                    MonoLabel(text: "\(Format.time(s.duration)) · \(s.bpm) BPM · \(NotesClock.plural(s.blocks.count, "bloc")) · \(NotesClock.ago(s.updatedAt))",
+                    MonoLabel(text: "\(Format.time(s.duration)) · \(s.bpm) BPM · \(Count.blocks(s.blocks.count)) · \(NotesClock.ago(s.updatedAt))",
                               size: 11, tracking: 0.1)
                         .foregroundStyle(Color.acMuted).lineLimit(2)
                 }
@@ -192,7 +192,7 @@ private struct ChopImportPanel: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            ActionPill(title: armed ? "Confirmer" : "Supprimer", danger: true, armed: armed) {
+            ActionPill(title: armed ? L("Confirmer") : L("Supprimer"), danger: true, armed: armed) {
                 if armed { model.delete(s.id); confirmDelete = nil }
                 else {
                     confirmDelete = s.id
@@ -216,7 +216,7 @@ private struct ChopPickSheet<Content: View>: View {
                 HStack {
                     MonoLabel(text: title, size: 12, tracking: 0.16).foregroundStyle(Color.acMuted)
                     Spacer()
-                    ActionPill(title: "Annuler", action: done)
+                    ActionPill(title: L("Annuler"), action: done)
                 }
                 content()
             }
@@ -241,14 +241,14 @@ private struct CutPanel: View {
         VStack(alignment: .leading, spacing: 28) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    TextField("Nom du jam", text: Binding(get: { s.name }, set: { model.rename($0) }))
+                    TextField(L("Nom du jam"), text: Binding(get: { s.name }, set: { model.rename($0) }))
                         .font(.display(28)).tracking(-1)
                         .submitLabel(.done)
-                    MonoLabel(text: "\(Format.time(s.duration)) · \(Format.bars(Double(s.barCount))) · \(s.bpm) BPM\(s.grid ? "" : " · libre")",
+                    MonoLabel(text: "\(Format.time(s.duration)) · \(Format.bars(Double(s.barCount))) · \(s.bpm) BPM\(s.grid ? "" : " · " + L("libre"))",
                               size: 11.5, tracking: 0.12)
                         .foregroundStyle(Color.acMuted)
                 }
-                ActionPill(title: "Changer") { model.close() }
+                ActionPill(title: L("Changer")) { model.close() }
             }
 
             VStack(spacing: 8) {
@@ -260,8 +260,8 @@ private struct CutPanel: View {
             HStack(spacing: 16) {
                 PlayDisc(playing: model.playing, enabled: !model.busy, size: 80) { model.togglePlay() }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Mesure \(barNumber(s, model.cutBar))").font(.display(30)).tracking(-1).monospacedDigit()
-                    MonoLabel(text: "\(Format.time(model.cutPos)) / \(Format.time(s.duration))\(model.loopBlock.map { " · boucle \($0)" } ?? "")",
+                    Text(L("Mesure \(barNumber(s, model.cutBar))")).font(.display(30)).tracking(-1).monospacedDigit()
+                    MonoLabel(text: "\(Format.time(model.cutPos)) / \(Format.time(s.duration))\(model.loopBlock.map { " · " + L("boucle \($0)") } ?? "")",
                               size: 11.5, tracking: 0.14)
                         .foregroundStyle(Color.acMuted).monospacedDigit()
                 }
@@ -270,7 +270,7 @@ private struct CutPanel: View {
 
             VStack(spacing: 14) {
                 Button { model.mark() } label: {
-                    Text(model.markStart == nil ? "Marquer le début" : "Marquer la fin")
+                    Text(model.markStart == nil ? L("Marquer le début") : L("Marquer la fin"))
                         .font(.display(20, .regular))
                         .foregroundStyle(model.markStart == nil ? Color.black : Color.white)
                         .frame(maxWidth: .infinity).frame(height: 56)
@@ -283,21 +283,21 @@ private struct CutPanel: View {
                     MonoLabel(text: markHelp(s), size: 11, tracking: 0.12)
                         .foregroundStyle(Color.acMuted).multilineTextAlignment(.center)
                     if model.markStart != nil {
-                        ActionPill(title: "Annuler") { model.cancelMark() }
+                        ActionPill(title: L("Annuler")) { model.cancelMark() }
                     }
                 }
                 .frame(maxWidth: .infinity)
             }
 
             VStack(alignment: .leading, spacing: 0) {
-                SectionTitle("Blocs").padding(.bottom, 6)
+                SectionTitle(L("Blocs")).padding(.bottom, 6)
                 if s.blocks.isEmpty {
-                    EmptyRow(text: "Aucun bloc. Lancez la lecture, touchez « Marquer le début » au début d’un passage, puis « Marquer la fin ».")
+                    EmptyRow(text: L("Aucun bloc. Lancez la lecture, touchez « Marquer le début » au début d’un passage, puis « Marquer la fin »."))
                 }
                 ForEach(s.blocks.sorted { $0.start < $1.start }) { b in
                     BlockRow(session: s, block: b)
                 }
-                Text("Touchez la lettre pour écouter le bloc en boucle, « + » pour l’ajouter à l’arrangement. Appui long : supprimer.")
+                Text(L("Touchez la lettre pour écouter le bloc en boucle, « + » pour l’ajouter à l’arrangement. Appui long : supprimer."))
                     .font(.text(14)).foregroundStyle(Color.acMuted)
                     .padding(.top, 16)
             }
@@ -305,8 +305,8 @@ private struct CutPanel: View {
     }
 
     private func markHelp(_ s: ChopSession) -> String {
-        guard let m = model.markStart else { return "Pendant l’écoute, touchez au début d’un passage" }
-        return "Début mesure \(Int(m.rounded(.down)) + 1) · touchez à la fin du passage"
+        guard let m = model.markStart else { return L("Pendant l’écoute, touchez au début d’un passage") }
+        return L("Début mesure \(Int(m.rounded(.down)) + 1) · touchez à la fin du passage")
     }
 }
 
@@ -326,12 +326,12 @@ private struct BlockRow: View {
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.white, lineWidth: looping ? 2 : 0).padding(-4))
             }
             .buttonStyle(PressScale())
-            .accessibilityLabel(looping ? "Arrêter la boucle \(b.id)" : "Écouter \(b.id) en boucle")
+            .accessibilityLabel(looping ? L("Arrêter la boucle \(b.id)") : L("Écouter \(b.id) en boucle"))
 
             VStack(alignment: .leading, spacing: 3) {
-                TextField("Nom du bloc", text: Binding(get: { b.name }, set: { model.renameBlock(b.id, $0) }))
+                TextField(L("Nom du bloc"), text: Binding(get: { b.name }, set: { model.renameBlock(b.id, $0) }))
                     .font(.text(20)).submitLabel(.done)
-                MonoLabel(text: "\(Format.bars(b.len)) · m. \(Int(b.start.rounded(.down)) + 1)–\(Int((b.start + b.len).rounded()))",
+                MonoLabel(text: L("\(Format.bars(b.len)) · m. \(Int(b.start.rounded(.down)) + 1)–\(Int((b.start + b.len).rounded()))"),
                           size: 11, tracking: 0.12)
                     .foregroundStyle(Color.acMuted)
             }
@@ -344,12 +344,12 @@ private struct BlockRow: View {
                     .contentShape(Circle())
             }
             .buttonStyle(PressScale())
-            .accessibilityLabel("Ajouter \(b.id) à l’arrangement")
+            .accessibilityLabel(L("Ajouter \(b.id) à l’arrangement"))
         }
         .padding(.vertical, 14)
         .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
         .contextMenu {
-            Button(role: .destructive) { model.deleteBlock(b.id) } label: { Label("Supprimer le bloc \(b.id)", systemImage: "trash") }
+            Button(role: .destructive) { model.deleteBlock(b.id) } label: { Label(L("Supprimer le bloc \(b.id)"), systemImage: "trash") }
         }
     }
 }
@@ -412,8 +412,8 @@ private struct JamWave: View {
             .clipShape(RoundedRectangle(cornerRadius: 6))
         }
         .accessibilityElement()
-        .accessibilityLabel("Forme d’onde du jam")
-        .accessibilityValue("\(Format.time(position)) sur \(Format.time(session.duration))")
+        .accessibilityLabel(L("Forme d’onde du jam"))
+        .accessibilityValue(L("\(Format.time(position)) sur \(Format.time(session.duration))"))
         .accessibilityAdjustableAction { dir in
             let d = session.barDur * (dir == .increment ? 1 : -1)
             onSeek((position + d) / max(session.duration, 0.001))
@@ -470,11 +470,11 @@ private struct ArrangePanel: View {
                 HStack {
                     MonoLabel(text: "\(Format.bars(tot)) · \(Format.time(model.arrSeconds))", size: 11, tracking: 0.12)
                     Spacer()
-                    MonoLabel(text: "16 mesures par ligne", size: 11, tracking: 0.12)
+                    MonoLabel(text: L("16 mesures par ligne"), size: 11, tracking: 0.12)
                 }
                 .foregroundStyle(Color.acMuted)
                 if s.arr.isEmpty {
-                    EmptyRow(text: "L’arrangement est vide. Ajoutez des blocs avec les boutons ci-dessous, ou avec « + » dans Découper.")
+                    EmptyRow(text: L("L’arrangement est vide. Ajoutez des blocs avec les boutons ci-dessous, ou avec « + » dans Découper."))
                 } else {
                     FlowLayout(spacing: 4) {
                         ForEach(Array(s.arr.enumerated()), id: \.element.key) { k, item in
@@ -495,18 +495,18 @@ private struct ArrangePanel: View {
 
             if let i = model.selected, i < s.arr.count {
                 FlowLayout {
-                    ActionPill(title: "←") { model.move(-1) }.accessibilityLabel("Déplacer avant")
-                    ActionPill(title: "→") { model.move(1) }.accessibilityLabel("Déplacer après")
-                    ActionPill(title: "×2") { model.duplicate() }.accessibilityLabel("Dupliquer")
-                    ActionPill(title: "Retirer", danger: true, armed: true) { model.removeSelected() }
+                    ActionPill(title: "←") { model.move(-1) }.accessibilityLabel(L("Déplacer avant"))
+                    ActionPill(title: "→") { model.move(1) }.accessibilityLabel(L("Déplacer après"))
+                    ActionPill(title: "×2") { model.duplicate() }.accessibilityLabel(L("Dupliquer"))
+                    ActionPill(title: L("Retirer"), danger: true, armed: true) { model.removeSelected() }
                 }
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                MonoLabel(text: model.selected == nil ? "Ajouter à la fin" : "Ajouter après le bloc choisi", size: 11, tracking: 0.14)
+                MonoLabel(text: model.selected == nil ? L("Ajouter à la fin") : L("Ajouter après le bloc choisi"), size: 11, tracking: 0.14)
                     .foregroundStyle(Color.acMuted)
                 if s.blocks.isEmpty {
-                    Text("Marquez d’abord des blocs dans Découper.").font(.text(15)).foregroundStyle(Color.acMuted)
+                    Text(L("Marquez d’abord des blocs dans Découper.")).font(.text(15)).foregroundStyle(Color.acMuted)
                 }
                 FlowLayout {
                     ForEach(s.blocks) { b in
@@ -516,7 +516,7 @@ private struct ArrangePanel: View {
                                 .background(ChopPalette.color(b.id), in: Capsule())
                         }
                         .buttonStyle(PressScale())
-                        .accessibilityLabel("Ajouter \(b.id), \(b.name)")
+                        .accessibilityLabel(L("Ajouter \(b.id), \(b.name)"))
                     }
                 }
             }
@@ -525,9 +525,9 @@ private struct ArrangePanel: View {
                 PlayDisc(playing: model.playing, enabled: !s.arr.isEmpty && !model.busy, size: 80) { model.togglePlay() }
                 VStack(alignment: .leading, spacing: 2) {
                     let bar = s.barDur > 0 ? model.arrPos / s.barDur : 0
-                    Text("Mesure \(min(Int(tot.rounded(.up)), Int(bar.rounded(.down)) + 1)) / \(Int(tot.rounded(.up)))")
+                    Text(L("Mesure \(min(Int(tot.rounded(.up)), Int(bar.rounded(.down)) + 1)) / \(Int(tot.rounded(.up)))"))
                         .font(.display(30)).tracking(-1).monospacedDigit()
-                    MonoLabel(text: "\(Format.time(model.arrPos)) / \(Format.time(model.arrSeconds))\(s.loop ? " · en boucle" : "")",
+                    MonoLabel(text: "\(Format.time(model.arrPos)) / \(Format.time(model.arrSeconds))\(s.loop ? " · " + L("en boucle") : "")",
                               size: 11.5, tracking: 0.14)
                         .foregroundStyle(Color.acMuted).monospacedDigit()
                 }
@@ -535,15 +535,15 @@ private struct ArrangePanel: View {
             }
 
             VStack(alignment: .leading, spacing: 14) {
-                SectionTitle("Exporter")
+                SectionTitle(L("Exporter"))
                 FlowLayout {
-                    ActionPill(title: "Nouvelle version dans Notes", primary: true) {
+                    ActionPill(title: L("Nouvelle version dans Notes"), primary: true) {
                         Task { await model.exportToNotes(notes) }
                     }
-                    ActionPill(title: "Mettre en B dans Comparo") {
+                    ActionPill(title: L("Mettre en B dans Comparo")) {
                         Task { await model.exportToComparo(comparo) }
                     }
-                    ActionPill(title: "Partager le WAV") {
+                    ActionPill(title: L("Partager le WAV")) {
                         Task { if let u = await model.renderArrangement() { share = ShareFile(url: u) } }
                     }
                 }
@@ -552,7 +552,7 @@ private struct ArrangePanel: View {
                 if !model.notice.isEmpty {
                     Text(model.notice).font(.text(14)).foregroundStyle(Color.acMint)
                 }
-                Text("WAV 24 bits, tempo dans le nom du fichier. Le jam d’origine n’est jamais modifié.")
+                Text(L("WAV 24 bits, tempo dans le nom du fichier. Le jam d’origine n’est jamais modifié."))
                     .font(.text(14)).foregroundStyle(Color.acMuted)
             }
         }
@@ -597,7 +597,7 @@ private struct ChopSettingsButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(PressScale())
-        .accessibilityLabel("Réglages de Chop")
+        .accessibilityLabel(L("Réglages de Chop"))
     }
 }
 
@@ -610,7 +610,7 @@ private struct ChopSettingsSheet: View {
             if let s = model.current {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
-                        MonoLabel(text: "Réglages de Chop", size: 12, tracking: 0.16).foregroundStyle(Color.acMuted)
+                        MonoLabel(text: L("Réglages de Chop"), size: 12, tracking: 0.16).foregroundStyle(Color.acMuted)
                         Spacer()
                         ActionPill(title: "OK", action: done)
                     }
@@ -618,31 +618,31 @@ private struct ChopSettingsSheet: View {
 
                     HStack(spacing: 10) {
                         Text("Tempo").font(.text(20)).frame(maxWidth: .infinity, alignment: .leading)
-                        round("−", "Ralentir") { model.setBpm(s.bpm - 1) }
+                        round("−", L("Ralentir")) { model.setBpm(s.bpm - 1) }
                         Text("\(s.bpm)").font(.display(24)).monospacedDigit().frame(minWidth: 44)
-                        round("+", "Accélérer") { model.setBpm(s.bpm + 1) }
-                        ActionPill(title: "Tap") { model.tap() }.accessibilityLabel("Taper le tempo")
+                        round("+", L("Accélérer")) { model.setBpm(s.bpm + 1) }
+                        ActionPill(title: "Tap") { model.tap() }.accessibilityLabel(L("Taper le tempo"))
                     }
                     .padding(.vertical, 14)
                     .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
 
                     HStack(spacing: 10) {
-                        Text("Premier temps").font(.text(20)).frame(maxWidth: .infinity, alignment: .leading)
-                        round("‹", "Plus tôt") { model.nudgeOffset(-0.01) }
-                        MonoLabel(text: String(format: "%.2f s", s.offset).replacingOccurrences(of: ".", with: ","), size: 13, tracking: 0.1)
+                        Text(L("Premier temps")).font(.text(20)).frame(maxWidth: .infinity, alignment: .leading)
+                        round("‹", L("Plus tôt")) { model.nudgeOffset(-0.01) }
+                        MonoLabel(text: Lang.decimal(s.offset, 2) + " s", size: 13, tracking: 0.1)
                             .frame(minWidth: 64)
-                        round("›", "Plus tard") { model.nudgeOffset(0.01) }
-                        ActionPill(title: "Ici") { model.offsetHere() }
-                            .accessibilityLabel("Le premier temps est à la tête de lecture")
+                        round("›", L("Plus tard")) { model.nudgeOffset(0.01) }
+                        ActionPill(title: L("Ici")) { model.offsetHere() }
+                            .accessibilityLabel(L("Le premier temps est à la tête de lecture"))
                     }
                     .padding(.vertical, 14)
                     .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
 
-                    OptionRow(label: "Caler sur les mesures", selected: s.grid, action: { model.setGrid(!s.grid) }) { OnOff(on: s.grid) }
-                    OptionRow(label: "Clic", selected: s.click, action: { model.setClick(!s.click) }) { OnOff(on: s.click) }
-                    OptionRow(label: "Lecture en boucle", selected: s.loop, action: { model.setLoop(!s.loop) }) { OnOff(on: s.loop) }
+                    OptionRow(label: L("Caler sur les mesures"), selected: s.grid, action: { model.setGrid(!s.grid) }) { OnOff(on: s.grid) }
+                    OptionRow(label: L("Clic"), selected: s.click, action: { model.setClick(!s.click) }) { OnOff(on: s.click) }
+                    OptionRow(label: L("Lecture en boucle"), selected: s.loop, action: { model.setLoop(!s.loop) }) { OnOff(on: s.loop) }
 
-                    Text("Le premier temps décale la grille pour qu’elle tombe sur le 1 du jam : « Ici » le place à la tête de lecture. Sans « Caler sur les mesures », les coupes se font là où vous touchez. La boucle vaut pour l’arrangement.")
+                    Text(L("Le premier temps décale la grille pour qu’elle tombe sur le 1 du jam : « Ici » le place à la tête de lecture. Sans « Caler sur les mesures », les coupes se font là où vous touchez. La boucle vaut pour l’arrangement."))
                         .font(.text(14)).foregroundStyle(Color.acMuted)
                         .padding(.top, 14)
                 }

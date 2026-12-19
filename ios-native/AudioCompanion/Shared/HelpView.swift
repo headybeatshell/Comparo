@@ -14,7 +14,7 @@ struct HelpButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(PressScale())
-        .accessibilityLabel("Aide")
+        .accessibilityLabel(L("Aide"))
         .fullScreenCover(isPresented: $showing) { HelpView() }
     }
 }
@@ -30,42 +30,42 @@ struct HelpView: View {
                 VStack(alignment: .leading, spacing: 36) {
                     VStack(alignment: .leading, spacing: 12) {
                         MonoLabel(text: "Studio Buddy").foregroundStyle(Color.acMuted)
-                        Text("Quatre outils pour écouter, suivre, corriger et réarranger votre musique.")
+                        Text(L("Quatre outils pour écouter, suivre, corriger et réarranger votre musique."))
                             .font(.display(34)).tracking(-1)
                     }
                     section(logo: AnyView(ComparoLogo()), title: "Comparo", lines: [
-                        "Choisissez deux fichiers, A et B. Ils démarrent ensemble : basculez de l’un à l’autre pendant la lecture, sans décalage.",
-                        "Chaque piste affiche son volume perçu (LUFS) et son true peak. En jaune : une crête au-dessus de −1 dBTP.",
-                        "« Écouter sur » simule un téléphone, des écouteurs, une voiture ou une enceinte Bluetooth.",
-                        "« Normalisation » fait entendre le volume après Spotify, Apple Music ou YouTube.",
+                        L("Choisissez deux fichiers, A et B. Ils démarrent ensemble : basculez de l’un à l’autre pendant la lecture, sans décalage."),
+                        L("Chaque piste affiche son volume perçu (LUFS) et son true peak. En jaune : une crête au-dessus de −1 dBTP."),
+                        L("« Écouter sur » simule un téléphone, des écouteurs, une voiture ou une enceinte Bluetooth."),
+                        L("« Normalisation » fait entendre le volume après Spotify, Apple Music ou YouTube."),
                     ])
                     section(logo: AnyView(NotesLogo()), title: "Notes", lines: [
-                        "Un projet par morceau, avec son étape, de l’idée au master.",
-                        "Ajoutez vos bounces : ils sont numérotés V1, V2, V3… et gardés dans l’app.",
-                        "Pendant l’écoute, commencez à écrire : la note se place à l’instant où vous avez commencé. Touchez un repère menthe pour y revenir.",
-                        "« Mettre en A » et « Mettre en B » envoient une version dans Comparo.",
-                        "Rec : touchez « Enregistrer » et jouez. Le son est pris sans traitement, en WAV. Le bouton ⋯ règle le clic au casque, le décompte et le tempo.",
-                        "Le cœur d’une idée la met en favori ; le cœur à côté de « Importer » n’affiche que les favoris.",
-                        "Une idée qui prend forme devient un projet en un geste : son enregistrement devient la V1.",
-                        "Raccourci : dites « Enregistrer une idée dans Studio Buddy », ou mettez ce raccourci sur le bouton Action.",
+                        L("Un projet par morceau, avec son étape, de l’idée au master."),
+                        L("Ajoutez vos bounces : ils sont numérotés V1, V2, V3… et gardés dans l’app."),
+                        L("Pendant l’écoute, commencez à écrire : la note se place à l’instant où vous avez commencé. Touchez un repère menthe pour y revenir."),
+                        L("« Mettre en A » et « Mettre en B » envoient une version dans Comparo."),
+                        L("Rec : touchez « Enregistrer » et jouez. Le son est pris sans traitement, en WAV. Le bouton ⋯ règle le clic au casque, le décompte et le tempo."),
+                        L("Le cœur d’une idée la met en favori ; le cœur à côté de « Importer » n’affiche que les favoris."),
+                        L("Une idée qui prend forme devient un projet en un geste : son enregistrement devient la V1."),
+                        L("Raccourci : dites « Enregistrer une idée dans Studio Buddy », ou mettez ce raccourci sur le bouton Action."),
                     ])
                     section(logo: AnyView(GhostLogo()), title: "Ghost", lines: [
-                        "Chargez deux stems exportés de la même session, par exemple kick et basse.",
-                        "Ghost montre les fréquences où ils se marchent dessus, et quand.",
-                        "Chaque zone a un conseil d’EQ ou de sidechain. « Écouter » isole la zone pour l’entendre.",
+                        L("Chargez deux stems exportés de la même session, par exemple kick et basse."),
+                        L("Ghost montre les fréquences où ils se marchent dessus, et quand."),
+                        L("Chaque zone a un conseil d’EQ ou de sidechain. « Écouter » isole la zone pour l’entendre."),
                     ])
                     section(logo: AnyView(ChopLogo()), title: "Chop", lines: [
-                        "Importez un jam joué au clic : depuis Fichiers, une version de Notes ou une idée de Rec.",
-                        "Le bouton ⋯ règle le tempo (avec Tap) et le premier temps, pour que la grille tombe sur le 1.",
-                        "Découper : pendant l’écoute, touchez « Marquer le début » puis « Marquer la fin ». Le passage devient un bloc A, B, C…, calé sur les mesures.",
-                        "Arranger : ajoutez les blocs dans l’ordre voulu, sur une grille de 16 mesures par ligne. Touchez un bloc pour le déplacer, le doubler ou le retirer.",
-                        "Exportez en WAV vers Notes, dans Comparo ou par le partage. Le jam d’origine n’est jamais modifié.",
+                        L("Importez un jam joué au clic : depuis Fichiers, une version de Notes ou une idée de Rec."),
+                        L("Le bouton ⋯ règle le tempo (avec Tap) et le premier temps, pour que la grille tombe sur le 1."),
+                        L("Découper : pendant l’écoute, touchez « Marquer le début » puis « Marquer la fin ». Le passage devient un bloc A, B, C…, calé sur les mesures."),
+                        L("Arranger : ajoutez les blocs dans l’ordre voulu, sur une grille de 16 mesures par ligne. Touchez un bloc pour le déplacer, le doubler ou le retirer."),
+                        L("Exportez en WAV vers Notes, dans Comparo ou par le partage. Le jam d’origine n’est jamais modifié."),
                     ])
                     VStack(alignment: .leading, spacing: 10) {
-                        MonoLabel(text: "Bon à savoir", size: 12).foregroundStyle(Color.acMuted)
-                        bullet("Depuis l’app Fichiers, AirDrop ou Mail, « Ouvrir dans Studio Buddy » envoie un fichier audio vers l’outil ouvert.")
-                        bullet("Le son est lu sans traitement quand les options sont sur « Studio » et « Aucune ».")
-                        bullet("Tout reste sur l’appareil : rien n’est envoyé sur Internet. Vos projets sont dans Fichiers › Sur mon iPhone › Studio Buddy.")
+                        MonoLabel(text: L("Bon à savoir"), size: 12).foregroundStyle(Color.acMuted)
+                        bullet(L("Depuis l’app Fichiers, AirDrop ou Mail, « Ouvrir dans Studio Buddy » envoie un fichier audio vers l’outil ouvert."))
+                        bullet(L("Le son est lu sans traitement quand les options sont sur « Studio » et « Aucune »."))
+                        bullet(L("Tout reste sur l’appareil : rien n’est envoyé sur Internet. Vos projets sont dans Fichiers › Sur mon iPhone › Studio Buddy."))
                     }
                 }
                 .padding(.horizontal, 24)
@@ -84,7 +84,7 @@ struct HelpView: View {
             }
             .buttonStyle(.plain)
             .padding(.trailing, 16).padding(.top, 8)
-            .accessibilityLabel("Fermer")
+            .accessibilityLabel(L("Fermer"))
             .keyboardShortcut(.cancelAction)
         }
         .preferredColorScheme(.dark)

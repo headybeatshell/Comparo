@@ -22,7 +22,7 @@ final class IdeasStore: ObservableObject {
     private func load() {
         guard let data = try? Data(contentsOf: dataURL) else { return }
         if let list = try? JSONDecoder().decode([Idea].self, from: data) { ideas = list }
-        else { message = "Le fichier des idées de Rec n’a pas pu être lu." }
+        else { message = L("Le fichier des idées de Rec n’a pas pu être lu.") }
     }
 
     private func scheduleSave() {
@@ -91,7 +91,7 @@ final class IdeasStore: ObservableObject {
     /// An audio file from elsewhere (Dictaphone, Fichiers, AirDrop…) becomes an idea.
     func importFile(_ url: URL) async {
         busy = true
-        message = "Import de \(url.lastPathComponent)…"
+        message = L("Import de \(url.lastPathComponent)…")
         let id = NotesClock.uid()
         let docs = self.docs, folder = Self.folder
         let result = await Task.detached(priority: .userInitiated) {
@@ -118,7 +118,7 @@ final class IdeasStore: ObservableObject {
             openId = id
             scheduleSave()
         case .failure:
-            message = "Impossible de lire \(url.lastPathComponent). Essayez un fichier WAV, AIFF, M4A ou MP3."
+            message = L("Impossible de lire \(url.lastPathComponent). Essayez un fichier WAV, AIFF, M4A ou MP3.")
         }
     }
 
@@ -155,7 +155,7 @@ final class IdeasStore: ObservableObject {
     @discardableResult
     func makeProject(_ id: String, in notes: NotesStore) -> String? {
         guard let i = idea(id), let src = audioURL(i) else {
-            message = "Le fichier audio de cette idée est introuvable."
+            message = L("Le fichier audio de cette idée est introuvable.")
             return nil
         }
         let fm = FileManager.default
@@ -166,19 +166,19 @@ final class IdeasStore: ObservableObject {
             try fm.createDirectory(at: docs.appendingPathComponent("Bounces", isDirectory: true), withIntermediateDirectories: true)
             try fm.moveItem(at: src, to: docs.appendingPathComponent(rel))
         } catch {
-            message = "Impossible de déplacer l’enregistrement vers le projet."
+            message = L("Impossible de déplacer l’enregistrement vers le projet.")
             return nil
         }
         var lines: [String] = []
         var facts: [String] = []
-        if !i.tag.isEmpty { facts.append(i.tag) }
+        if !i.tag.isEmpty { facts.append(IdeaTags.label(i.tag)) }
         if let bpm = i.bpm { facts.append("\(bpm) BPM") }
         if !i.key.trimmingCharacters(in: .whitespaces).isEmpty { facts.append(i.key) }
         if !facts.isEmpty { lines.append(facts.joined(separator: " · ")) }
         if !i.text.isEmpty { lines.append(i.text) }
 
         let bounce = Bounce(id: bounceId, label: "V1", file: fileName, duration: i.duration, peaks: i.peaks,
-                            createdAt: i.createdAt, comment: "Idée enregistrée", stored: rel)
+                            createdAt: i.createdAt, comment: L("Idée enregistrée"), stored: rel)
         let pid = notes.newProject(name: i.displayName, notes: lines.joined(separator: "\n"), bounce: bounce)
         ideas.removeAll { $0.id == id }
         if openId == id { openId = nil }

@@ -68,7 +68,7 @@ final class IdeaRecorder: ObservableObject {
                   AVAudioSession.InterruptionType(rawValue: raw) == .began else { return }
             MainActor.assumeIsolated {
                 guard let self, self.isActive else { return }
-                self.stop(note: "Enregistrement arrêté par un appel ou une autre app. Ce qui a été joué est gardé.")
+                self.stop(note: L("Enregistrement arrêté par un appel ou une autre app. Ce qui a été joué est gardé."))
             }
         })
         observers.append(nc.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] _ in
@@ -96,7 +96,7 @@ final class IdeaRecorder: ObservableObject {
         guard !isActive, !starting else { return }
         let id = NotesClock.uid()
         guard let url = store.newRecordingURL(id) else {
-            message = "Impossible de créer le fichier d’enregistrement."
+            message = L("Impossible de créer le fichier d’enregistrement.")
             return
         }
         Task { await start(id: id, url: url) }
@@ -108,7 +108,7 @@ final class IdeaRecorder: ObservableObject {
         defer { starting = false }
         message = ""
         guard await micAllowed() else {
-            message = "Studio Buddy n’a pas accès au micro. Autorisez-le dans Réglages › Studio Buddy."
+            message = L("Studio Buddy n’a pas accès au micro. Autorisez-le dans Réglages › Studio Buddy.")
             return
         }
         let session = AVAudioSession.sharedInstance()
@@ -118,7 +118,7 @@ final class IdeaRecorder: ObservableObject {
             try? session.setPreferredIOBufferDuration(0.005)
             try session.setActive(true)
         } catch {
-            message = "Le micro n’est pas disponible pour l’instant."
+            message = L("Le micro n’est pas disponible pour l’instant.")
             restoreSession()
             return
         }
@@ -129,7 +129,7 @@ final class IdeaRecorder: ObservableObject {
         do {
             try core.start(url: url, bpm: bpm, clickAudible: clickOn, countInBeats: countIn ? 4 : 0)
         } catch {
-            message = "L’enregistrement n’a pas pu démarrer."
+            message = L("L’enregistrement n’a pas pu démarrer.")
             try? FileManager.default.removeItem(at: url)
             restoreSession()
             return
@@ -147,7 +147,7 @@ final class IdeaRecorder: ObservableObject {
                                                                 object: core.engine, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, self.isActive, let engine = self.core?.engine, !engine.isRunning else { return }
-                self.stop(note: "Enregistrement arrêté : l’entrée ou la sortie audio a changé. Ce qui a été joué est gardé.")
+                self.stop(note: L("Enregistrement arrêté : l’entrée ou la sortie audio a changé. Ce qui a été joué est gardé."))
             }
         }
 
@@ -174,7 +174,7 @@ final class IdeaRecorder: ObservableObject {
 
         let duration = rate > 0 ? Double(frames) / rate : 0
         if failed {
-            message = "L’enregistrement a été interrompu (espace de stockage plein ?)."
+            message = L("L’enregistrement a été interrompu (espace de stockage plein ?).")
         } else if !note.isEmpty {
             message = note
         }

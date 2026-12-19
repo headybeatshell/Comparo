@@ -21,7 +21,7 @@ struct NotesView: View {
                     } else {
                         VStack(alignment: .leading, spacing: 28) {
                             HStack(spacing: 8) {
-                                PillButton(title: "Projets", selected: app.notesSection == .projects) {
+                                PillButton(title: L("Projets"), selected: app.notesSection == .projects) {
                                     withAnimation(.easeOut(duration: 0.15)) { app.notesSection = .projects }
                                 }
                                 PillButton(title: "Rec", selected: app.notesSection == .ideas) {
@@ -67,22 +67,22 @@ struct NotesView: View {
 
     private var bannerText: String {
         switch recorder.phase {
-        case .countIn(let n): return "Décompte · \(n)"
-        case .recording: return "● Enregistrement · \(Format.time(recorder.elapsed))"
+        case .countIn(let n): return L("Décompte · \(n)")
+        case .recording: return L("● Enregistrement · \(Format.time(recorder.elapsed))")
         case .idle: break
         }
         if store.current == nil && app.notesSection == .ideas {
-            return ideas.ideas.isEmpty ? "Enregistrez une idée en un geste"
-                : "\(NotesClock.plural(ideas.ideas.count, "idée")) enregistrée\(ideas.ideas.count > 1 ? "s" : "")"
+            return ideas.ideas.isEmpty ? L("Enregistrez une idée en un geste")
+                : L("\(ideas.ideas.count) idées enregistrées")
         }
         if let p = store.current {
-            return "\(p.name.isEmpty ? "Sans titre" : p.name) · \(p.status) · \(NotesClock.plural(p.bounces.count, "version"))"
+            return "\(p.name.isEmpty ? L("Sans titre") : p.name) · \(NotesClock.statusLabel(p.status)) · \(Count.versions(p.bounces.count))"
         }
-        if store.projects.isEmpty { return "Créez un projet pour suivre ses versions" }
+        if store.projects.isEmpty { return L("Créez un projet pour suivre ses versions") }
         let open = store.projects.filter { !$0.isDone }
         let stale = open.filter(\.isStale).count
-        return "\(NotesClock.plural(open.count, "projet")) en cours"
-            + (stale > 0 ? " · \(stale) en pause depuis \(NotesClock.staleDays) j ou plus" : "")
+        return L("\(Count.projects(open.count)) en cours")
+            + (stale > 0 ? L(" · \(stale) en pause depuis \(NotesClock.staleDays) j ou plus") : "")
     }
 }
 
@@ -102,29 +102,29 @@ private struct ProjectList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .lastTextBaseline) {
-                SectionTitle("Projets")
+                SectionTitle(L("Projets"))
                 Spacer()
-                ActionPill(title: "+ Nouveau projet", primary: true) { store.newProject() }
+                ActionPill(title: L("+ Nouveau projet"), primary: true) { store.newProject() }
             }
             FlowLayout {
-                PillButton(title: "En cours", selected: filter == "open") { filter = "open" }
-                PillButton(title: "Terminés", selected: filter == "done") { filter = "done" }
-                PillButton(title: "Tous", selected: filter == "all") { filter = "all" }
+                PillButton(title: L("En cours"), selected: filter == "open") { filter = "open" }
+                PillButton(title: L("Terminés"), selected: filter == "done") { filter = "done" }
+                PillButton(title: L("Tous"), selected: filter == "all") { filter = "all" }
             }
             .padding(.top, 18).padding(.bottom, 6)
 
             if list.isEmpty {
-                EmptyRow(text: filter == "done" ? "Aucun projet terminé pour l’instant."
-                         : store.projects.isEmpty ? "Aucun projet. Créez-en un, puis ajoutez vos bounces pour noter vos retours sur la timeline."
-                         : "Aucun projet en cours : tout est terminé.")
+                EmptyRow(text: filter == "done" ? L("Aucun projet terminé pour l’instant.")
+                         : store.projects.isEmpty ? L("Aucun projet. Créez-en un, puis ajoutez vos bounces pour noter vos retours sur la timeline.")
+                         : L("Aucun projet en cours : tout est terminé."))
             }
             ForEach(list) { p in
                 Button { store.open(p.id) } label: { row(p) }.buttonStyle(.plain)
             }
 
             VStack(spacing: 8) {
-                Text("Vos projets et vos bounces sont enregistrés dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Studio Buddy.")
-                Button("Importer une sauvegarde du site") { importing = true }
+                Text(L("Vos projets et vos bounces sont enregistrés dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Studio Buddy."))
+                Button(L("Importer une sauvegarde du site")) { importing = true }
                     .font(.text(15)).foregroundStyle(Color.acInk).underline()
                 if !store.message.isEmpty { Text(store.message).foregroundStyle(Color.acWarn) }
             }
@@ -140,16 +140,17 @@ private struct ProjectList: View {
     }
 
     private func row(_ p: Project) -> some View {
-        let last = p.bounces.last?.label ?? "Aucune version"
-        let sub = "\(last) · \(NotesClock.plural(p.noteCount, "note")) · \(p.isStale ? "en pause, " : "")\(NotesClock.ago(p.updatedAt))"
+        let last = p.bounces.last?.label ?? L("Aucune version")
+        let ago = p.isStale ? L("en pause, \(NotesClock.ago(p.updatedAt))") : NotesClock.ago(p.updatedAt)
+        let sub = "\(last) · \(Count.notes(p.noteCount)) · \(ago)"
         return HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(p.name.isEmpty ? "Sans titre" : p.name).font(.display(24)).tracking(-0.5)
+                Text(p.name.isEmpty ? L("Sans titre") : p.name).font(.display(24)).tracking(-0.5)
                 MonoLabel(text: sub, size: 11.5, tracking: 0.1)
                     .foregroundStyle(p.isStale ? Color.acCoralHi : Color.acMuted)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            StatusChip(text: p.status, done: p.isDone)
+            StatusChip(text: NotesClock.statusLabel(p.status), done: p.isDone)
         }
         .padding(.vertical, 18)
         .contentShape(Rectangle())
@@ -194,25 +195,25 @@ private struct ProjectDetail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 44) {
             VStack(alignment: .leading, spacing: 14) {
-                Button { store.open(nil) } label: { MonoLabel(text: "← Projets").foregroundStyle(Color.acMuted) }
+                Button { store.open(nil) } label: { MonoLabel(text: L("← Projets")).foregroundStyle(Color.acMuted) }
                     .buttonStyle(.plain)
-                TextField("Nom du projet", text: Binding(
+                TextField(L("Nom du projet"), text: Binding(
                     get: { project.name },
                     set: { v in store.update(project.id) { $0.name = String(v.prefix(120)) } }))
                     .font(.display(compact ? 40 : 64))
                     .tracking(-1.5)
                     .submitLabel(.done)
-                MonoLabel(text: "Créé le \(NotesClock.day(project.createdAt)) · modifié \(NotesClock.ago(project.updatedAt))",
+                MonoLabel(text: L("Créé le \(NotesClock.day(project.createdAt)) · modifié \(NotesClock.ago(project.updatedAt))"),
                           size: 12, tracking: 0.14)
                     .foregroundStyle(Color.acMuted)
                 FlowLayout {
                     ForEach(NotesClock.statuses, id: \.self) { s in
-                        PillButton(title: s, selected: project.status == s) {
+                        PillButton(title: NotesClock.statusLabel(s), selected: project.status == s) {
                             if project.status != s { store.update(project.id) { $0.status = s } }
                         }
                     }
                 }
-                TextField("Notes du projet : ce qu’il reste à faire, idées, références…", text: Binding(
+                TextField(L("Notes du projet : ce qu’il reste à faire, idées, références…"), text: Binding(
                     get: { project.notes },
                     set: { v in store.update(project.id) { $0.notes = v } }), axis: .vertical)
                     .lineLimit(4...12)
@@ -224,9 +225,9 @@ private struct ProjectDetail: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .lastTextBaseline) {
-                    SectionTitle("Versions")
+                    SectionTitle(L("Versions"))
                     Spacer()
-                    ActionPill(title: "+ Ajouter un bounce", primary: true) { adding = true }
+                    ActionPill(title: L("+ Ajouter un bounce"), primary: true) { adding = true }
                         .disabled(store.busy)
                 }
                 if store.busy || !store.message.isEmpty {
@@ -234,7 +235,7 @@ private struct ProjectDetail: View {
                 }
                 VStack(spacing: 0) {
                     if project.bounces.isEmpty {
-                        EmptyRow(text: "Aucune version. Ajoutez un bounce, ou ouvrez un fichier audio dans Studio Buddy depuis l’app Fichiers.")
+                        EmptyRow(text: L("Aucune version. Ajoutez un bounce, ou ouvrez un fichier audio dans Studio Buddy depuis l’app Fichiers."))
                     }
                     ForEach(project.bounces.reversed()) { b in
                         Button { store.bounceId = b.id } label: { bounceRow(b) }.buttonStyle(.plain)
@@ -253,7 +254,7 @@ private struct ProjectDetail: View {
 
             HStack {
                 Spacer()
-                ActionPill(title: confirmDelete ? "Confirmer : supprimer le projet entier" : "Supprimer le projet",
+                ActionPill(title: confirmDelete ? L("Confirmer : supprimer le projet entier") : L("Supprimer le projet"),
                            danger: true, armed: confirmDelete) {
                     if confirmDelete { store.deleteProject(project.id) } else { arm($confirmDelete) }
                 }
@@ -278,7 +279,7 @@ private struct ProjectDetail: View {
                     .lineLimit(2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            MonoLabel(text: NotesClock.plural(b.notes.count, "note"), size: 12, tracking: 0.1).foregroundStyle(Color.acMuted)
+            MonoLabel(text: Count.notes(b.notes.count), size: 12, tracking: 0.1).foregroundStyle(Color.acMuted)
             Circle().fill(on ? Color.acMint : .clear).frame(width: 10, height: 10)
         }
         .padding(.vertical, 18)
@@ -321,7 +322,7 @@ private struct Timeline: View {
                 MonoLabel(text: "\(bounce.file) · \(Format.time(bounce.duration))", size: 12, tracking: 0.1)
                     .foregroundStyle(Color.acMuted).lineLimit(2).multilineTextAlignment(.trailing)
             }
-            TextField("Ce qui change dans cette version (ex : voix +1 dB, nouveau limiteur)", text: Binding(
+            TextField(L("Ce qui change dans cette version (ex : voix +1 dB, nouveau limiteur)"), text: Binding(
                 get: { bounce.comment },
                 set: { v in store.updateBounce(project.id, bounce.id) { $0.comment = String(v.prefix(300)) } }))
                 .font(.text(16))
@@ -345,14 +346,14 @@ private struct Timeline: View {
             }
             FlowLayout {
                 if hasAudio {
-                    ActionPill(title: "Mettre en A") { sendToComparo(.A) }
-                    ActionPill(title: "Mettre en B") { sendToComparo(.B) }
+                    ActionPill(title: L("Mettre en A")) { sendToComparo(.A) }
+                    ActionPill(title: L("Mettre en B")) { sendToComparo(.B) }
                 } else {
-                    ActionPill(title: "Associer le fichier audio") { attaching = true }
+                    ActionPill(title: L("Associer le fichier audio")) { attaching = true }
                 }
             }
             if !hasAudio {
-                Text("Le fichier audio de cette version n’est pas dans l’app : associez-le pour l’écouter. Vous pouvez quand même placer des notes en touchant la timeline.")
+                Text(L("Le fichier audio de cette version n’est pas dans l’app : associez-le pour l’écouter. Vous pouvez quand même placer des notes en touchant la timeline."))
                     .font(.text(14)).foregroundStyle(Color.acMuted)
             }
 
@@ -362,14 +363,14 @@ private struct Timeline: View {
                     .foregroundStyle(Color.acMintInk)
                     .padding(.horizontal, 10).padding(.vertical, 7)
                     .background(Color.acMint, in: RoundedRectangle(cornerRadius: 10))
-                TextField("Ajouter une note à cet instant…", text: $noteText)
+                TextField(L("Ajouter une note à cet instant…"), text: $noteText)
                     .font(.text(18))
                     .focused($noteFocused)
                     .submitLabel(.send)
                     .onSubmit(addNote)
                     .padding(.vertical, 8)
                     .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
-                ActionPill(title: "Ajouter") { addNote() }
+                ActionPill(title: L("Ajouter")) { addNote() }
                     .disabled(noteText.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             .onChange(of: noteText) { old, new in
@@ -380,14 +381,14 @@ private struct Timeline: View {
 
             VStack(spacing: 0) {
                 if sortedNotes.isEmpty {
-                    EmptyRow(text: "Pas encore de note. Lancez la lecture, puis écrivez ce que vous entendez : la note est placée à l’instant où vous commencez à taper.")
+                    EmptyRow(text: L("Pas encore de note. Lancez la lecture, puis écrivez ce que vous entendez : la note est placée à l’instant où vous commencez à taper."))
                 }
                 ForEach(sortedNotes) { n in noteRow(n) }
             }
 
             HStack {
                 Spacer()
-                ActionPill(title: confirmDelete ? "Confirmer : supprimer la version et ses notes" : "Supprimer cette version",
+                ActionPill(title: confirmDelete ? L("Confirmer : supprimer la version et ses notes") : L("Supprimer cette version"),
                            danger: true, armed: confirmDelete) {
                     if confirmDelete { player.stop(); store.deleteBounce(project.id, bounce.id) } else { arm($confirmDelete) }
                 }
@@ -424,13 +425,13 @@ private struct Timeline: View {
                 Text(Format.time(n.t)).font(.mono(13)).monospacedDigit().foregroundStyle(Color.acMint)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Aller à \(Format.time(n.t))")
+            .accessibilityLabel(L("Aller à \(Format.time(n.t))"))
             Text(n.text).font(.text(17)).frame(maxWidth: .infinity, alignment: .leading)
             Button { store.deleteNote(project.id, bounce.id, n.id) } label: {
                 Text("×").font(.system(size: 22, weight: .light)).foregroundStyle(Color.acMuted).padding(.horizontal, 4)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Supprimer la note")
+            .accessibilityLabel(L("Supprimer la note"))
         }
         .padding(.vertical, 12)
         .background(flashId == n.id ? Color.acMint.opacity(0.1) : .clear)
@@ -444,7 +445,7 @@ struct MiniPlay: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(playing ? "Pause" : "Lecture")
+            Text(playing ? L("Pause") : L("Lecture"))
                 .font(.display(15, .regular))
                 .foregroundStyle(.white)
                 .frame(width: 72, height: 72)
@@ -491,7 +492,7 @@ private struct Waveform: View {
                 .gesture(SpatialTapGesture().onEnded { e in onSeek(Double(e.location.x / max(w, 1)) * d) })
 
                 if bounce.peaks.isEmpty {
-                    Text("Associez le fichier audio pour afficher la forme d’onde")
+                    Text(L("Associez le fichier audio pour afficher la forme d’onde"))
                         .font(.text(14)).foregroundStyle(Color.acMuted).multilineTextAlignment(.center).padding(12)
                         .frame(width: w, height: h)
                         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.acLine, style: StrokeStyle(lineWidth: 1, dash: [4])))

@@ -12,7 +12,7 @@ struct AudioInfo {
     var summary: String {
         var parts = [Format.khz(sampleRate)]
         if let bitDepth { parts.append(isFloat ? "\(bitDepth) bit float" : "\(bitDepth) bit") }
-        parts.append(channels == 1 ? "mono" : channels == 2 ? "stéréo" : "\(channels) canaux")
+        parts.append(channels == 1 ? "mono" : channels == 2 ? L("stéréo") : L("\(channels) canaux"))
         parts.append(Format.time(duration))
         return parts.joined(separator: " · ")
     }
@@ -42,8 +42,8 @@ enum AudioLoadError: LocalizedError {
     case unreadable, empty
     var errorDescription: String? {
         switch self {
-        case .unreadable: return "Fichier illisible"
-        case .empty: return "Fichier vide"
+        case .unreadable: return L("Fichier illisible")
+        case .empty: return L("Fichier vide")
         }
     }
 }

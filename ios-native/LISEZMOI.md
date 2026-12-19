@@ -76,6 +76,19 @@ Il faut un Mac avec **Xcode 16** ou plus récent. Node.js n'est pas nécessaire 
 
 Si Xcode affiche des erreurs en rouge, faites une capture d'écran de la liste des erreurs (icône ⚠︎ dans la colonne de gauche) et envoyez-la. Je n'ai pas pu compiler cette version moi-même : il faut un Mac pour ça.
 
+## Langues (version 2.0)
+
+L'app est en **français** et en **anglais**. Elle suit la langue de l'iPhone : français si l'iPhone est en français, anglais sinon. Pour tester l'anglais : Réglages › Général › Langue et région, ou, dans Xcode, **Product › Scheme › Edit Scheme… › Run › Options › App Language › English**.
+
+- **Textes :** tous les textes affichés passent par `L("…")` (`Shared/Localization.swift`). La clé est le texte français ; une valeur insérée devient `%@` (texte) ou `%lld` (nombre entier) dans la clé.
+- **Traductions :** `AudioCompanion/Localizable.xcstrings`, qui s'ouvre dans Xcode comme un tableau français / anglais. Les singuliers et pluriels (« 1 projet », « 3 projets ») y sont des variantes.
+- **Autorisation du micro :** `AudioCompanion/InfoPlist.xcstrings`. **Phrases Siri :** `AudioCompanion/AppShortcuts.xcstrings`.
+- **Nombres et dates :** virgule décimale et dates en français, point décimal et dates en anglais (`Lang.decimal`, `Lang.locale`).
+- **Données :** les étapes des projets et les étiquettes des idées restent enregistrées en français dans les fichiers (compatibles avec le site) ; seul leur affichage est traduit.
+- **Vérifier qu'aucun texte n'a été oublié :** `python3 ios-native/tools/check-strings.py` liste les textes du code sans traduction anglaise.
+
+Pour ajouter un texte : écrivez-le en français dans le code avec `L("…")`, puis ajoutez sa traduction dans `Localizable.xcstrings` (dans Xcode : bouton **+** du catalogue, clé = le texte français exact).
+
 ## Organisation
 
 | Dossier | Contenu |
@@ -84,7 +97,9 @@ Si Xcode affiche des erreurs en rouge, faites une capture d'écran de la liste d
 | `AudioCompanion/Comparo/` | Écran et logique de Comparo |
 | `AudioCompanion/Notes/` | Projets, versions, notes, forme d'onde, lecteur |
 | `AudioCompanion/Ghost/` | Analyse du masquage, graphiques, écoute par zone |
-| `AudioCompanion/Shared/` | Couleurs, polices et composants communs (bandeau, bouton de lecture…) |
+| `AudioCompanion/Chop/` | Découpe et réarrangement d'un jam, moteur de lecture par morceaux, export |
+| `AudioCompanion/Shared/` | Couleurs, polices, composants communs, traduction (`Localization.swift`), aide, raccourci Siri |
+| `AudioCompanion/*.xcstrings` | Traductions anglaises (textes, autorisation du micro, phrases Siri) |
 | `AudioCompanion/Assets.xcassets` | Icône, couleur d'accent, fond de l'écran de lancement |
 | `Support/Info.plist` | Types de fichiers acceptés, lecture en arrière-plan, thème sombre |
 

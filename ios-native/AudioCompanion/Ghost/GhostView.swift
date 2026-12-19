@@ -20,7 +20,7 @@ struct GhostView: View {
                     heatCard(r)
                     zones(r)
                 }
-                Text("L’analyse se fait sur l’appareil. Rien n’est envoyé sur Internet.")
+                Text(L("L’analyse se fait sur l’appareil. Rien n’est envoyé sur Internet."))
                     .font(.text(15)).foregroundStyle(Color.acMuted).multilineTextAlignment(.center)
             }
             .padding(.horizontal, 16)
@@ -48,7 +48,7 @@ struct GhostView: View {
             ForEach(Side.allCases) { side in
                 let s = model.slot(side)
                 let audible = s.loaded && (model.solo == .both || (model.solo == .a) == (side == .A))
-                StemCard(side: side, slot: s, audible: audible, example: side == .A ? "ex : kick, voix" : "ex : basse, guitare") {
+                StemCard(side: side, slot: s, audible: audible, example: side == .A ? L("ex : kick, voix") : L("ex : basse, guitare")) {
                     picking = side; showPicker = true
                 }
             }
@@ -69,7 +69,7 @@ struct GhostView: View {
                         .disabled(s == .a && !model.slot(.A).loaded || s == .b && !model.slot(.B).loaded)
                 }
                 if let z = model.zone {
-                    ActionPill(title: "Zone \(GhostAnalysis.range(z.lo, z.hi)) ×") { model.listen(nil) }
+                    ActionPill(title: L("Zone \(GhostAnalysis.range(z.lo, z.hi)) ×")) { model.listen(nil) }
                 }
             }
             Text(model.hint).font(.text(14)).foregroundStyle(Color.acMuted)
@@ -93,17 +93,17 @@ struct GhostView: View {
     }
 
     private func spectrumCard(_ r: GhostResult) -> some View {
-        card("Spectre moyen", legend: FlowLayout(spacing: 12) {
+        card(L("Spectre moyen"), legend: FlowLayout(spacing: 12) {
             LegendItem(color: .acInk, text: label(.A))
             LegendItem(color: .acMint, text: label(.B))
-            LegendItem(color: .acCoral, text: "Masquage", square: true)
+            LegendItem(color: .acCoral, text: L("Masquage"), square: true)
         }) {
             SpectrumChart(result: r, selected: model.zone?.id).frame(height: 240)
         }
     }
 
     private func heatCard(_ r: GhostResult) -> some View {
-        card("Dans le temps", legend: MonoLabel(text: "Touchez pour vous placer", size: 11, tracking: 0.1).foregroundStyle(Color.acMuted)) {
+        card(L("Dans le temps"), legend: MonoLabel(text: L("Touchez pour vous placer"), size: 11, tracking: 0.1).foregroundStyle(Color.acMuted)) {
             HeatChart(result: r, image: model.heatmap, duration: model.duration, position: model.position) { t in
                 model.seek(to: t)
             }
@@ -113,9 +113,9 @@ struct GhostView: View {
 
     private func zones(_ r: GhostResult) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle("Zones de conflit").padding(.bottom, 8)
+            SectionTitle(L("Zones de conflit")).padding(.bottom, 8)
             if r.zones.isEmpty {
-                Text("Les deux stems occupent des zones de fréquences différentes, ou l’un est nettement plus fort que l’autre partout où ils se croisent.")
+                Text(L("Les deux stems occupent des zones de fréquences différentes, ou l’un est nettement plus fort que l’autre partout où ils se croisent."))
                     .font(.text(17)).foregroundStyle(Color.acMuted).padding(.vertical, 22)
             }
             let top = r.zones.first?.score ?? 1
@@ -124,13 +124,13 @@ struct GhostView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .center, spacing: 16) {
                         VStack(alignment: .leading, spacing: 4) {
-                            (Text(GhostAnalysis.range(z.lo, z.hi)).fontWeight(.regular) + Text(" · \(GhostAnalysis.region(z.center))"))
+                            (Text(GhostAnalysis.range(z.lo, z.hi)).fontWeight(.regular) + Text(" · \(GhostAnalysis.regionLabel(z.center))"))
                                 .font(.display(24)).tracking(-0.5)
                                 .foregroundStyle(on ? Color.acMint : Color.acInk)
                             MonoLabel(text: GhostAnalysis.stats(z), size: 11.5, tracking: 0.1).foregroundStyle(Color.acMuted)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        PillButton(title: on ? "Arrêter" : "Écouter", selected: on) { model.listen(on ? nil : z) }
+                        PillButton(title: on ? L("Arrêter") : L("Écouter"), selected: on) { model.listen(on ? nil : z) }
                     }
                     GeometryReader { g in
                         ZStack(alignment: .leading) {
@@ -181,12 +181,12 @@ private struct StemCard: View {
                     MonoLabel(text: "Stem \(side.rawValue)").foregroundStyle(audible ? Color.acCardMuted : Color.acMuted)
                     Spacer()
                     if slot.loaded {
-                        MonoLabel(text: "Changer", size: 11, tracking: 0.14)
+                        MonoLabel(text: L("Changer"), size: 11, tracking: 0.14)
                             .padding(.horizontal, 12).padding(.vertical, 5)
                             .overlay(Capsule().strokeBorder(lineWidth: 1)).opacity(0.7)
                     }
                 }
-                Text(slot.name ?? "Choisir un stem")
+                Text(slot.name ?? L("Choisir un stem"))
                     .font(.display(24, .regular))
                     .foregroundStyle(slot.loaded || slot.loading ? (audible ? Color.acCardInk : Color.acInk) : Color.acMuted)
                     .lineLimit(3)
@@ -201,14 +201,14 @@ private struct StemCard: View {
             .animation(.easeOut(duration: 0.2), value: audible)
         }
         .buttonStyle(PressScale())
-        .accessibilityLabel("Stem \(side.rawValue), \(slot.name ?? "vide")")
+        .accessibilityLabel(L("Stem \(side.rawValue), \(slot.name ?? L("vide"))"))
     }
 
     private var meta: String {
-        if slot.loading { return "Chargement…" }
+        if slot.loading { return L("Chargement…") }
         if let e = slot.error { return e }
         if let a = slot.audio {
-            return "\(Format.khz(a.info.sampleRate)) · \(a.info.channels == 1 ? "mono" : "stéréo") · \(Format.time(a.info.duration))"
+            return "\(Format.khz(a.info.sampleRate)) · \(a.info.channels == 1 ? "mono" : L("stéréo")) · \(Format.time(a.info.duration))"
         }
         return example
     }
@@ -221,7 +221,7 @@ private struct MiniDisc: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(playing ? "Pause" : "Lecture")
+            Text(playing ? L("Pause") : L("Lecture"))
                 .font(.display(15, .regular)).foregroundStyle(.white)
                 .frame(width: 72, height: 72)
                 .background {
@@ -275,7 +275,7 @@ private struct SpectrumChart: View {
             curve(result.avgA, .acInk)
             curve(result.avgB, .acMint)
         }
-        .accessibilityLabel("Spectre moyen de A et B, avec les zones de masquage")
+        .accessibilityLabel(L("Spectre moyen de A et B, avec les zones de masquage"))
     }
 }
 
@@ -322,6 +322,6 @@ private struct HeatChart: View {
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { e in onSeek(Double(e.location.x / max(w, 1)) * d) })
         }
-        .accessibilityLabel("Masquage dans le temps. Touchez pour vous placer.")
+        .accessibilityLabel(L("Masquage dans le temps. Touchez pour vous placer."))
     }
 }

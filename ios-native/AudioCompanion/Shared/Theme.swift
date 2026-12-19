@@ -82,7 +82,7 @@ struct PlayDisc: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(playing ? "Pause" : "Lecture")
+            Text(playing ? L("Pause") : L("Lecture"))
                 .font(.display(size * 0.2))
                 .foregroundStyle(.white)
                 .frame(width: size, height: size)

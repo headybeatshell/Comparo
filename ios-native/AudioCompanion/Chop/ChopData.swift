@@ -95,10 +95,10 @@ enum ChopPalette {
 }
 
 extension Format {
-    /// "12 mesures", "1 mesure", "2,5 mesures"
+    /// "12 mesures", "1 mesure", "2,5 mesures" ("12 bars", "1 bar", "2.5 bars")
     static func bars(_ b: Double) -> String {
-        let whole = abs(b - b.rounded()) < 0.005
-        let text = whole ? "\(Int(b.rounded()))" : String(format: "%.1f", b).replacingOccurrences(of: ".", with: ",")
-        return "\(text) mesure\(b >= 2 ? "s" : "")"
+        if abs(b - b.rounded()) < 0.005 { return L("\(Int(b.rounded())) mesures") }
+        let text = Lang.decimal(b, 1)
+        return b >= 2 ? L("\(text) mesures") : L("\(text) mesure")
     }
 }
