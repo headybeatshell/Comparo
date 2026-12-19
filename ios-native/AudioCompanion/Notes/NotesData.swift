@@ -49,10 +49,12 @@ struct Project: Codable, Identifiable, Equatable {
     var bounces: [Bounce]
     var createdAt: Double
     var updatedAt: Double
+    /// Favourite (heart). Missing in older projects and in the site's backups: false.
+    var fav: Bool
 
-    init(id: String, name: String, status: String, notes: String = "", bounces: [Bounce] = [], createdAt: Double, updatedAt: Double) {
+    init(id: String, name: String, status: String, notes: String = "", bounces: [Bounce] = [], createdAt: Double, updatedAt: Double, fav: Bool = false) {
         self.id = id; self.name = name; self.status = status; self.notes = notes; self.bounces = bounces
-        self.createdAt = createdAt; self.updatedAt = updatedAt
+        self.createdAt = createdAt; self.updatedAt = updatedAt; self.fav = fav
     }
 
     init(from d: Decoder) throws {
@@ -65,6 +67,7 @@ struct Project: Codable, Identifiable, Equatable {
         bounces = try c.decode([Bounce].self, forKey: .bounces)
         createdAt = (try? c.decode(Double.self, forKey: .createdAt)) ?? NotesClock.now
         updatedAt = (try? c.decode(Double.self, forKey: .updatedAt)) ?? NotesClock.now
+        fav = (try? c.decode(Bool.self, forKey: .fav)) ?? false
     }
 
     var isDone: Bool { status == NotesClock.done }

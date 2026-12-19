@@ -136,6 +136,43 @@ struct ActionPill: View {
     }
 }
 
+/// Heart on a row: coral when it is a favourite.
+struct HeartButton: View {
+    let on: Bool
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: on ? "heart.fill" : "heart")
+                .font(.system(size: 19))
+                .foregroundStyle(on ? Color.acCoral : Color.acMuted)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressScale())
+        .accessibilityLabel(on ? L("Retirer des favoris") : L("Ajouter aux favoris"))
+    }
+}
+
+/// Round heart filter: white when only favourites are shown.
+struct HeartFilter: View {
+    let on: Bool
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: on ? "heart.fill" : "heart")
+                .font(.system(size: 17, weight: .regular))
+                .foregroundStyle(on ? Color.black : Color.acInk)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(on ? Color.white : .clear))
+                .overlay(Circle().strokeBorder(on ? Color.white : Color.acLine, lineWidth: 1.5))
+                .contentShape(Circle())
+        }
+        .buttonStyle(PressScale())
+        .accessibilityLabel(L("Afficher seulement les favoris"))
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
 /// Round mint "+" button (new project, new version).
 struct PlusButton: View {
     let label: String

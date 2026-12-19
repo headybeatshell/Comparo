@@ -23,20 +23,9 @@ struct IdeasPanel: View {
                 HStack(alignment: .center, spacing: 8) {
                     SectionTitle(L("Idées"))
                     Spacer()
-                    Button {
+                    HeartFilter(on: favOnly) {
                         withAnimation(.easeOut(duration: 0.15)) { favOnly.toggle(); ideas.openId = nil }
-                    } label: {
-                        Image(systemName: favOnly ? "heart.fill" : "heart")
-                            .font(.system(size: 17, weight: .regular))
-                            .foregroundStyle(favOnly ? Color.black : Color.acInk)
-                            .frame(width: 40, height: 40)
-                            .background(Circle().fill(favOnly ? Color.white : .clear))
-                            .overlay(Circle().strokeBorder(favOnly ? Color.white : Color.acLine, lineWidth: 1.5))
-                            .contentShape(Circle())
                     }
-                    .buttonStyle(PressScale())
-                    .accessibilityLabel(L("Afficher seulement les favoris"))
-                    .accessibilityAddTraits(favOnly ? .isSelected : [])
                     ActionPill(title: L("Importer")) { importing = true }
                         .disabled(ideas.busy)
                 }
@@ -86,17 +75,7 @@ struct IdeasPanel: View {
             .buttonStyle(.plain)
             .accessibilityAddTraits(on ? .isSelected : [])
 
-            Button {
-                ideas.update(i.id) { $0.fav.toggle() }
-            } label: {
-                Image(systemName: i.fav ? "heart.fill" : "heart")
-                    .font(.system(size: 19))
-                    .foregroundStyle(i.fav ? Color.acCoral : Color.acMuted)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(PressScale())
-            .accessibilityLabel(i.fav ? L("Retirer des favoris") : L("Ajouter aux favoris"))
+            HeartButton(on: i.fav) { ideas.update(i.id) { $0.fav.toggle() } }
         }
         .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
     }

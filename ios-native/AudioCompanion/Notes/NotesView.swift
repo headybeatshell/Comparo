@@ -70,19 +70,22 @@ struct NotesView: View {
 private struct ProjectList: View {
     @EnvironmentObject private var store: NotesStore
     @State private var filter = "open"
+    @State private var favOnly = false
     @State private var importing = false
 
     private var list: [Project] {
         store.projects
             .filter { filter == "all" || (filter == "done" ? $0.isDone : !$0.isDone) }
+            .filter { !favOnly || $0.fav }
             .sorted { $0.updatedAt > $1.updatedAt }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center) {
+            HStack(alignment: .center, spacing: 8) {
                 SectionTitle(L("Projets"))
                 Spacer()
+                HeartFilter(on: favOnly) { withAnimation(.easeOut(duration: 0.15)) { favOnly.toggle() } }
                 PlusButton(label: L("Nouveau projet")) { store.newProject() }
             }
             FlowLayout {
@@ -93,12 +96,18 @@ private struct ProjectList: View {
             .padding(.top, 18).padding(.bottom, 6)
 
             if list.isEmpty {
-                EmptyRow(text: filter == "done" ? L("Aucun projet terminé pour l’instant.")
+                EmptyRow(text: favOnly && !store.projects.isEmpty ? L("Aucun projet en favori ici. Touchez le cœur d’un projet pour le retrouver ici.")
+                         : filter == "done" ? L("Aucun projet terminé pour l’instant.")
                          : store.projects.isEmpty ? L("Aucun projet. Créez-en un, puis ajoutez vos bounces pour noter vos retours sur la timeline.")
                          : L("Aucun projet en cours : tout est terminé."))
             }
             ForEach(list) { p in
-                Button { store.open(p.id) } label: { row(p) }.buttonStyle(.plain)
+                HStack(spacing: 4) {
+                    Button { store.open(p.id) } label: { row(p) }.buttonStyle(.plain)
+                    HeartButton(on: p.fav) { store.update(p.id, touch: false) { $0.fav.toggle() } }
+                        .padding(.trailing, -10)
+                }
+                .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
             }
 
             VStack(spacing: 8) {
@@ -132,7 +141,6 @@ private struct ProjectList: View {
         }
         .padding(.vertical, 18)
         .contentShape(Rectangle())
-        .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
     }
 }
 
