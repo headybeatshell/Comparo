@@ -26,7 +26,7 @@ Puis filmez, sans couper :
 6. Touchez le **?** en haut à droite pour montrer l'aide, puis fermez-la.
 7. Arrêtez l'enregistrement (bouton rouge en haut de l'écran). La vidéo est dans Photos.
 
-Dans App Store Connect, répondez au message d'Apple : collez le texte ci-dessous et **joignez la vidéo**. Collez aussi le même texte dans **Distribution › version 1.0 › Informations pour l'examen › Notes**, puis renvoyez la version pour examen si App Store Connect le demande.
+Dans App Store Connect, répondez au message d'Apple : collez le texte ci-dessous et **joignez la vidéo**. Collez aussi le même texte dans le champ **Notes** de la fiche de la version : onglet **Distribution**, version **1.0** dans la colonne de gauche, puis tout en bas de la page, section « Informations relatives à la vérification de l'app » (en anglais « App Review Information »). Cliquez sur **Enregistrer**. Si le champ est grisé pendant l'examen, ce n'est pas bloquant : la réponse au message suffit, et vous ajouterez la note au prochain envoi.
 
 ## 2. Texte à coller (en anglais)
 
