@@ -15,7 +15,6 @@ struct NotesView: View {
             ScrollView {
                 VStack(spacing: 44) {
                     AppHeader().id("top")
-                    Banner(text: bannerText)
                     if let p = store.current {
                         ProjectDetail(project: p, compact: compact)
                     } else {
@@ -64,26 +63,6 @@ struct NotesView: View {
             recorder.record(into: ideas)
         }
     }
-
-    private var bannerText: String {
-        switch recorder.phase {
-        case .countIn(let n): return L("Décompte · \(n)")
-        case .recording: return L("● Enregistrement · \(Format.time(recorder.elapsed))")
-        case .idle: break
-        }
-        if store.current == nil && app.notesSection == .ideas {
-            return ideas.ideas.isEmpty ? L("Enregistrez une idée en un geste")
-                : L("\(ideas.ideas.count) idées enregistrées")
-        }
-        if let p = store.current {
-            return "\(p.name.isEmpty ? L("Sans titre") : p.name) · \(NotesClock.statusLabel(p.status)) · \(Count.versions(p.bounces.count))"
-        }
-        if store.projects.isEmpty { return L("Créez un projet pour suivre ses versions") }
-        let open = store.projects.filter { !$0.isDone }
-        let stale = open.filter(\.isStale).count
-        return L("\(Count.projects(open.count)) en cours")
-            + (stale > 0 ? L(" · \(stale) en pause depuis \(NotesClock.staleDays) j ou plus") : "")
-    }
 }
 
 // MARK: - Project list
@@ -101,10 +80,10 @@ private struct ProjectList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .lastTextBaseline) {
+            HStack(alignment: .center) {
                 SectionTitle(L("Projets"))
                 Spacer()
-                ActionPill(title: L("+ Nouveau projet"), primary: true) { store.newProject() }
+                PlusButton(label: L("Nouveau projet")) { store.newProject() }
             }
             FlowLayout {
                 PillButton(title: L("En cours"), selected: filter == "open") { filter = "open" }
@@ -123,7 +102,6 @@ private struct ProjectList: View {
             }
 
             VStack(spacing: 8) {
-                Text(L("Vos projets et vos bounces sont enregistrés dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Studio Buddy."))
                 Button(L("Importer une sauvegarde du site")) { importing = true }
                     .font(.text(15)).foregroundStyle(Color.acInk).underline()
                 if !store.message.isEmpty { Text(store.message).foregroundStyle(Color.acWarn) }
@@ -170,6 +148,31 @@ private struct StatusChip: View {
     }
 }
 
+/// "Avancement": shows only the current stage; touch it to pick another.
+private struct StageMenu: View {
+    let status: String
+    let set: (String) -> Void
+    var body: some View {
+        Menu {
+            Picker(L("Avancement"), selection: Binding(get: { status }, set: set)) {
+                ForEach(NotesClock.statuses, id: \.self) { s in
+                    Text(NotesClock.statusLabel(s)).tag(s)
+                }
+            }
+        } label: {
+            HStack(spacing: 10) {
+                MonoLabel(text: L("Avancement"), size: 12, tracking: 0.14).foregroundStyle(Color.acMuted)
+                MonoLabel(text: NotesClock.statusLabel(status), size: 12, tracking: 0.14).foregroundStyle(Color.black)
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(Color.white, in: Capsule())
+                Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.acMuted)
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(L("Avancement : \(NotesClock.statusLabel(status))"))
+    }
+}
+
 struct EmptyRow: View {
     let text: String
     var body: some View {
@@ -206,12 +209,8 @@ private struct ProjectDetail: View {
                 MonoLabel(text: L("Créé le \(NotesClock.day(project.createdAt)) · modifié \(NotesClock.ago(project.updatedAt))"),
                           size: 12, tracking: 0.14)
                     .foregroundStyle(Color.acMuted)
-                FlowLayout {
-                    ForEach(NotesClock.statuses, id: \.self) { s in
-                        PillButton(title: NotesClock.statusLabel(s), selected: project.status == s) {
-                            if project.status != s { store.update(project.id) { $0.status = s } }
-                        }
-                    }
+                StageMenu(status: project.status) { s in
+                    if project.status != s { store.update(project.id) { $0.status = s } }
                 }
                 TextField(L("Notes du projet : ce qu’il reste à faire, idées, références…"), text: Binding(
                     get: { project.notes },
@@ -224,10 +223,10 @@ private struct ProjectDetail: View {
             }
 
             VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .lastTextBaseline) {
+                HStack(alignment: .center) {
                     SectionTitle(L("Versions"))
                     Spacer()
-                    ActionPill(title: L("+ Ajouter un bounce"), primary: true) { adding = true }
+                    PlusButton(label: L("Ajouter un bounce")) { adding = true }
                         .disabled(store.busy)
                 }
                 if store.busy || !store.message.isEmpty {
@@ -319,8 +318,6 @@ private struct Timeline: View {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(bounce.label).font(.display(34, .regular)).tracking(-1)
                 Spacer()
-                MonoLabel(text: "\(bounce.file) · \(Format.time(bounce.duration))", size: 12, tracking: 0.1)
-                    .foregroundStyle(Color.acMuted).lineLimit(2).multilineTextAlignment(.trailing)
             }
             TextField(L("Ce qui change dans cette version (ex : voix +1 dB, nouveau limiteur)"), text: Binding(
                 get: { bounce.comment },

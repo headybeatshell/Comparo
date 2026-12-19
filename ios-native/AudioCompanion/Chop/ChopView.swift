@@ -10,7 +10,6 @@ struct ChopView: View {
         ScrollView {
             VStack(spacing: 40) {
                 AppHeader()
-                Banner(text: bannerText)
                 if let s = model.current {
                     VStack(alignment: .leading, spacing: 32) {
                         HStack(spacing: 8) {
@@ -52,21 +51,6 @@ struct ChopView: View {
                 .presentationCornerRadius(24)
         }
     }
-
-    private var bannerText: String {
-        guard let s = model.current else {
-            return model.busy && !model.message.isEmpty ? model.message : L("Importez un jam pour commencer")
-        }
-        if model.busy && !model.message.isEmpty { return model.message }
-        if model.mode == .arrange {
-            return L("Arrangement · \(Format.bars(s.arrBars)) · \(Format.time(model.arrSeconds))")
-        }
-        if model.playing {
-            return L("▶ Mesure \(barNumber(s, model.cutBar)) · \(Format.time(model.cutPos))")
-        }
-        let n = s.blocks.count
-        return "\(s.name) · \(s.bpm) BPM · \(Count.blocks(n))"
-    }
 }
 
 /// "Mesure 12": the bar the playhead is in, counted from 1.
@@ -102,9 +86,6 @@ private struct ChopImportPanel: View {
                     .foregroundStyle(model.busy ? Color.acMuted : Color.acWarn)
                     .padding(.top, 16)
             }
-            Text(L("Jouez au clic : Chop cale les coupes sur les mesures, et les passages s’enchaînent sans décalage. Le fichier d’origine n’est jamais modifié."))
-                .font(.text(15)).foregroundStyle(Color.acMuted)
-                .padding(.top, 20)
 
             if !model.sessions.isEmpty {
                 SectionTitle(L("Jams")).padding(.top, 44).padding(.bottom, 8)
@@ -240,14 +221,10 @@ private struct CutPanel: View {
         let s = session
         VStack(alignment: .leading, spacing: 28) {
             HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    TextField(L("Nom du jam"), text: Binding(get: { s.name }, set: { model.rename($0) }))
-                        .font(.display(28)).tracking(-1)
-                        .submitLabel(.done)
-                    MonoLabel(text: "\(Format.time(s.duration)) · \(Format.bars(Double(s.barCount))) · \(s.bpm) BPM\(s.grid ? "" : " · " + L("libre"))",
-                              size: 11.5, tracking: 0.12)
-                        .foregroundStyle(Color.acMuted)
-                }
+                TextField(L("Nom du jam"), text: Binding(get: { s.name }, set: { model.rename($0) }))
+                    .font(.display(28)).tracking(-1)
+                    .submitLabel(.done)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 ActionPill(title: L("Changer")) { model.close() }
             }
 
@@ -552,8 +529,6 @@ private struct ArrangePanel: View {
                 if !model.notice.isEmpty {
                     Text(model.notice).font(.text(14)).foregroundStyle(Color.acMint)
                 }
-                Text(L("WAV 24 bits, tempo dans le nom du fichier. Le jam d’origine n’est jamais modifié."))
-                    .font(.text(14)).foregroundStyle(Color.acMuted)
             }
         }
         .sheet(item: $share) { f in ShareSheet(items: [f.url]) }

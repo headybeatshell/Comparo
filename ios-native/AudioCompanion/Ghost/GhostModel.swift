@@ -34,18 +34,13 @@ final class GhostModel: ObservableObject {
     var anyLoaded: Bool { slot(.A).loaded || slot(.B).loaded }
 
     /// "1 zone de masquage · la plus marquée vers 56 Hz"
-    var bannerText: String {
+    /// Shown only while analysing or when the analysis failed.
+    var bannerText: String? {
         let a = slot(.A).loaded, b = slot(.B).loaded
-        if !a && !b { return L("Chargez deux stems · A et B") }
-        if !(a && b) { return L("Ajoutez le stem \(a ? "B" : "A")") }
+        guard a && b else { return nil }
         if failed { return L("L’analyse a échoué. Essayez avec des fichiers WAV.") }
         if let p = progress { return L("Analyse des fréquences… \(GhostAnalysis.percent(p))") }
-        guard let r = result else { return L("Analyse des fréquences…") }
-        if let z = r.zones.first {
-            let zones = L("\(r.zones.count) zones de masquage")
-            return L("\(zones) · la plus marquée vers \(GhostAnalysis.freq(z.center))")
-        }
-        return L("Aucun masquage marqué entre A et B")
+        return result == nil ? L("Analyse des fréquences…") : nil
     }
 
     var hint: String {

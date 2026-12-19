@@ -56,11 +56,6 @@ struct IdeasPanel: View {
                         IdeaDetail(idea: i).padding(.vertical, 16).id(i.id)
                     }
                 }
-                Text(L("Les idées sont enregistrées en WAV dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Studio Buddy › Idées."))
-                    .font(.text(15)).foregroundStyle(Color.acMuted)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 44)
             }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.audio], allowsMultipleSelection: true) { r in
@@ -342,6 +337,7 @@ private struct IdeaDetail: View {
 
     @State private var confirmDelete = false
     @State private var share: ShareFile?
+    @State private var details = false
 
     private var isLoaded: Bool { player.loadedId == idea.id }
     private var position: Double { isLoaded ? player.position : 0 }
@@ -370,36 +366,50 @@ private struct IdeaDetail: View {
                 Spacer(minLength: 0)
             }
 
-            FlowLayout {
-                ForEach(IdeaTags.all, id: \.self) { t in
-                    PillButton(title: IdeaTags.label(t), selected: idea.tag == t) {
-                        ideas.update(idea.id) { $0.tag = $0.tag == t ? "" : t }
+            Button { withAnimation(.easeOut(duration: 0.15)) { details.toggle() } } label: {
+                HStack(spacing: 8) {
+                    MonoLabel(text: L("Détails"), size: 12, tracking: 0.14)
+                    Image(systemName: details ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .semibold))
+                }
+                .foregroundStyle(Color.acMuted)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(details ? .isSelected : [])
+
+            if details {
+                FlowLayout {
+                    ForEach(IdeaTags.all, id: \.self) { t in
+                        PillButton(title: IdeaTags.label(t), selected: idea.tag == t) {
+                            ideas.update(idea.id) { $0.tag = $0.tag == t ? "" : t }
+                        }
                     }
                 }
-            }
 
-            HStack(spacing: 12) {
-                field(L("Tempo (BPM)"), text: Binding(
-                    get: { idea.bpm.map { String($0) } ?? "" },
-                    set: { v in
-                        let digits = String(v.filter(\.isNumber).prefix(3))
-                        ideas.update(idea.id) { $0.bpm = Int(digits).flatMap { $0 > 0 ? $0 : nil } }
-                    }))
-                    .keyboardType(.numberPad)
-                    .frame(maxWidth: 150)
-                field(L("Tonalité (ex : La mineur)"), text: Binding(
-                    get: { idea.key },
-                    set: { v in ideas.update(idea.id) { $0.key = String(v.prefix(40)) } }))
-            }
+                HStack(spacing: 12) {
+                    field(L("Tempo (BPM)"), text: Binding(
+                        get: { idea.bpm.map { String($0) } ?? "" },
+                        set: { v in
+                            let digits = String(v.filter(\.isNumber).prefix(3))
+                            ideas.update(idea.id) { $0.bpm = Int(digits).flatMap { $0 > 0 ? $0 : nil } }
+                        }))
+                        .keyboardType(.numberPad)
+                        .frame(maxWidth: 150)
+                    field(L("Tonalité (ex : La mineur)"), text: Binding(
+                        get: { idea.key },
+                        set: { v in ideas.update(idea.id) { $0.key = String(v.prefix(40)) } }))
+                }
 
-            TextField(L("Ce que c’est, où ça pourrait aller…"), text: Binding(
-                get: { idea.text },
-                set: { v in ideas.update(idea.id) { $0.text = String(v.prefix(2000)) } }), axis: .vertical)
-                .lineLimit(2...8)
-                .font(.text(16))
-                .padding(.horizontal, 16).padding(.vertical, 14)
-                .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 16))
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.acLine))
+                TextField(L("Ce que c’est, où ça pourrait aller…"), text: Binding(
+                    get: { idea.text },
+                    set: { v in ideas.update(idea.id) { $0.text = String(v.prefix(2000)) } }), axis: .vertical)
+                    .lineLimit(2...8)
+                    .font(.text(16))
+                    .padding(.horizontal, 16).padding(.vertical, 14)
+                    .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 16))
+                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.acLine))
+            }
 
             FlowLayout {
                 ActionPill(title: L("Créer un projet"), primary: true) {

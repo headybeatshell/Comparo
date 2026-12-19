@@ -223,15 +223,6 @@ final class ComparoModel: ObservableObject {
 
     // MARK: - Texts
 
-    var bannerText: String {
-        let n = Side.allCases.filter { slot($0).loaded }.count
-        switch n {
-        case 0: return L("Choisissez deux fichiers · A et B")
-        case 1: return L("Ajoutez la piste \(slot(.A).loaded ? "B" : "A") pour comparer")
-        default: return playing ? L("Lecture · vous écoutez \(active.rawValue)") : L("Prêt · appuyez sur Lecture")
-        }
-    }
-
     /// "Après normalisation : A −14,0 LUFS, B −14,0 LUFS. **A** est 1,2 dB plus fort." (Markdown)
     var comparisonText: String {
         var parts: [String] = []

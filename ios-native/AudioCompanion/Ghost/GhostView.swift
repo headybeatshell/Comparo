@@ -12,7 +12,7 @@ struct GhostView: View {
         ScrollView {
             VStack(spacing: 44) {
                 AppHeader()
-                Banner(text: model.bannerText)
+                if let t = model.bannerText { Banner(text: t) }
                 slots
                 player
                 if let r = model.result {
@@ -20,8 +20,6 @@ struct GhostView: View {
                     heatCard(r)
                     zones(r)
                 }
-                Text(L("L’analyse se fait sur l’appareil. Rien n’est envoyé sur Internet."))
-                    .font(.text(15)).foregroundStyle(Color.acMuted).multilineTextAlignment(.center)
             }
             .padding(.horizontal, 16)
             .padding(.top, 24).padding(.bottom, 48)

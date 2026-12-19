@@ -136,6 +136,54 @@ struct ActionPill: View {
     }
 }
 
+/// Round mint "+" button (new project, new version).
+struct PlusButton: View {
+    let label: String
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "plus")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Color.acMintInk)
+                .frame(width: 40, height: 40)
+                .background(Color.acMint, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(PressScale())
+        .accessibilityLabel(label)
+    }
+}
+
+/// Small yellow "!" that shows a message when touched.
+struct WarnBadge: View {
+    let message: String
+    @State private var shown = false
+    var body: some View {
+        Button { shown = true } label: {
+            Text("!")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(Color.black)
+                .frame(width: 24, height: 24)
+                .background(Color.acWarn, in: Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L("Avertissement"))
+        .accessibilityHint(message)
+        .popover(isPresented: $shown) {
+            Text(message)
+                .font(.text(15))
+                .foregroundStyle(Color.acInk)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 300, alignment: .leading)
+                .padding(18)
+                .presentationCompactAdaptation(.popover)
+                .presentationBackground(Color.acChip)
+        }
+    }
+}
+
 /// Wraps its children onto several lines.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8

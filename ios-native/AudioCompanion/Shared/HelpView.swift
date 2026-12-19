@@ -34,7 +34,7 @@ struct HelpView: View {
                             .font(.display(34)).tracking(-1)
                     }
                     section(logo: AnyView(ComparoLogo()), title: "Comparo", lines: [
-                        L("Choisissez deux fichiers, A et B. Ils démarrent ensemble : basculez de l’un à l’autre pendant la lecture, sans décalage."),
+                        L("Touchez une carte pour choisir un fichier, A et B. Ils démarrent ensemble : basculez de l’un à l’autre pendant la lecture, sans décalage."),
                         L("Chaque piste affiche son volume perçu (LUFS) et son true peak. En jaune : une crête au-dessus de −1 dBTP."),
                         L("« Écouter sur » simule un téléphone, des écouteurs, une voiture ou une enceinte Bluetooth."),
                         L("« Normalisation » fait entendre le volume après Spotify, Apple Music ou YouTube."),

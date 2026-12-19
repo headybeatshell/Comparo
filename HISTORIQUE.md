@@ -140,6 +140,9 @@ Pour reprendre dans une nouvelle conversation, donnez les deux fichiers à Claud
 
 ---
 
+### Version 2 : ordre de travail
+L'utilisateur a précisé que la 1.0 est un test et que la 2.0 sera la version complète. J'ai fait l'anglais tout de suite ; il aurait préféré finir ses modifications d'abord. Leçon : demander l'ordre avant un gros chantier, et ne rien commencer quand il dit « Ne commence rien ». Il a ensuite donné sa liste de 7 chantiers (voir RECAP, section 6) et commencé par le 4 (épurer les textes), à partir de 14 captures annotées en rouge. Règle retenue pour le bandeau menthe : il ne sert plus qu'à signaler une progression ou un problème.
+
 ## 4. Préférences de design exprimées par l'utilisateur
 
 Dans l'ordre où elles sont apparues, toutes toujours valables :

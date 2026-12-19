@@ -14,12 +14,10 @@ struct ComparoView: View {
         ScrollView {
             VStack(spacing: 44) {
                 AppHeader()
-                Banner(text: model.bannerText)
                 slots
                 transport
                 simulator
                 normalization
-                footer
             }
             .padding(.horizontal, 16)
             .padding(.top, 24).padding(.bottom, 48)
@@ -103,11 +101,9 @@ struct ComparoView: View {
             .disabled(!model.anyLoaded)
             .accessibilityLabel(L("Position"))
 
-            HStack(alignment: .top, spacing: 12) {
-                Text(model.warning)
-                    .font(.text(14))
-                    .foregroundStyle(Color.acWarn)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(alignment: .center, spacing: 8) {
+                Spacer(minLength: 0)
+                if !model.warning.isEmpty { WarnBadge(message: model.warning) }
                 Toggle(isOn: $model.loop) { MonoLabel(text: L("Boucle")).foregroundStyle(Color.acMuted) }
                     .toggleStyle(.button)
                     .tint(Color.acMint)
@@ -152,15 +148,6 @@ struct ComparoView: View {
         }
     }
 
-    private var footer: some View {
-        VStack(spacing: 8) {
-            Text(L("Touchez une carte pour choisir un fichier, ou ouvrez un fichier audio depuis l’app Fichiers avec « Ouvrir dans Studio Buddy »."))
-            Text(L("Comparo lit vos fichiers sur l’appareil. Rien n’est envoyé sur Internet."))
-        }
-        .font(.text(15))
-        .foregroundStyle(Color.acMuted)
-        .multilineTextAlignment(.center)
-    }
 }
 
 /// One track: dark card, or cream card when it is the one you hear.
