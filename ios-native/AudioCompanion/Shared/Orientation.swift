@@ -26,6 +26,14 @@ enum Orientation {
         }
     }
 
+    /// Turn the screen without waiting for the iPhone to be turned (the rotate button).
+    static func turn(toLandscape: Bool) {
+        guard isPhone else { return }
+        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: toLandscape ? .landscapeRight : .portrait)) { _ in }
+        }
+    }
+
     /// Close the keyboard (a field of the hidden portrait screen must not keep it).
     static func endEditing() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)

@@ -15,7 +15,9 @@ struct NotesView: View {
             ScrollView {
                 VStack(spacing: 44) {
                     AppHeader().id("top")
-                    if let p = store.current {
+                    if let p = store.current, let b = store.currentBounce {
+                        VersionScreen(project: p, bounce: b)
+                    } else if let p = store.current {
                         ProjectDetail(project: p, compact: compact)
                     } else {
                         VStack(alignment: .leading, spacing: 28) {
@@ -40,6 +42,7 @@ struct NotesView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: store.openId) { _, _ in proxy.scrollTo("top", anchor: .top) }
+            .onChange(of: store.bounceId) { _, _ in proxy.scrollTo("top", anchor: .top) }
             .onChange(of: app.notesSection) { _, _ in player.pause() }
         }
         .onAppear(perform: quickRecord)
@@ -253,14 +256,6 @@ private struct ProjectDetail: View {
                 }
             }
 
-            if let b = store.currentBounce {
-                Timeline(project: project, bounce: b) { side in
-                    guard let url = store.audioURL(b) else { return }
-                    comparo.load(side, url)
-                    app.tool = .comparo
-                }
-                .id(b.id)
-            }
 
             HStack {
                 Spacer()
@@ -279,11 +274,10 @@ private struct ProjectDetail: View {
     }
 
     private func bounceRow(_ b: Bounce) -> some View {
-        let on = b.id == store.bounceId
-        return HStack(spacing: 16) {
+        HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(b.label + (b.comment.isEmpty ? "" : " · " + b.comment))
-                    .font(.display(24, on ? .regular : .light)).tracking(-0.5)
+                    .font(.display(24, .regular)).tracking(-0.5)
                     .lineLimit(2)
                 MonoLabel(text: "\(b.file) · \(Format.time(b.duration)) · \(NotesClock.day(b.createdAt))", size: 11.5, tracking: 0.1)
                     .foregroundStyle(Color.acMuted)
@@ -291,12 +285,11 @@ private struct ProjectDetail: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             MonoLabel(text: Count.notes(b.notes.count), size: 12, tracking: 0.1).foregroundStyle(Color.acMuted)
-            Circle().fill(on ? Color.acMint : .clear).frame(width: 10, height: 10)
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.acMuted)
         }
         .padding(.vertical, 18)
         .contentShape(Rectangle())
         .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
@@ -304,6 +297,32 @@ private struct ProjectDetail: View {
 @MainActor func arm(_ flag: Binding<Bool>) {
     flag.wrappedValue = true
     DispatchQueue.main.asyncAfter(deadline: .now() + 4) { flag.wrappedValue = false }
+}
+
+// MARK: - One version, full screen
+
+private struct VersionScreen: View {
+    @EnvironmentObject private var store: NotesStore
+    @EnvironmentObject private var app: AppState
+    @EnvironmentObject private var comparo: ComparoModel
+    let project: Project
+    let bounce: Bounce
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Button { store.bounceId = nil } label: {
+                MonoLabel(text: "← " + (project.name.isEmpty ? L("Sans titre") : project.name))
+                    .foregroundStyle(Color.acMuted).lineLimit(1)
+            }
+            .buttonStyle(.plain)
+            Timeline(project: project, bounce: bounce) { side in
+                guard let url = store.audioURL(bounce) else { return }
+                comparo.load(side, url)
+                app.tool = .comparo
+            }
+            .id(bounce.id)
+        }
+    }
 }
 
 // MARK: - Timeline of one version
@@ -325,8 +344,9 @@ private struct Timeline: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(bounce.label).font(.display(34, .regular)).tracking(-1)
+                Text(bounce.label).font(.display(52, .regular)).tracking(-1.5)
                 Spacer()
+                RotateButton()
             }
             TextField(L("Ce qui change dans cette version (ex : voix +1 dB, nouveau limiteur)"), text: Binding(
                 get: { bounce.comment },
@@ -381,9 +401,6 @@ private struct Timeline: View {
                 Spacer()
             }
         }
-        .padding(.horizontal, 20).padding(.vertical, 22)
-        .background(Color.acChip, in: RoundedRectangle(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.acLine))
         .onAppear { player.load(bounce.id, url: store.audioURL(bounce)) }
         .onChange(of: bounce.stored) { _, _ in player.load(bounce.id, url: store.audioURL(bounce)) }
         .fileImporter(isPresented: $attaching, allowedContentTypes: [.audio]) { r in
@@ -473,6 +490,7 @@ struct NotesLandscape: View {
                     Spacer(minLength: 0)
                     MonoLabel(text: "\(Format.time(player.position)) / \(Format.time(b.duration))")
                         .foregroundStyle(Color.acMuted).monospacedDigit()
+                    RotateButton(toLandscape: false)
                 }
                 Waveform(bounce: b, position: player.position) { t in
                     player.seek(t, play: false)

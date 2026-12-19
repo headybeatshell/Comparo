@@ -361,6 +361,23 @@ final class ChopModel: ObservableObject {
 
     func cancelMark() { markStart = nil }
 
+    /// Smallest step for Trim: one bar on the grid, a beat otherwise.
+    func trimStep(_ s: ChopSession) -> Double { s.grid ? 1 : 0.25 }
+
+    /// Moves the start or the end of a block (Trim). The other edge stays where it is.
+    func trim(_ id: String, start: Double? = nil, end: Double? = nil) {
+        guard let s = current, let b = s.block(id) else { return }
+        let minLen = trimStep(s)
+        var a = b.start, e = b.start + b.len
+        if let start { a = min(max(0, start), e - minLen) }
+        if let end { e = max(min(Double(s.barCount), end), a + minLen) }
+        guard a != b.start || e != b.start + b.len else { return }
+        update(replay: mode == .arrange) { s in
+            if let i = s.blocks.firstIndex(where: { $0.id == id }) { s.blocks[i].start = a; s.blocks[i].len = e - a }
+        }
+        if loopBlock == id && playing { loopBlock = nil; loop(id) }   // hear the new edges at once
+    }
+
     func renameBlock(_ id: String, _ name: String) {
         update { s in
             if let i = s.blocks.firstIndex(where: { $0.id == id }) { s.blocks[i].name = String(name.prefix(40)) }

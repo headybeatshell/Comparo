@@ -243,6 +243,7 @@ private struct CutPanel: View {
                         .foregroundStyle(Color.acMuted).monospacedDigit()
                 }
                 Spacer(minLength: 0)
+                RotateButton()
             }
 
             VStack(spacing: 14) {
@@ -274,7 +275,7 @@ private struct CutPanel: View {
                 ForEach(s.blocks.sorted { $0.start < $1.start }) { b in
                     BlockRow(session: s, block: b)
                 }
-                Text(L("Touchez la lettre pour écouter le bloc en boucle, « + » pour l’ajouter à l’arrangement. Appui long : supprimer."))
+                Text(L("Touchez la lettre pour écouter le bloc en boucle, « + » pour l’ajouter à l’arrangement. Appui long : Trim ou supprimer."))
                     .font(.text(14)).foregroundStyle(Color.acMuted)
                     .padding(.top, 16)
             }
@@ -284,6 +285,107 @@ private struct CutPanel: View {
     private func markHelp(_ s: ChopSession) -> String {
         guard let m = model.markStart else { return L("Pendant l’écoute, touchez au début d’un passage") }
         return L("Début mesure \(Int(m.rounded(.down)) + 1) · touchez à la fin du passage")
+    }
+}
+
+/// Trim: move the start and the end of a block, bar by bar (beat by beat off the grid).
+private struct TrimSheet: View {
+    @EnvironmentObject private var model: ChopModel
+    let blockId: String
+    let done: () -> Void
+
+    var body: some View {
+        if let s = model.current, let b = s.block(blockId) {
+            let step = model.trimStep(s)
+            let looping = model.loopBlock == b.id && model.playing
+            VStack(alignment: .leading, spacing: 22) {
+                HStack(spacing: 12) {
+                    Text(b.id).font(.display(18, .medium)).foregroundStyle(Color.black)
+                        .frame(width: 36, height: 36)
+                        .background(ChopPalette.color(b.id), in: RoundedRectangle(cornerRadius: 9))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L("Trim")).font(.display(24)).tracking(-0.5)
+                        MonoLabel(text: "\(b.name) · \(Format.bars(b.len))", size: 11, tracking: 0.12).foregroundStyle(Color.acMuted)
+                    }
+                    Spacer()
+                    ActionPill(title: L("OK"), primary: true, action: done)
+                }
+                TrimWave(session: s, block: b, position: model.cutPos)
+                    .frame(height: 88)
+                edgeRow(L("Début"), bar: b.start,
+                        minus: { model.trim(b.id, start: b.start - step) },
+                        plus: { model.trim(b.id, start: b.start + step) })
+                edgeRow(L("Fin"), bar: b.start + b.len,
+                        minus: { model.trim(b.id, end: b.start + b.len - step) },
+                        plus: { model.trim(b.id, end: b.start + b.len + step) })
+                ActionPill(title: looping ? L("Arrêter") : L("Écouter en boucle")) { model.loop(b.id) }
+            }
+            .padding(.horizontal, 20).padding(.top, 28).padding(.bottom, 20)
+            .foregroundStyle(Color.acInk)
+        }
+    }
+
+    private func edgeRow(_ title: String, bar: Double, minus: @escaping () -> Void, plus: @escaping () -> Void) -> some View {
+        HStack(spacing: 12) {
+            MonoLabel(text: title, size: 12, tracking: 0.14).foregroundStyle(Color.acMuted)
+                .frame(width: 64, alignment: .leading)
+            Text(L("Mesure \(Lang.decimal(bar + 1, abs(bar - bar.rounded()) < 0.005 ? 0 : 2))"))
+                .font(.display(22)).monospacedDigit()
+                .frame(maxWidth: .infinity, alignment: .leading)
+            stepButton("minus", L("\(title) : plus tôt"), minus)
+            stepButton("plus", L("\(title) : plus tard"), plus)
+        }
+    }
+
+    private func stepButton(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
+                .frame(width: 44, height: 44)
+                .overlay(Circle().strokeBorder(Color.acLine, lineWidth: 1.5))
+                .contentShape(Circle())
+        }
+        .buttonStyle(PressScale())
+        .accessibilityLabel(label)
+    }
+}
+
+/// The block and two bars around it, zoomed, with its edges.
+private struct TrimWave: View {
+    let session: ChopSession
+    let block: ChopBlock
+    let position: Double
+
+    var body: some View {
+        Canvas { ctx, size in
+            let s = session, dur = max(s.duration, 0.001)
+            let t0 = max(0, s.time(ofBar: block.start - 2)), t1 = min(dur, s.time(ofBar: block.start + block.len + 2))
+            guard t1 > t0, !s.peaks.isEmpty else { return }
+            let x = { (t: Double) in CGFloat((t - t0) / (t1 - t0)) * size.width }
+            let sp = s.span(block)
+            let color = ChopPalette.color(block.id)
+            ctx.fill(Path(CGRect(x: x(sp.start), y: 0, width: x(sp.start + sp.len) - x(sp.start), height: size.height)),
+                     with: .color(color.opacity(0.22)))
+            let n = s.peaks.count
+            let i0 = max(0, Int(t0 / dur * Double(n))), i1 = min(n, Int((t1 / dur * Double(n)).rounded(.up)))
+            if i1 > i0 {
+                let bw = size.width / CGFloat(i1 - i0)
+                for i in i0..<i1 {
+                    let t = (Double(i) + 0.5) / Double(n) * dur
+                    let inside = t >= sp.start && t < sp.start + sp.len
+                    let a = CGFloat(max(0.03, s.peaks[i])) * (size.height / 2 - 4)
+                    ctx.fill(Path(CGRect(x: CGFloat(i - i0) * bw, y: size.height / 2 - a, width: max(0.8, bw - (bw > 3 ? 1 : 0)), height: a * 2)),
+                             with: .color(inside ? color : Color(hex: 0x5c5955)))
+                }
+            }
+            for edge in [sp.start, sp.start + sp.len] {
+                ctx.fill(Path(CGRect(x: x(edge) - 1, y: 0, width: 2, height: size.height)), with: .color(.white))
+            }
+            if position >= t0 && position <= t1 {
+                ctx.fill(Path(CGRect(x: x(position) - 0.75, y: 0, width: 1.5, height: size.height)), with: .color(Color.acInk.opacity(0.7)))
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .accessibilityHidden(true)
     }
 }
 
@@ -300,6 +402,7 @@ struct ChopLandscape: View {
                     Spacer(minLength: 0)
                     MonoLabel(text: "\(Format.time(model.cutPos)) / \(Format.time(s.duration))\(model.loopBlock.map { " · " + L("boucle \($0)") } ?? "")")
                         .foregroundStyle(Color.acMuted).monospacedDigit()
+                    RotateButton(toLandscape: false)
                 }
                 VStack(spacing: 6) {
                     JamWave(session: s, position: model.cutPos, markStart: model.markStart) { model.seek(fraction: $0) }
@@ -335,6 +438,7 @@ private struct BlockRow: View {
     @EnvironmentObject private var model: ChopModel
     let session: ChopSession
     let block: ChopBlock
+    @State private var trimming = false
 
     var body: some View {
         let b = block
@@ -369,7 +473,16 @@ private struct BlockRow: View {
         }
         .padding(.vertical, 14)
         .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
+        .sheet(isPresented: $trimming) {
+            TrimSheet(blockId: b.id) { trimming = false }
+                .environmentObject(model)
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(Color.acChip)
+                .presentationCornerRadius(24)
+        }
         .contextMenu {
+            Button { trimming = true } label: { Label(L("Trim"), systemImage: "scissors") }
             Button(role: .destructive) { model.deleteBlock(b.id) } label: { Label(L("Supprimer le bloc \(b.id)"), systemImage: "trash") }
         }
     }

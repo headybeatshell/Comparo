@@ -82,7 +82,7 @@ final class NotesStore: ObservableObject {
 
     func open(_ id: String?) {
         openId = id
-        bounceId = project(id)?.bounces.last?.id
+        bounceId = nil
     }
 
     @discardableResult
@@ -140,7 +140,6 @@ final class NotesStore: ObservableObject {
                                         duration: (duration * 100).rounded() / 100, peaks: peaks,
                                         createdAt: NotesClock.now, stored: rel))
             }
-            if openId == pid { bounceId = id }
         case .failure:
             message = L("Impossible de lire \(url.lastPathComponent). Essayez un fichier WAV, AIFF, FLAC ou MP3.")
         }
@@ -171,7 +170,7 @@ final class NotesStore: ObservableObject {
         guard let b = project(pid)?.bounces.first(where: { $0.id == bid }) else { return }
         removeAudio(b)
         update(pid) { $0.bounces.removeAll { $0.id == bid } }
-        if bounceId == bid { bounceId = project(pid)?.bounces.last?.id }
+        if bounceId == bid { bounceId = nil }
     }
 
     private func removeAudio(_ b: Bounce) {

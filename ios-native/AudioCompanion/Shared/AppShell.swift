@@ -156,6 +156,26 @@ struct HeartFilter: View {
     }
 }
 
+/// Small "turn the iPhone" button, on the screens that can go landscape (iPhone only).
+struct RotateButton: View {
+    var toLandscape = true
+    var body: some View {
+        if Orientation.isPhone {
+            Button { Orientation.turn(toLandscape: toLandscape) } label: {
+                Image(systemName: toLandscape ? "rectangle.landscape.rotate" : "rectangle.portrait.rotate")
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundStyle(Color.acInk)
+                    .frame(width: 40, height: 40)
+                    .overlay(Circle().strokeBorder(Color.acLine, lineWidth: 1.5))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(PressScale())
+            .accessibilityLabel(toLandscape ? L("Passer en plein écran") : L("Revenir en portrait"))
+            .accessibilityHint(toLandscape ? L("Vous pouvez aussi tourner l’iPhone") : "")
+        }
+    }
+}
+
 /// Round mint "+" button (new project, new version).
 struct PlusButton: View {
     let label: String
