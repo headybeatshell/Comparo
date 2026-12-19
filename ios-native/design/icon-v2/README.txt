@@ -1,0 +1,2 @@
+Studio Buddy — SVG vectoriels reconstruits depuis la maquette. Typographie vectorisée à partir de l’image, sans police externe.
+Xcode : importer AppIcon.appiconset dans Assets.xcassets (remplacer le set existant si nécessaire). PNG 1024 x 1024 RGB sans alpha, coins carrés. Variante sombre facultative. Les tailles PNG supplémentaires sont fournies pour les usages manuels. Les SVG du symbole peuvent servir dans Icon Composer ; aucun fichier .icon natif n’est fourni.
