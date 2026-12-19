@@ -46,17 +46,17 @@ struct HelpView: View {
                         L("« Mettre en A » et « Mettre en B » envoient une version dans Comparo."),
                         L("Sur iPhone, tournez l’écran sur une version (ou touchez le bouton de rotation) : la forme d’onde passe en plein écran pour placer vos notes."),
                         L("Rec : touchez « Enregistrer » et jouez. Le son est pris sans traitement, en WAV. Le bouton ⋯ règle le clic au casque, le décompte et le tempo."),
-                        L("Le cœur d’une idée la met en favori ; le cœur à côté de « Importer » n’affiche que les favoris."),
+                        L("Le cœur met un projet ou une idée en favori ; le cœur rond en haut de la liste n’affiche que les favoris."),
                         L("Une idée qui prend forme devient un projet en un geste : son enregistrement devient la V1."),
                         L("Raccourci : dites « Enregistrer une idée dans Studio Buddy », ou mettez ce raccourci sur le bouton Action."),
                     ])
                     widgetCard
                     section(logo: AnyView(ChopLogo()), title: "Chop", lines: [
                         L("Importez un jam joué au clic : depuis Fichiers, une version de Notes ou une idée de Rec."),
-                        L("Le bouton ⋯ règle le tempo (avec Tap) et le premier temps, pour que la grille tombe sur le 1."),
+                        L("Le bouton ⋯ règle le tempo (avec Tap) et le premier temps, pour que la grille tombe sur le 1 : « Ici » le place à la tête de lecture. Sans « Caler sur les mesures », les coupes se font là où vous touchez."),
                         L("Découper : pendant l’écoute, touchez « Marquer le début » puis « Marquer la fin ». Le passage devient un bloc A, B, C…, calé sur les mesures."),
                         L("Sur iPhone, tournez l’écran dans Découper (ou touchez le bouton de rotation) : la forme d’onde passe en plein écran pour mieux découper."),
-                        L("Appui long sur un bloc : « Trim » pour ajuster son début et sa fin, ou supprimer."),
+                        L("Touchez la lettre d’un bloc pour l’écouter en boucle, « + » pour l’ajouter à l’arrangement. Appui long : « Trim » pour ajuster son début et sa fin, ou supprimer."),
                         L("Arranger : ajoutez les blocs dans l’ordre voulu, sur une grille de 16 mesures par ligne. Touchez un bloc pour le déplacer, le doubler ou le retirer."),
                         L("Exportez en WAV vers Notes, dans Comparo ou par le partage. Le jam d’origine n’est jamais modifié."),
                     ])

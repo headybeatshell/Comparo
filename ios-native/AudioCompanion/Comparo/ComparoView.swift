@@ -202,7 +202,7 @@ private struct SlotCard: View {
         if slot.loading { return L("Chargement…") }
         if let e = slot.error { return e }
         if let a = slot.audio { return a.info.summary }
-        return L("Touchez pour choisir")
+        return ""
     }
 
     @ViewBuilder private var loudness: some View {

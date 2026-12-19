@@ -257,34 +257,26 @@ private struct CutPanel: View {
                 }
                 .buttonStyle(PressScale())
                 .sensoryFeedback(.impact(weight: .medium), trigger: model.markStart)
-                HStack(spacing: 10) {
-                    MonoLabel(text: markHelp(s), size: 11, tracking: 0.12)
-                        .foregroundStyle(Color.acMuted).multilineTextAlignment(.center)
-                    if model.markStart != nil {
+                if let m = model.markStart {
+                    HStack(spacing: 10) {
+                        MonoLabel(text: L("Début mesure \(Int(m.rounded(.down)) + 1)"), size: 11, tracking: 0.12)
+                            .foregroundStyle(Color.acMuted)
                         ActionPill(title: L("Annuler")) { model.cancelMark() }
                     }
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
             }
 
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle(L("Blocs")).padding(.bottom, 6)
                 if s.blocks.isEmpty {
-                    EmptyRow(text: L("Aucun bloc. Lancez la lecture, touchez « Marquer le début » au début d’un passage, puis « Marquer la fin »."))
+                    EmptyRow(text: L("Aucun bloc pour l’instant."))
                 }
                 ForEach(s.blocks.sorted { $0.start < $1.start }) { b in
                     BlockRow(session: s, block: b)
                 }
-                Text(L("Touchez la lettre pour écouter le bloc en boucle, « + » pour l’ajouter à l’arrangement. Appui long : Trim ou supprimer."))
-                    .font(.text(14)).foregroundStyle(Color.acMuted)
-                    .padding(.top, 16)
             }
         }
-    }
-
-    private func markHelp(_ s: ChopSession) -> String {
-        guard let m = model.markStart else { return L("Pendant l’écoute, touchez au début d’un passage") }
-        return L("Début mesure \(Int(m.rounded(.down)) + 1) · touchez à la fin du passage")
     }
 }
 
@@ -697,7 +689,7 @@ private struct ArrangePanel: View {
                 }
                 .foregroundStyle(Color.acMuted)
                 if s.arr.isEmpty {
-                    EmptyRow(text: L("L’arrangement est vide. Ajoutez des blocs avec les boutons ci-dessous, ou avec « + » dans Découper."))
+                    EmptyRow(text: L("L’arrangement est vide."))
                 } else {
                     FlowLayout(spacing: 4) {
                         ForEach(Array(s.arr.enumerated()), id: \.element.key) { k, item in
@@ -862,10 +854,6 @@ private struct ChopSettingsSheet: View {
                     OptionRow(label: L("Caler sur les mesures"), selected: s.grid, action: { model.setGrid(!s.grid) }) { OnOff(on: s.grid) }
                     OptionRow(label: L("Clic"), selected: s.click, action: { model.setClick(!s.click) }) { OnOff(on: s.click) }
                     OptionRow(label: L("Lecture en boucle"), selected: s.loop, action: { model.setLoop(!s.loop) }) { OnOff(on: s.loop) }
-
-                    Text(L("Le premier temps décale la grille pour qu’elle tombe sur le 1 du jam : « Ici » le place à la tête de lecture. Sans « Caler sur les mesures », les coupes se font là où vous touchez. La boucle vaut pour l’arrangement."))
-                        .font(.text(14)).foregroundStyle(Color.acMuted)
-                        .padding(.top, 14)
                 }
                 .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 28)
             }

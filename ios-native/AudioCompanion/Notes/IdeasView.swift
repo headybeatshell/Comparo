@@ -36,8 +36,8 @@ struct IdeasPanel: View {
                 }
                 if list.isEmpty {
                     EmptyRow(text: ideas.ideas.isEmpty
-                             ? L("Aucune idée pour l’instant. Touchez « Enregistrer » et jouez : mélodie, riff, accords… Vous pouvez aussi importer un mémo du Dictaphone.")
-                             : L("Aucune idée en favori. Touchez le cœur d’une idée pour la retrouver ici."))
+                             ? L("Aucune idée pour l’instant.")
+                             : L("Aucune idée en favori."))
                 }
                 ForEach(list) { i in
                     row(i)
@@ -328,8 +328,6 @@ private struct IdeaDetail: View {
                 set: { v in ideas.update(idea.id) { $0.name = String(v.prefix(120)) } }))
                 .font(.display(30)).tracking(-1)
                 .submitLabel(.done)
-            MonoLabel(text: L("Enregistrée le \(NotesClock.day(idea.createdAt)) · \(Format.time(idea.duration))"), size: 12, tracking: 0.12)
-                .foregroundStyle(Color.acMuted)
 
             PeaksBar(peaks: idea.peaks, progress: position / max(idea.duration, 0.001)) { frac in
                 player.seek(frac * idea.duration)

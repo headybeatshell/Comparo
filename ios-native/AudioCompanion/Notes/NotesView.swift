@@ -99,9 +99,9 @@ private struct ProjectList: View {
             .padding(.top, 18).padding(.bottom, 6)
 
             if list.isEmpty {
-                EmptyRow(text: favOnly && !store.projects.isEmpty ? L("Aucun projet en favori ici. Touchez le cœur d’un projet pour le retrouver ici.")
+                EmptyRow(text: favOnly && !store.projects.isEmpty ? L("Aucun projet en favori.")
                          : filter == "done" ? L("Aucun projet terminé pour l’instant.")
-                         : store.projects.isEmpty ? L("Aucun projet. Créez-en un, puis ajoutez vos bounces pour noter vos retours sur la timeline.")
+                         : store.projects.isEmpty ? L("Aucun projet. Touchez « + » pour en créer un.")
                          : L("Aucun projet en cours : tout est terminé."))
             }
             ForEach(list) { p in
@@ -248,7 +248,7 @@ private struct ProjectDetail: View {
                 }
                 VStack(spacing: 0) {
                     if project.bounces.isEmpty {
-                        EmptyRow(text: L("Aucune version. Ajoutez un bounce, ou ouvrez un fichier audio dans Studio Buddy depuis l’app Fichiers."))
+                        EmptyRow(text: L("Aucune version. Touchez « + » pour ajouter un bounce."))
                     }
                     ForEach(project.bounces.reversed()) { b in
                         Button { store.bounceId = b.id } label: { bounceRow(b) }.buttonStyle(.plain)
@@ -378,16 +378,12 @@ private struct Timeline: View {
                     ActionPill(title: L("Associer le fichier audio")) { attaching = true }
                 }
             }
-            if !hasAudio {
-                Text(L("Le fichier audio de cette version n’est pas dans l’app : associez-le pour l’écouter. Vous pouvez quand même placer des notes en touchant la timeline."))
-                    .font(.text(14)).foregroundStyle(Color.acMuted)
-            }
 
             NoteComposer(project: project, bounce: bounce)
 
             VStack(spacing: 0) {
                 if sortedNotes.isEmpty {
-                    EmptyRow(text: L("Pas encore de note. Lancez la lecture, puis écrivez ce que vous entendez : la note est placée à l’instant où vous commencez à taper."))
+                    EmptyRow(text: L("Pas encore de note."))
                 }
                 ForEach(sortedNotes) { n in noteRow(n) }
             }
@@ -582,7 +578,7 @@ private struct Waveform: View {
                 .gesture(SpatialTapGesture().onEnded { e in onSeek(Double(e.location.x / max(w, 1)) * d) })
 
                 if bounce.peaks.isEmpty {
-                    Text(L("Associez le fichier audio pour afficher la forme d’onde"))
+                    Text(L("Fichier audio absent"))
                         .font(.text(14)).foregroundStyle(Color.acMuted).multilineTextAlignment(.center).padding(12)
                         .frame(width: w, height: h)
                         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.acLine, style: StrokeStyle(lineWidth: 1, dash: [4])))
