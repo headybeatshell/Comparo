@@ -287,6 +287,50 @@ private struct CutPanel: View {
     }
 }
 
+/// iPhone held sideways in "Découper": the waveform fills the screen, with play and the mark button.
+struct ChopLandscape: View {
+    @EnvironmentObject private var model: ChopModel
+
+    var body: some View {
+        if let s = model.current {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(L("Mesure \(barNumber(s, model.cutBar))")).font(.display(24, .regular)).tracking(-0.5).monospacedDigit()
+                    MonoLabel(text: s.name, size: 12, tracking: 0.12).foregroundStyle(Color.acMuted).lineLimit(1)
+                    Spacer(minLength: 0)
+                    MonoLabel(text: "\(Format.time(model.cutPos)) / \(Format.time(s.duration))\(model.loopBlock.map { " · " + L("boucle \($0)") } ?? "")")
+                        .foregroundStyle(Color.acMuted).monospacedDigit()
+                }
+                VStack(spacing: 6) {
+                    JamWave(session: s, position: model.cutPos, markStart: model.markStart) { model.seek(fraction: $0) }
+                        .frame(maxHeight: .infinity)
+                    BarRuler(session: s).frame(height: 14)
+                }
+                HStack(spacing: 16) {
+                    PlayDisc(playing: model.playing, enabled: !model.busy, size: 72) { model.togglePlay() }
+                    Button { model.mark() } label: {
+                        Text(model.markStart == nil ? L("Marquer le début") : L("Marquer la fin"))
+                            .font(.display(20, .regular))
+                            .foregroundStyle(model.markStart == nil ? Color.black : Color.white)
+                            .frame(maxWidth: .infinity).frame(height: 56)
+                            .background(model.markStart == nil ? Color.acInk : Color.acCoral, in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(PressScale())
+                    .sensoryFeedback(.impact(weight: .medium), trigger: model.markStart)
+                    if model.markStart != nil {
+                        ActionPill(title: L("Annuler")) { model.cancelMark() }
+                    }
+                }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.acBackground.ignoresSafeArea())
+            .foregroundStyle(Color.acInk)
+        }
+    }
+}
+
 private struct BlockRow: View {
     @EnvironmentObject private var model: ChopModel
     let session: ChopSession

@@ -260,15 +260,43 @@ struct RootView: View {
     @EnvironmentObject private var chop: ChopModel
     @EnvironmentObject private var ideas: IdeasStore
     @EnvironmentObject private var recorder: IdeaRecorder
+    @EnvironmentObject private var notes: NotesStore
+    @Environment(\.verticalSizeClass) private var vClass
+
+    /// The screens that may turn: a Notes version's timeline, Chop's "Découper".
+    private var rotatable: Bool {
+        switch app.tool {
+        case .notes: return notes.currentBounce != nil
+        case .chop: return chop.current != nil && chop.mode == .cut
+        case .comparo: return false
+        }
+    }
+    /// iPhone held sideways on one of those screens: the waveform fills the screen.
+    private var landscape: Bool { Orientation.isPhone && vClass == .compact && rotatable }
 
     var body: some View {
-        Group {
-            switch app.tool {
-            case .comparo: ComparoView()
-            case .notes: NotesView()
-            case .chop: ChopView()
+        ZStack {
+            Group {
+                switch app.tool {
+                case .comparo: ComparoView()
+                case .notes: NotesView()
+                case .chop: ChopView()
+                }
+            }
+            .opacity(landscape ? 0 : 1)
+            .allowsHitTesting(!landscape)
+            .accessibilityHidden(landscape)
+
+            if landscape {
+                Group {
+                    if app.tool == .notes { NotesLandscape() } else { ChopLandscape() }
+                }
+                .transition(.opacity)
             }
         }
+        .animation(.easeOut(duration: 0.2), value: landscape)
+        .onChange(of: rotatable, initial: true) { _, on in Orientation.allowLandscape(on) }
+        .onChange(of: landscape) { _, _ in Orientation.endEditing() }
         .onChange(of: app.tool) { _, t in
             if t != .comparo { comparo.pause() }
             if t != .notes { notesPlayer.pause(); recorder.stop() }   // leaving Notes ends the take (it is kept)

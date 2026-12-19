@@ -315,12 +315,9 @@ private struct Timeline: View {
     let bounce: Bounce
     let sendToComparo: (Side) -> Void
 
-    @State private var noteText = ""
-    @State private var pendingT: Double?
     @State private var attaching = false
     @State private var confirmDelete = false
     @State private var flashId: String?
-    @FocusState private var noteFocused: Bool
 
     private var hasAudio: Bool { store.audioURL(bounce) != nil }
     private var sortedNotes: [NoteItem] { bounce.notes.sorted { $0.t < $1.t } }
@@ -366,27 +363,7 @@ private struct Timeline: View {
                     .font(.text(14)).foregroundStyle(Color.acMuted)
             }
 
-            HStack(spacing: 12) {
-                MonoLabel(text: Format.time(pendingT ?? player.position), size: 12, tracking: 0.1)
-                    .monospacedDigit()
-                    .foregroundStyle(Color.acMintInk)
-                    .padding(.horizontal, 10).padding(.vertical, 7)
-                    .background(Color.acMint, in: RoundedRectangle(cornerRadius: 10))
-                TextField(L("Ajouter une note à cet instant…"), text: $noteText)
-                    .font(.text(18))
-                    .focused($noteFocused)
-                    .submitLabel(.send)
-                    .onSubmit(addNote)
-                    .padding(.vertical, 8)
-                    .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
-                ActionPill(title: L("Ajouter")) { addNote() }
-                    .disabled(noteText.trimmingCharacters(in: .whitespaces).isEmpty)
-            }
-            .onChange(of: noteText) { old, new in
-                // The note's time is taken when you start typing
-                if old.isEmpty && !new.isEmpty && pendingT == nil { pendingT = player.position }
-                if new.isEmpty { pendingT = nil }
-            }
+            NoteComposer(project: project, bounce: bounce)
 
             VStack(spacing: 0) {
                 if sortedNotes.isEmpty {
@@ -416,14 +393,6 @@ private struct Timeline: View {
         }
     }
 
-    private func addNote() {
-        let text = noteText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
-        store.addNote(project.id, bounce.id, at: pendingT ?? player.position, text: String(text.prefix(500)))
-        noteText = ""
-        pendingT = nil
-    }
-
     private func flash(_ id: String) {
         withAnimation { flashId = id }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { withAnimation { if flashId == id { flashId = nil } } }
@@ -446,6 +415,99 @@ private struct Timeline: View {
         .padding(.vertical, 12)
         .background(flashId == n.id ? Color.acMint.opacity(0.1) : .clear)
         .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
+    }
+}
+
+/// Note field: the note's time is taken when you start typing.
+private struct NoteComposer: View {
+    @EnvironmentObject private var store: NotesStore
+    @EnvironmentObject private var player: NotesPlayer
+    let project: Project
+    let bounce: Bounce
+    @State private var noteText = ""
+    @State private var pendingT: Double?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            MonoLabel(text: Format.time(pendingT ?? player.position), size: 12, tracking: 0.1)
+                .monospacedDigit()
+                .foregroundStyle(Color.acMintInk)
+                .padding(.horizontal, 10).padding(.vertical, 7)
+                .background(Color.acMint, in: RoundedRectangle(cornerRadius: 10))
+            TextField(L("Ajouter une note à cet instant…"), text: $noteText)
+                .font(.text(18))
+                .submitLabel(.send)
+                .onSubmit(addNote)
+                .padding(.vertical, 8)
+                .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
+            ActionPill(title: L("Ajouter")) { addNote() }
+                .disabled(noteText.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+        .onChange(of: noteText) { old, new in
+            if old.isEmpty && !new.isEmpty && pendingT == nil { pendingT = player.position }
+            if new.isEmpty { pendingT = nil }
+        }
+    }
+
+    private func addNote() {
+        let text = noteText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        store.addNote(project.id, bounce.id, at: pendingT ?? player.position, text: String(text.prefix(500)))
+        noteText = ""
+        pendingT = nil
+    }
+}
+
+/// iPhone held sideways on a version: the waveform fills the screen, with play and the note field.
+struct NotesLandscape: View {
+    @EnvironmentObject private var store: NotesStore
+    @EnvironmentObject private var player: NotesPlayer
+
+    var body: some View {
+        if let p = store.current, let b = store.currentBounce {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(b.label).font(.display(24, .regular)).tracking(-0.5)
+                    MonoLabel(text: p.name.isEmpty ? L("Sans titre") : p.name, size: 12, tracking: 0.12)
+                        .foregroundStyle(Color.acMuted).lineLimit(1)
+                    Spacer(minLength: 0)
+                    MonoLabel(text: "\(Format.time(player.position)) / \(Format.time(b.duration))")
+                        .foregroundStyle(Color.acMuted).monospacedDigit()
+                }
+                Waveform(bounce: b, position: player.position) { t in
+                    player.seek(t, play: false)
+                } onMarker: { n in
+                    player.seek(n.t, play: true)
+                }
+                .frame(maxHeight: .infinity)
+                currentNote(b)
+                HStack(spacing: 16) {
+                    MiniPlay(playing: player.playing, enabled: player.canPlay) { player.toggle() }
+                    NoteComposer(project: p, bounce: b)
+                }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.acBackground.ignoresSafeArea())
+            .foregroundStyle(Color.acInk)
+            .onAppear { player.load(b.id, url: store.audioURL(b)) }
+        }
+    }
+
+    /// The note just played (up to 5 seconds after its time).
+    @ViewBuilder private func currentNote(_ b: Bounce) -> some View {
+        let pos = player.position
+        let n = b.notes.filter { $0.t <= pos + 0.05 && pos - $0.t < 5 }.max { $0.t < $1.t }
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            if let n {
+                Text(Format.time(n.t)).font(.mono(13)).monospacedDigit().foregroundStyle(Color.acMint)
+                Text(n.text).font(.text(17)).lineLimit(1)
+            } else {
+                Text(" ").font(.text(17))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .animation(.easeOut(duration: 0.15), value: n?.id)
     }
 }
 

@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct AudioCompanionApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var app = AppState.shared
     @StateObject private var comparo = ComparoModel()
     @StateObject private var notes = NotesStore()
