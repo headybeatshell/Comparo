@@ -288,15 +288,27 @@ private struct CutPanel: View {
     }
 }
 
-/// Trim: move the start and the end of a block, bar by bar (beat by beat off the grid).
+/// Trim, with the finger: drag the two handles on a zoomed waveform. Free: never snapped to the grid.
+/// Pinch to zoom, drag the waveform to move along the jam.
 private struct TrimSheet: View {
     @EnvironmentObject private var model: ChopModel
     let blockId: String
     let done: () -> Void
 
+    @State private var win: ClosedRange<Double>?
+    @State private var detail: (t0: Double, t1: Double, peaks: [Double])?
+    @State private var liveStart: Double?
+    @State private var liveEnd: Double?
+    @State private var originA: Double?
+    @State private var originE: Double?
+    @State private var panFrom: ClosedRange<Double>?
+    @State private var zoomFrom: ClosedRange<Double>?
+
     var body: some View {
         if let s = model.current, let b = s.block(blockId) {
-            let step = model.trimStep(s)
+            let sp = s.span(b)
+            let a = liveStart ?? sp.start, e = liveEnd ?? (sp.start + sp.len)
+            let w = win ?? Self.fit(a, e, s.duration)
             let looping = model.loopBlock == b.id && model.playing
             VStack(alignment: .leading, spacing: 22) {
                 HStack(spacing: 12) {
@@ -305,87 +317,164 @@ private struct TrimSheet: View {
                         .background(ChopPalette.color(b.id), in: RoundedRectangle(cornerRadius: 9))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L("Trim")).font(.display(24)).tracking(-0.5)
-                        MonoLabel(text: "\(b.name) · \(Format.bars(b.len))", size: 11, tracking: 0.12).foregroundStyle(Color.acMuted)
+                        MonoLabel(text: "\(b.name) · \(Self.clock(e - a))", size: 11, tracking: 0.12).foregroundStyle(Color.acMuted)
                     }
                     Spacer()
                     ActionPill(title: L("OK"), primary: true, action: done)
                 }
-                TrimWave(session: s, block: b, position: model.cutPos)
-                    .frame(height: 88)
-                edgeRow(L("Début"), bar: b.start,
-                        minus: { model.trim(b.id, start: b.start - step) },
-                        plus: { model.trim(b.id, start: b.start + step) })
-                edgeRow(L("Fin"), bar: b.start + b.len,
-                        minus: { model.trim(b.id, end: b.start + b.len - step) },
-                        plus: { model.trim(b.id, end: b.start + b.len + step) })
-                ActionPill(title: looping ? L("Arrêter") : L("Écouter en boucle")) { model.loop(b.id) }
+
+                GeometryReader { geo in
+                    let width = max(geo.size.width, 1), h = geo.size.height
+                    let x = { (t: Double) in CGFloat((t - w.lowerBound) / (w.upperBound - w.lowerBound)) * width }
+                    let time = { (px: CGFloat) in w.lowerBound + Double(px / width) * (w.upperBound - w.lowerBound) }
+                    ZStack(alignment: .topLeading) {
+                        wave(s, w: w, a: a, e: e, color: ChopPalette.color(b.id))
+                            .contentShape(Rectangle())
+                            .gesture(pan(w, s.duration, width))
+                            .simultaneousGesture(zoom(w, s.duration))
+                        handle(x: x(a), h: h)
+                            .gesture(DragGesture(minimumDistance: 0).onChanged { v in
+                                if originA == nil { originA = a }
+                                liveStart = min(max(0, time(x(originA ?? a) + v.translation.width)), e - 0.05)
+                            }.onEnded { _ in commit(a: liveStart ?? a, e: e) })
+                            .accessibilityLabel(L("Début du bloc"))
+                        handle(x: x(e), h: h)
+                            .gesture(DragGesture(minimumDistance: 0).onChanged { v in
+                                if originE == nil { originE = e }
+                                liveEnd = max(min(s.duration, time(x(originE ?? e) + v.translation.width)), a + 0.05)
+                            }.onEnded { _ in commit(a: a, e: liveEnd ?? e) })
+                            .accessibilityLabel(L("Fin du bloc"))
+                    }
+                }
+                .frame(height: 220)
+                .clipped()
+
+                HStack {
+                    edgeLabel(L("Début"), a)
+                    Spacer()
+                    edgeLabel(L("Fin"), e)
+                }
+                HStack(spacing: 10) {
+                    ActionPill(title: looping ? L("Arrêter") : L("Écouter en boucle")) { model.loop(b.id) }
+                    ActionPill(title: L("Recadrer")) { withAnimation(.easeOut(duration: 0.2)) { win = Self.fit(a, e, s.duration) } }
+                }
+                MonoLabel(text: L("Glissez les poignées · pincez pour zoomer"), size: 11, tracking: 0.12)
+                    .foregroundStyle(Color.acMuted)
             }
             .padding(.horizontal, 20).padding(.top, 28).padding(.bottom, 20)
             .foregroundStyle(Color.acInk)
+            .task(id: "\(Int(w.lowerBound * 100))-\(Int(w.upperBound * 100))") { await loadDetail(s, w) }
+            .onDisappear { liveStart = nil; liveEnd = nil }
         }
     }
 
-    private func edgeRow(_ title: String, bar: Double, minus: @escaping () -> Void, plus: @escaping () -> Void) -> some View {
-        HStack(spacing: 12) {
-            MonoLabel(text: title, size: 12, tracking: 0.14).foregroundStyle(Color.acMuted)
-                .frame(width: 64, alignment: .leading)
-            Text(L("Mesure \(Lang.decimal(bar + 1, abs(bar - bar.rounded()) < 0.005 ? 0 : 2))"))
-                .font(.display(22)).monospacedDigit()
-                .frame(maxWidth: .infinity, alignment: .leading)
-            stepButton("minus", L("\(title) : plus tôt"), minus)
-            stepButton("plus", L("\(title) : plus tard"), plus)
-        }
+    private func commit(a: Double, e: Double) {
+        model.trim(blockId, startTime: a, endTime: e)
+        liveStart = nil; liveEnd = nil; originA = nil; originE = nil
     }
 
-    private func stepButton(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
-                .frame(width: 44, height: 44)
-                .overlay(Circle().strokeBorder(Color.acLine, lineWidth: 1.5))
-                .contentShape(Circle())
-        }
-        .buttonStyle(PressScale())
-        .accessibilityLabel(label)
+    /// The block with a margin on each side.
+    static func fit(_ a: Double, _ e: Double, _ dur: Double) -> ClosedRange<Double> {
+        let pad = max(0.4, (e - a) * 0.15)
+        let lo = max(0, a - pad), hi = min(dur, e + pad)
+        return lo...max(hi, lo + 0.1)
     }
-}
 
-/// The block and two bars around it, zoomed, with its edges.
-private struct TrimWave: View {
-    let session: ChopSession
-    let block: ChopBlock
-    let position: Double
+    private func pan(_ w: ClosedRange<Double>, _ dur: Double, _ width: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 8).onChanged { v in
+            let from = panFrom ?? w
+            if panFrom == nil { panFrom = w }
+            let span = from.upperBound - from.lowerBound
+            var lo = from.lowerBound - Double(v.translation.width / width) * span
+            lo = min(max(0, lo), max(0, dur - span))
+            win = lo...(lo + span)
+        }.onEnded { _ in panFrom = nil }
+    }
 
-    var body: some View {
-        Canvas { ctx, size in
-            let s = session, dur = max(s.duration, 0.001)
-            let t0 = max(0, s.time(ofBar: block.start - 2)), t1 = min(dur, s.time(ofBar: block.start + block.len + 2))
-            guard t1 > t0, !s.peaks.isEmpty else { return }
-            let x = { (t: Double) in CGFloat((t - t0) / (t1 - t0)) * size.width }
-            let sp = s.span(block)
-            let color = ChopPalette.color(block.id)
-            ctx.fill(Path(CGRect(x: x(sp.start), y: 0, width: x(sp.start + sp.len) - x(sp.start), height: size.height)),
-                     with: .color(color.opacity(0.22)))
-            let n = s.peaks.count
-            let i0 = max(0, Int(t0 / dur * Double(n))), i1 = min(n, Int((t1 / dur * Double(n)).rounded(.up)))
-            if i1 > i0 {
-                let bw = size.width / CGFloat(i1 - i0)
-                for i in i0..<i1 {
-                    let t = (Double(i) + 0.5) / Double(n) * dur
-                    let inside = t >= sp.start && t < sp.start + sp.len
-                    let a = CGFloat(max(0.03, s.peaks[i])) * (size.height / 2 - 4)
-                    ctx.fill(Path(CGRect(x: CGFloat(i - i0) * bw, y: size.height / 2 - a, width: max(0.8, bw - (bw > 3 ? 1 : 0)), height: a * 2)),
-                             with: .color(inside ? color : Color(hex: 0x5c5955)))
+    private func zoom(_ w: ClosedRange<Double>, _ dur: Double) -> some Gesture {
+        MagnifyGesture().onChanged { v in
+            let from = zoomFrom ?? w
+            if zoomFrom == nil { zoomFrom = w }
+            let center = (from.lowerBound + from.upperBound) / 2
+            let span = min(dur, max(0.2, (from.upperBound - from.lowerBound) / max(0.05, v.magnification)))
+            let lo = min(max(0, center - span / 2), max(0, dur - span))
+            win = lo...(lo + span)
+        }.onEnded { _ in zoomFrom = nil }
+    }
+
+    /// Detailed peaks around the window (computed a moment after the window stops moving).
+    private func loadDetail(_ s: ChopSession, _ w: ClosedRange<Double>) async {
+        try? await Task.sleep(for: .milliseconds(150))
+        guard !Task.isCancelled, let url = model.audioURL(s) else { return }
+        let span = w.upperBound - w.lowerBound
+        let t0 = max(0, w.lowerBound - span), t1 = min(s.duration, w.upperBound + span)
+        let p = await Task.detached(priority: .userInitiated) { ChopModel.peaks(url, from: t0, to: t1, bins: 1800) }.value
+        guard !Task.isCancelled, !p.isEmpty else { return }
+        detail = (t0, t1, p)
+    }
+
+    private func wave(_ s: ChopSession, w: ClosedRange<Double>, a: Double, e: Double, color: Color) -> some View {
+        let pos = model.cutPos, det = detail
+        return Canvas { ctx, size in
+            let span = w.upperBound - w.lowerBound, dur = max(s.duration, 0.001)
+            let x = { (t: Double) in CGFloat((t - w.lowerBound) / span) * size.width }
+            ctx.fill(Path(CGRect(x: x(a), y: 0, width: x(e) - x(a), height: size.height)), with: .color(color.opacity(0.2)))
+            let col: CGFloat = 2
+            var px: CGFloat = 0
+            while px < size.width {
+                let t = w.lowerBound + Double((px + col / 2) / size.width) * span
+                var p = 0.0
+                if let d = det, t >= d.t0, t < d.t1, !d.peaks.isEmpty {
+                    // max over the bins this column covers
+                    let per = Double(d.peaks.count) / (d.t1 - d.t0)
+                    let i0 = Int((t - d.t0 - span * Double(col / size.width) / 2) * per)
+                    let i1 = Int((t - d.t0 + span * Double(col / size.width) / 2) * per)
+                    for i in max(0, i0)...min(d.peaks.count - 1, max(i0, i1)) { p = max(p, d.peaks[i]) }
+                } else if !s.peaks.isEmpty {
+                    p = s.peaks[min(s.peaks.count - 1, max(0, Int(t / dur * Double(s.peaks.count))))]
                 }
+                let amp = CGFloat(max(0.02, p)) * (size.height / 2 - 6)
+                let inside = t >= a && t < e
+                ctx.fill(Path(CGRect(x: px, y: size.height / 2 - amp, width: col - 0.5, height: amp * 2)),
+                         with: .color(inside ? color : Color(hex: 0x5c5955)))
+                px += col
             }
-            for edge in [sp.start, sp.start + sp.len] {
-                ctx.fill(Path(CGRect(x: x(edge) - 1, y: 0, width: 2, height: size.height)), with: .color(.white))
-            }
-            if position >= t0 && position <= t1 {
-                ctx.fill(Path(CGRect(x: x(position) - 0.75, y: 0, width: 1.5, height: size.height)), with: .color(Color.acInk.opacity(0.7)))
+            if pos >= w.lowerBound && pos <= w.upperBound {
+                ctx.fill(Path(CGRect(x: x(pos) - 0.75, y: 0, width: 1.5, height: size.height)), with: .color(Color.acInk.opacity(0.8)))
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 8))
         .accessibilityHidden(true)
+    }
+
+    /// White line with a knob at the top and the bottom; 44 pt wide to grab.
+    private func handle(x: CGFloat, h: CGFloat) -> some View {
+        ZStack {
+            Rectangle().fill(Color.white).frame(width: 2, height: h)
+            VStack {
+                Capsule().fill(Color.white).frame(width: 14, height: 26)
+                Spacer()
+                Capsule().fill(Color.white).frame(width: 14, height: 26)
+            }
+        }
+        .frame(width: 44, height: h)
+        .contentShape(Rectangle())
+        .offset(x: x - 22)
+    }
+
+    private func edgeLabel(_ title: String, _ t: Double) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            MonoLabel(text: title, size: 11, tracking: 0.14).foregroundStyle(Color.acMuted)
+            Text(Self.clock(t)).font(.display(22)).monospacedDigit()
+        }
+    }
+
+    /// "1:42,35" (French) or "1:42.35"
+    static func clock(_ t: Double) -> String {
+        let m = Int(max(0, t)) / 60
+        let sec = max(0, t) - Double(m * 60)
+        let txt = String(format: "%d:%05.2f", m, sec)
+        return Lang.isFrench ? txt.replacingOccurrences(of: ".", with: ",") : txt
     }
 }
 
@@ -476,8 +565,8 @@ private struct BlockRow: View {
         .sheet(isPresented: $trimming) {
             TrimSheet(blockId: b.id) { trimming = false }
                 .environmentObject(model)
-                .presentationDetents([.medium])
-                .presentationDragIndicator(.visible)
+                .presentationDetents([.large])
+                .interactiveDismissDisabled()
                 .presentationBackground(Color.acChip)
                 .presentationCornerRadius(24)
         }

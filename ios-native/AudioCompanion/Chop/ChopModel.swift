@@ -1,3 +1,5 @@
+import Accelerate
+import AVFoundation
 import Foundation
 import UIKit
 
@@ -361,21 +363,42 @@ final class ChopModel: ObservableObject {
 
     func cancelMark() { markStart = nil }
 
-    /// Smallest step for Trim: one bar on the grid, a beat otherwise.
-    func trimStep(_ s: ChopSession) -> Double { s.grid ? 1 : 0.25 }
-
-    /// Moves the start or the end of a block (Trim). The other edge stays where it is.
-    func trim(_ id: String, start: Double? = nil, end: Double? = nil) {
-        guard let s = current, let b = s.block(id) else { return }
-        let minLen = trimStep(s)
-        var a = b.start, e = b.start + b.len
-        if let start { a = min(max(0, start), e - minLen) }
-        if let end { e = max(min(Double(s.barCount), end), a + minLen) }
-        guard a != b.start || e != b.start + b.len else { return }
+    /// Trim, free (never snapped to the grid): new start and end of a block, in seconds of the file.
+    func trim(_ id: String, startTime: Double, endTime: Double) {
+        guard let s = current, s.block(id) != nil else { return }
+        let minLen = 0.05
+        let t0 = min(max(0, startTime), s.duration - minLen)
+        let t1 = min(max(t0 + minLen, endTime), s.duration)
+        let a = s.bar(at: t0), len = (t1 - t0) / s.barDur
         update(replay: mode == .arrange) { s in
-            if let i = s.blocks.firstIndex(where: { $0.id == id }) { s.blocks[i].start = a; s.blocks[i].len = e - a }
+            if let i = s.blocks.firstIndex(where: { $0.id == id }) { s.blocks[i].start = a; s.blocks[i].len = len }
         }
         if loopBlock == id && playing { loopBlock = nil; loop(id) }   // hear the new edges at once
+    }
+
+    /// Detailed peaks of a part of the jam (for the zoomed Trim waveform), normalised to that part.
+    nonisolated static func peaks(_ url: URL, from t0: Double, to t1: Double, bins: Int) -> [Double] {
+        guard let file = try? AVAudioFile(forReading: url), t1 > t0, bins > 0 else { return [] }
+        let rate = file.processingFormat.sampleRate
+        let f0 = AVAudioFramePosition(max(0, t0) * rate)
+        let f1 = min(file.length, AVAudioFramePosition(t1 * rate))
+        let total = f1 - f0
+        guard total > 0, let buf = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(total)) else { return [] }
+        file.framePosition = f0
+        guard (try? file.read(into: buf, frameCount: AVAudioFrameCount(total))) != nil, let data = buf.floatChannelData else { return [] }
+        let n = Int(buf.frameLength)
+        var out = [Double](repeating: 0, count: bins)
+        for b in 0..<bins {
+            let lo = b * n / bins, hi = max(lo + 1, (b + 1) * n / bins)
+            guard lo < n else { break }
+            for c in 0..<Int(buf.format.channelCount) {
+                var m: Float = 0
+                vDSP_maxmgv(data[c] + lo, 1, &m, vDSP_Length(min(hi, n) - lo))
+                out[b] = max(out[b], Double(m))
+            }
+        }
+        let top = out.max() ?? 0
+        return top > 0 ? out.map { $0 / top } : out
     }
 
     func renameBlock(_ id: String, _ name: String) {
