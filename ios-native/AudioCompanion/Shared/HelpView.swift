@@ -50,6 +50,7 @@ struct HelpView: View {
                         L("Une idée qui prend forme devient un projet en un geste : son enregistrement devient la V1."),
                         L("Raccourci : dites « Enregistrer une idée dans Studio Buddy », ou mettez ce raccourci sur le bouton Action."),
                     ])
+                    widgetCard
                     section(logo: AnyView(ChopLogo()), title: "Chop", lines: [
                         L("Importez un jam joué au clic : depuis Fichiers, une version de Notes ou une idée de Rec."),
                         L("Le bouton ⋯ règle le tempo (avec Tap) et le premier temps, pour que la grille tombe sur le 1."),
@@ -86,6 +87,34 @@ struct HelpView: View {
             .keyboardShortcut(.cancelAction)
         }
         .preferredColorScheme(.dark)
+    }
+
+    /// The Rec widget: its icon and how to put it on the Lock Screen.
+    private var widgetCard: some View {
+        HStack(alignment: .top, spacing: 16) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 14).fill(Color.black)
+                RoundedRectangle(cornerRadius: 14).strokeBorder(Color.acLine)
+                Circle().fill(Color.acCoral).frame(width: 38, height: 38)
+                    .shadow(color: Color.acCoral.opacity(0.45), radius: 6)
+                Text("Rec").font(.system(size: 12, weight: .regular)).foregroundStyle(.white)
+            }
+            .frame(width: 64, height: 64)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                MonoLabel(text: L("Widget Rec"), size: 12).foregroundStyle(Color.acMint)
+                Text(L("Ajoutez-le sur l’écran verrouillé pour enregistrer une idée à tout moment, en un toucher, sans chercher l’app."))
+                    .font(.text(17)).foregroundStyle(Color.acInk.opacity(0.85))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(L("Appui long sur l’écran verrouillé › Personnaliser › touchez la zone des widgets › Studio Buddy. Il existe aussi pour l’écran d’accueil."))
+                    .font(.text(15)).foregroundStyle(Color.acMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.acChip, in: RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Color.acLine))
     }
 
     private func section(logo: AnyView, title: String, lines: [String]) -> some View {
