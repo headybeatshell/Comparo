@@ -30,7 +30,7 @@ struct HelpView: View {
                 VStack(alignment: .leading, spacing: 36) {
                     VStack(alignment: .leading, spacing: 12) {
                         MonoLabel(text: "Studio Buddy").foregroundStyle(Color.acMuted)
-                        Text(L("Quatre outils pour écouter, suivre, corriger et réarranger votre musique."))
+                        Text(L("Trois outils pour écouter, suivre et réarranger votre musique."))
                             .font(.display(34)).tracking(-1)
                     }
                     section(logo: AnyView(ComparoLogo()), title: "Comparo", lines: [
@@ -48,11 +48,6 @@ struct HelpView: View {
                         L("Le cœur d’une idée la met en favori ; le cœur à côté de « Importer » n’affiche que les favoris."),
                         L("Une idée qui prend forme devient un projet en un geste : son enregistrement devient la V1."),
                         L("Raccourci : dites « Enregistrer une idée dans Studio Buddy », ou mettez ce raccourci sur le bouton Action."),
-                    ])
-                    section(logo: AnyView(GhostLogo()), title: "Ghost", lines: [
-                        L("Chargez deux stems exportés de la même session, par exemple kick et basse."),
-                        L("Ghost montre les fréquences où ils se marchent dessus, et quand."),
-                        L("Chaque zone a un conseil d’EQ ou de sidechain. « Écouter » isole la zone pour l’entendre."),
                     ])
                     section(logo: AnyView(ChopLogo()), title: "Chop", lines: [
                         L("Importez un jam joué au clic : depuis Fichiers, une version de Notes ou une idée de Rec."),

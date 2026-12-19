@@ -146,13 +146,13 @@ Si possible, joignez deux courts fichiers WAV de démonstration (pièce jointe d
 
 ## 8. Version 2.0 (français + anglais)
 
-La version 2.0 (build 3 dans le projet Xcode) ajoute Rec, Chop et l'anglais. L'app s'affiche en français sur un iPhone réglé en français, en anglais sur un iPhone réglé en anglais, et en anglais pour toutes les autres langues.
+La version 2.0 (build 3 dans le projet Xcode) ajoute Rec, Chop et l'anglais, et retire Ghost (le détecteur de masquage, présent dans la 1.0). L'app s'affiche en français sur un iPhone réglé en français, en anglais sur un iPhone réglé en anglais, et en anglais pour toutes les autres langues.
 
 À envoyer **une fois la 1.0 validée** :
 1. App Store Connect › Studio Buddy › Distribution › **+** à côté de « iOS App » › `2.0`.
 2. Xcode : **Product › Archive** › **Distribute App** › **Upload**. Ajoutez le build « 2.0 (3) » à la version 2.0.
 3. **Ajouter l'anglais à la fiche** : sur la page de la version, menu des langues en haut à droite (« Français ») › **Ajouter une langue** › **English (U.S.)**. Chaque langue a ses propres textes et captures : remplissez la partie anglaise avec les textes ci-dessous, et des captures faites avec un simulateur réglé en anglais (Réglages › Général › Langue et région).
-4. Mettez aussi à jour la partie française (description avec Rec et Chop, nouveautés).
+4. Mettez aussi à jour la partie française : description avec Rec et Chop et sans Ghost, sous-titre, mots-clés (retirer « stems, masquage, EQ »), nouveautés, et des captures sans Ghost.
 
 ### Nouveautés de la version (« What's New »)
 
@@ -174,17 +174,17 @@ English:
 
 **Subtitle** (30 caractères max) :
 ```
-A/B, notes, ideas & masking
+A/B, notes, ideas & jams
 ```
 
 **Promotional Text** (170 caractères max) :
 ```
-Compare two mixes A/B, measure LUFS and true peak, track your versions, capture ideas and find the frequencies that clash. Everything stays on your iPhone.
+Compare two mixes A/B, measure LUFS and true peak, track your versions, capture ideas and rearrange your jams. Everything stays on your iPhone.
 ```
 
 **Description** :
 ```
-Studio Buddy brings together four tools to listen to, track, fix and rearrange your music, right on your iPhone or iPad.
+Studio Buddy brings together three tools to listen to, track and rearrange your music, right on your iPhone or iPad.
 
 COMPARO — A/B COMPARISON
 • Load two files: they start together, sample-accurate.
@@ -206,11 +206,6 @@ REC — CAPTURE IDEAS
 • Favorites, tags, and an idea becomes a project in one tap.
 • "Record an idea in Studio Buddy" with Siri, Shortcuts or the Action button.
 
-GHOST — MASKING DETECTOR
-• Load two stems (kick and bass, vocals and guitar…).
-• Ghost shows the frequencies where they step on each other, and when.
-• For each zone: EQ or sidechain advice, and isolated listening.
-
 CHOP — CUT AND REARRANGE A JAM
 • Import a jam played to a click, set the tempo and the first beat.
 • Mark blocks while listening: cuts snap to the bars.
@@ -225,7 +220,7 @@ ALSO
 
 **Keywords** (100 caractères max) :
 ```
-mix,mastering,LUFS,true peak,A/B,compare,wav,bounce,stems,masking,EQ,loudness,recorder,jam,producer
+mix,mastering,LUFS,true peak,A/B,compare,wav,bounce,loudness,recorder,jam,chop,demo,idea,producer
 ```
 
 **Support URL** et **Privacy Policy URL** : les mêmes que pour la fiche française.
@@ -240,8 +235,9 @@ New in 2.0:
 - Rec (Notes tab > "Rec"): records musical ideas from the microphone as WAV files saved in the app. The microphone is used only while the user records; recordings never leave the device unless the user shares a file. An App Shortcut "Record an idea in Studio Buddy" opens Rec and starts recording.
 - Chop (4th tab): cuts an imported audio file into blocks and exports a rearranged WAV.
 - English localization (the app follows the device language: French or English).
+- The Ghost tool (stem masking analysis) from 1.0 has been removed.
 
-Demo files (two mixes and two stems): https://raw.githubusercontent.com/headybeatshell/Comparo/claude/audio-ab-comparison-tool-4ksj1l/demo/studio-buddy-demo.zip
+Demo files (two mixes; the two stems are no longer needed): https://raw.githubusercontent.com/headybeatshell/Comparo/claude/audio-ab-comparison-tool-4ksj1l/demo/studio-buddy-demo.zip
 The "?" button at the top right explains each tool.
 ```
 Joignez la même vidéo que pour la 1.0, complétée par Rec et Chop si Apple redemande une vidéo.

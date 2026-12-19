@@ -1,13 +1,12 @@
 import SwiftUI
 
 enum Tool: String, CaseIterable, Identifiable {
-    case comparo, notes, ghost, chop
+    case comparo, notes, chop
     var id: String { rawValue }
     var title: String {
         switch self {
         case .comparo: return "Comparo"
         case .notes: return "Notes"
-        case .ghost: return "Ghost"
         case .chop: return "Chop"
         }
     }
@@ -42,7 +41,6 @@ struct AppHeader: View {
                     switch app.tool {
                     case .comparo: ComparoLogo()
                     case .notes: NotesLogo()
-                    case .ghost: GhostLogo()
                     case .chop: ChopLogo()
                     }
                 }
@@ -72,21 +70,6 @@ struct NotesLogo: View {
             Rectangle().fill(Color.acInk)
             VStack(spacing: 2.75) {
                 ForEach(0..<3, id: \.self) { _ in Rectangle().fill(Color.acBackground).frame(width: 16, height: 2.5) }
-            }
-        }
-        .frame(width: 30, height: 30)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Cream square with two overlapping black rings (Ghost: two sounds on top of each other).
-struct GhostLogo: View {
-    var body: some View {
-        ZStack {
-            Rectangle().fill(Color.acInk)
-            ZStack {
-                Circle().strokeBorder(Color.acBackground, lineWidth: 2).frame(width: 13, height: 13).offset(x: -4)
-                Circle().strokeBorder(Color.acBackground, lineWidth: 2).frame(width: 13, height: 13).offset(x: 4)
             }
         }
         .frame(width: 30, height: 30)
@@ -274,7 +257,6 @@ struct RootView: View {
     @EnvironmentObject private var app: AppState
     @EnvironmentObject private var comparo: ComparoModel
     @EnvironmentObject private var notesPlayer: NotesPlayer
-    @EnvironmentObject private var ghost: GhostModel
     @EnvironmentObject private var chop: ChopModel
     @EnvironmentObject private var ideas: IdeasStore
     @EnvironmentObject private var recorder: IdeaRecorder
@@ -284,14 +266,12 @@ struct RootView: View {
             switch app.tool {
             case .comparo: ComparoView()
             case .notes: NotesView()
-            case .ghost: GhostView()
             case .chop: ChopView()
             }
         }
         .onChange(of: app.tool) { _, t in
             if t != .comparo { comparo.pause() }
             if t != .notes { notesPlayer.pause(); recorder.stop() }   // leaving Notes ends the take (it is kept)
-            if t != .ghost { ghost.pause() }
             if t != .chop { chop.stop() }
         }
         .onAppear {
