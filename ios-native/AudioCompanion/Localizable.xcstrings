@@ -1,74 +1,6 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
-    " · %lld en pause depuis %lld j ou plus" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " · %lld idle for %lld+ days"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " · %lld en pause depuis %lld j ou plus"
-          }
-        }
-      }
-    },
-    "%@ avec un Q moyen. Si le grave n’est pas son rôle, un filtre passe-haut juste en dessous aide aussi." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ with a medium Q. If low end isn’t its job, a high-pass filter just below also helps."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ avec un Q moyen. Si le grave n’est pas son rôle, un filtre passe-haut juste en dessous aide aussi."
-          }
-        }
-      }
-    },
-    "%@ domine ici : creusez %@ %@ vers %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ dominates here: cut %2$@ %3$@ around %4$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ domine ici : creusez %@ %@ vers %@"
-          }
-        }
-      }
-    },
-    "%@ en cours" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ in progress"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ en cours"
-          }
-        }
-      }
-    },
     "%@ mesure" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -103,40 +35,6 @@
         }
       }
     },
-    "%@ plus fort de %@ dB" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ louder by %2$@ dB"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ plus fort de %@ dB"
-          }
-        }
-      }
-    },
-    "%@ pour laisser l’autre devant. Un panoramique différent peut aussi les séparer." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ to let the other one through. Different panning can also separate them."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ pour laisser l’autre devant. Un panoramique différent peut aussi les séparer."
-          }
-        }
-      }
-    },
     "%@ sur %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -154,23 +52,6 @@
         }
       }
     },
-    "%@ · la plus marquée vers %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · strongest around %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · la plus marquée vers %@"
-          }
-        }
-      }
-    },
     "%@ · m. %lld–%lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -184,40 +65,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · m. %lld–%lld"
-          }
-        }
-      }
-    },
-    "%@, ou décalez la zone de brillance de l’un des deux." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, or move the bright spot of one of them."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, ou décalez la zone de brillance de l’un des deux."
-          }
-        }
-      }
-    },
-    "%@. C’est souvent là que le mix devient boueux." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. This is often where a mix gets muddy."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. C’est souvent là que le mix devient boueux."
           }
         }
       }
@@ -314,47 +161,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld idées"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld idées enregistrées" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld idea recorded"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ideas recorded"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld idée enregistrée"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld idées enregistrées"
                 }
               }
             }
@@ -567,47 +373,6 @@
         }
       }
     },
-    "%lld zones de masquage" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld masking zone"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld masking zones"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld zone de masquage"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld zones de masquage"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "**%@** est %@ dB plus fort" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -621,40 +386,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "**%@** est %@ dB plus fort"
-          }
-        }
-      }
-    },
-    "+ Ajouter un bounce" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ Add a bounce"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ Ajouter un bounce"
-          }
-        }
-      }
-    },
-    "+ Nouveau projet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ New project"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+ Nouveau projet"
           }
         }
       }
@@ -689,23 +420,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A et B sont au même niveau"
-          }
-        }
-      }
-    },
-    "A seul" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A only"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A seul"
           }
         }
       }
@@ -774,23 +488,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aide"
-          }
-        }
-      }
-    },
-    "Air" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Air"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Air"
           }
         }
       }
@@ -880,6 +577,40 @@
         }
       }
     },
+    "Ajouter des détails" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add details"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des détails"
+          }
+        }
+      }
+    },
+    "Ajouter un bounce" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a bounce"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un bounce"
+          }
+        }
+      }
+    },
     "Ajouter une note à cet instant…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -914,40 +645,6 @@
         }
       }
     },
-    "Ajoutez la piste %@ pour comparer" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add track %@ to compare"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoutez la piste %@ pour comparer"
-          }
-        }
-      }
-    },
-    "Ajoutez le stem %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add stem %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoutez le stem %@"
-          }
-        }
-      }
-    },
     "Ajoutez vos bounces : ils sont numérotés V1, V2, V3… et gardés dans l’app." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -961,6 +658,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajoutez vos bounces : ils sont numérotés V1, V2, V3… et gardés dans l’app."
+          }
+        }
+      }
+    },
+    "Ajoutez-le sur l’écran verrouillé pour enregistrer une idée à tout moment, en un toucher, sans chercher l’app." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add it to your Lock Screen to record an idea anytime, in one tap, without looking for the app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez-le sur l’écran verrouillé pour enregistrer une idée à tout moment, en un toucher, sans chercher l’app."
           }
         }
       }
@@ -999,40 +713,6 @@
         }
       }
     },
-    "Analyse des fréquences…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analyzing frequencies…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analyse des fréquences…"
-          }
-        }
-      }
-    },
-    "Analyse des fréquences… %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analyzing frequencies… %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analyse des fréquences… %@"
-          }
-        }
-      }
-    },
     "Annuler" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1067,6 +747,23 @@
         }
       }
     },
+    "Appui long sur l’écran verrouillé › Personnaliser › touchez la zone des widgets › Studio Buddy. Il existe aussi pour l’écran d’accueil." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold the Lock Screen › Customize › tap the widget area › Studio Buddy. It also exists for the Home Screen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appui long sur l’écran verrouillé › Personnaliser › touchez la zone des widgets › Studio Buddy. Il existe aussi pour l’écran d’accueil."
+          }
+        }
+      }
+    },
     "Après normalisation : A %@ LUFS, B %@ LUFS. %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1097,23 +794,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrangement"
-          }
-        }
-      }
-    },
-    "Arrangement · %@ · %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrangement · %1$@ · %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrangement · %@ · %@"
           }
         }
       }
@@ -1220,53 +900,19 @@
         }
       }
     },
-    "Associez le fichier audio pour afficher la forme d’onde" : {
+    "Aucun bloc pour l’instant." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link the audio file to show the waveform"
+            "value" : "No blocks yet."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Associez le fichier audio pour afficher la forme d’onde"
-          }
-        }
-      }
-    },
-    "Aucun bloc. Lancez la lecture, touchez « Marquer le début » au début d’un passage, puis « Marquer la fin »." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No blocks yet. Start playback, tap “Mark start” at the beginning of a passage, then “Mark end”."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun bloc. Lancez la lecture, touchez « Marquer le début » au début d’un passage, puis « Marquer la fin »."
-          }
-        }
-      }
-    },
-    "Aucun masquage marqué entre A et B" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No significant masking between A and B"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun masquage marqué entre A et B"
+            "value" : "Aucun bloc pour l’instant."
           }
         }
       }
@@ -1288,6 +934,23 @@
         }
       }
     },
+    "Aucun projet en favori." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No favorite projects."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun projet en favori."
+          }
+        }
+      }
+    },
     "Aucun projet terminé pour l’instant." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1305,19 +968,19 @@
         }
       }
     },
-    "Aucun projet. Créez-en un, puis ajoutez vos bounces pour noter vos retours sur la timeline." : {
+    "Aucun projet. Touchez « + » pour en créer un." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No projects yet. Create one, then add your bounces to write feedback on the timeline."
+            "value" : "No projects. Tap “+” to create one."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun projet. Créez-en un, puis ajoutez vos bounces pour noter vos retours sur la timeline."
+            "value" : "Aucun projet. Touchez « + » pour en créer un."
           }
         }
       }
@@ -1339,36 +1002,36 @@
         }
       }
     },
-    "Aucune idée en favori. Touchez le cœur d’une idée pour la retrouver ici." : {
+    "Aucune idée en favori." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No favorite ideas. Tap the heart on an idea to find it here."
+            "value" : "No favorite ideas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune idée en favori. Touchez le cœur d’une idée pour la retrouver ici."
+            "value" : "Aucune idée en favori."
           }
         }
       }
     },
-    "Aucune idée pour l’instant. Touchez « Enregistrer » et jouez : mélodie, riff, accords… Vous pouvez aussi importer un mémo du Dictaphone." : {
+    "Aucune idée pour l’instant." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No ideas yet. Tap “Record” and play: a melody, a riff, chords… You can also import a Voice Memos recording."
+            "value" : "No ideas yet."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune idée pour l’instant. Touchez « Enregistrer » et jouez : mélodie, riff, accords… Vous pouvez aussi importer un mémo du Dictaphone."
+            "value" : "Aucune idée pour l’instant."
           }
         }
       }
@@ -1390,19 +1053,19 @@
         }
       }
     },
-    "Aucune version. Ajoutez un bounce, ou ouvrez un fichier audio dans Studio Buddy depuis l’app Fichiers." : {
+    "Aucune version. Touchez « + » pour ajouter un bounce." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No versions yet. Add a bounce, or open an audio file in Studio Buddy from the Files app."
+            "value" : "No versions. Tap “+” to add a bounce."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune version. Ajoutez un bounce, ou ouvrez un fichier audio dans Studio Buddy depuis l’app Fichiers."
+            "value" : "Aucune version. Touchez « + » pour ajouter un bounce."
           }
         }
       }
@@ -1424,36 +1087,19 @@
         }
       }
     },
-    "B seul" : {
+    "Avertissement" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "B only"
+            "value" : "Warning"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "B seul"
-          }
-        }
-      }
-    },
-    "Bas-médium" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Low mids"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bas-médium"
+            "value" : "Avertissement"
           }
         }
       }
@@ -1645,23 +1291,6 @@
         }
       }
     },
-    "Chaque zone a un conseil d’EQ ou de sidechain. « Écouter » isole la zone pour l’entendre." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Each zone comes with EQ or sidechain advice. “Listen” isolates the zone so you can hear it."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque zone a un conseil d’EQ ou de sidechain. « Écouter » isole la zone pour l’entendre."
-          }
-        }
-      }
-    },
     "Chargement…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1679,40 +1308,6 @@
         }
       }
     },
-    "Chargez deux stems exportés de la même session, par exemple kick et basse." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load two stems exported from the same session, for example kick and bass."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chargez deux stems exportés de la même session, par exemple kick et basse."
-          }
-        }
-      }
-    },
-    "Chargez deux stems · A et B" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load two stems · A and B"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chargez deux stems · A et B"
-          }
-        }
-      }
-    },
     "Choisir un fichier" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1726,57 +1321,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisir un fichier"
-          }
-        }
-      }
-    },
-    "Choisir un stem" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a stem"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir un stem"
-          }
-        }
-      }
-    },
-    "Choisissez deux fichiers · A et B" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose two files · A and B"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez deux fichiers · A et B"
-          }
-        }
-      }
-    },
-    "Choisissez deux fichiers, A et B. Ils démarrent ensemble : basculez de l’un à l’autre pendant la lecture, sans décalage." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose two files, A and B. They start together: switch between them during playback, perfectly in sync."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez deux fichiers, A et B. Ils démarrent ensemble : basculez de l’un à l’autre pendant la lecture, sans décalage."
           }
         }
       }
@@ -1811,23 +1355,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clic au casque"
-          }
-        }
-      }
-    },
-    "Comparo lit vos fichiers sur l’appareil. Rien n’est envoyé sur Internet." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comparo plays your files on the device. Nothing is sent over the internet."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comparo lit vos fichiers sur l’appareil. Rien n’est envoyé sur Internet."
           }
         }
       }
@@ -1917,23 +1444,6 @@
         }
       }
     },
-    "Conflit par moments vers %@. Un sidechain ou un EQ dynamique sur l’un des deux, déclenché par l’autre, libère la place seulement quand ils jouent ensemble." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Occasional clash around %@. A sidechain or dynamic EQ on one of them, triggered by the other, makes room only when they play together."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conflit par moments vers %@. Un sidechain ou un EQ dynamique sur l’un des deux, déclenché par l’autre, libère la place seulement quand ils jouent ensemble."
-          }
-        }
-      }
-    },
     "Créer un projet" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1947,23 +1457,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Créer un projet"
-          }
-        }
-      }
-    },
-    "Créez un projet pour suivre ses versions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create a project to track its versions"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créez un projet pour suivre ses versions"
           }
         }
       }
@@ -1998,23 +1491,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crête au-dessus de −1 dBTP : risque de saturation après encodage"
-          }
-        }
-      }
-    },
-    "Dans le temps" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Over time"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans le temps"
           }
         }
       }
@@ -2070,36 +1546,53 @@
         }
       }
     },
-    "Début mesure %lld · touchez à la fin du passage" : {
+    "Début" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start bar %lld · tap at the end of the passage"
+            "value" : "Start"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Début mesure %lld · touchez à la fin du passage"
+            "value" : "Début"
           }
         }
       }
     },
-    "Décidez lequel des deux doit occuper cette zone, puis creusez l’autre %@ vers %@" : {
+    "Début du bloc" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Decide which of the two should own this zone, then cut the other %1$@ around %2$@"
+            "value" : "Block start"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Décidez lequel des deux doit occuper cette zone, puis creusez l’autre %@ vers %@"
+            "value" : "Début du bloc"
+          }
+        }
+      }
+    },
+    "Début mesure %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start bar %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début mesure %lld"
           }
         }
       }
@@ -2134,23 +1627,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Décompte d’une mesure"
-          }
-        }
-      }
-    },
-    "Décompte · %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Count-in · %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Décompte · %lld"
           }
         }
       }
@@ -2376,40 +1852,6 @@
         }
       }
     },
-    "Enregistrez une idée en un geste" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Record an idea in one tap"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrez une idée en un geste"
-          }
-        }
-      }
-    },
-    "Enregistrée le %@ · %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recorded %1$@ · %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrée le %@ · %@"
-          }
-        }
-      }
-    },
     "Entrée" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2529,6 +1971,23 @@
         }
       }
     },
+    "Fichier audio absent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio file missing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier audio absent"
+          }
+        }
+      }
+    },
     "Fichier illisible" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2580,6 +2039,40 @@
         }
       }
     },
+    "Fin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin"
+          }
+        }
+      }
+    },
+    "Fin du bloc" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block end"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin du bloc"
+          }
+        }
+      }
+    },
     "Forme d’onde du jam" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2614,53 +2107,19 @@
         }
       }
     },
-    "Ghost montre les fréquences où ils se marchent dessus, et quand." : {
+    "Glissez les poignées · pincez pour zoomer" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ghost shows the frequencies where they step on each other, and when."
+            "value" : "Drag the handles · pinch to zoom"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ghost montre les fréquences où ils se marchent dessus, et quand."
-          }
-        }
-      }
-    },
-    "Grave" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Low end"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grave"
-          }
-        }
-      }
-    },
-    "Haut-médium" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "High mids"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haut-médium"
+            "value" : "Glissez les poignées · pincez pour zoomer"
           }
         }
       }
@@ -2886,23 +2345,6 @@
         }
       }
     },
-    "Importez un jam pour commencer" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import a jam to begin"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importez un jam pour commencer"
-          }
-        }
-      }
-    },
     "Impossible de créer le fichier d’enregistrement." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3005,23 +2447,6 @@
         }
       }
     },
-    "Jouez au clic : Chop cale les coupes sur les mesures, et les passages s’enchaînent sans décalage. Le fichier d’origine n’est jamais modifié." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Play to a click: Chop snaps cuts to the bars, and passages follow each other seamlessly. The original file is never changed."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jouez au clic : Chop cale les coupes sur les mesures, et les passages s’enchaînent sans décalage. Le fichier d’origine n’est jamais modifié."
-          }
-        }
-      }
-    },
     "La lecture n’a pas pu démarrer." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3056,36 +2481,36 @@
         }
       }
     },
-    "Le bouton ⋯ règle le tempo (avec Tap) et le premier temps, pour que la grille tombe sur le 1." : {
+    "Le bouton ⋯ règle le tempo (avec Tap) et le premier temps, pour que la grille tombe sur le 1 : « Ici » le place à la tête de lecture. Sans « Caler sur les mesures », les coupes se font là où vous touchez." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The ⋯ button sets the tempo (with Tap) and the first beat, so the grid lands on the 1."
+            "value" : "The ⋯ button sets the tempo (with Tap) and the first beat, so the grid lands on the 1: “Here” puts it at the playhead. With “Snap to bars” off, cuts happen exactly where you tap."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le bouton ⋯ règle le tempo (avec Tap) et le premier temps, pour que la grille tombe sur le 1."
+            "value" : "Le bouton ⋯ règle le tempo (avec Tap) et le premier temps, pour que la grille tombe sur le 1 : « Ici » le place à la tête de lecture. Sans « Caler sur les mesures », les coupes se font là où vous touchez."
           }
         }
       }
     },
-    "Le cœur d’une idée la met en favori ; le cœur à côté de « Importer » n’affiche que les favoris." : {
+    "Le cœur met un projet ou une idée en favori ; le cœur rond en haut de la liste n’affiche que les favoris." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The heart on an idea makes it a favorite; the heart next to “Import” shows favorites only."
+            "value" : "The heart marks a project or an idea as a favorite; the round heart at the top of the list shows favorites only."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le cœur d’une idée la met en favori ; le cœur à côté de « Importer » n’affiche que les favoris."
+            "value" : "Le cœur met un projet ou une idée en favori ; le cœur rond en haut de la liste n’affiche que les favoris."
           }
         }
       }
@@ -3120,23 +2545,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le fichier audio de cette idée est introuvable."
-          }
-        }
-      }
-    },
-    "Le fichier audio de cette version n’est pas dans l’app : associez-le pour l’écouter. Vous pouvez quand même placer des notes en touchant la timeline." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This version’s audio file isn’t in the app: link it to listen. You can still place notes by tapping the timeline."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le fichier audio de cette version n’est pas dans l’app : associez-le pour l’écouter. Vous pouvez quand même placer des notes en touchant la timeline."
           }
         }
       }
@@ -3209,23 +2617,6 @@
         }
       }
     },
-    "Le premier temps décale la grille pour qu’elle tombe sur le 1 du jam : « Ici » le place à la tête de lecture. Sans « Caler sur les mesures », les coupes se font là où vous touchez. La boucle vaut pour l’arrangement." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The first beat shifts the grid so it lands on the jam’s 1: “Here” puts it at the playhead. Without “Snap to bars”, cuts happen where you tap. Loop applies to the arrangement."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le premier temps décale la grille pour qu’elle tombe sur le 1 du jam : « Ici » le place à la tête de lecture. Sans « Caler sur les mesures », les coupes se font là où vous touchez. La boucle vaut pour l’arrangement."
-          }
-        }
-      }
-    },
     "Le premier temps est à la tête de lecture" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3294,138 +2685,19 @@
         }
       }
     },
-    "Lecture · vous écoutez %@" : {
+    "L’arrangement est vide." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Playing · you’re hearing %@"
+            "value" : "The arrangement is empty."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture · vous écoutez %@"
-          }
-        }
-      }
-    },
-    "Les deux stems doivent démarrer au même moment, comme des pistes exportées de la même session." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Both stems must start at the same moment, like tracks exported from the same session."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les deux stems doivent démarrer au même moment, comme des pistes exportées de la même session."
-          }
-        }
-      }
-    },
-    "Les deux stems n’ont pas la même durée (écart de %@). Vérifiez qu’ils démarrent au même moment, sinon les zones détectées seront fausses." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The two stems don’t have the same length (%@ apart). Check that they start at the same moment, otherwise the detected zones will be wrong."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les deux stems n’ont pas la même durée (écart de %@). Vérifiez qu’ils démarrent au même moment, sinon les zones détectées seront fausses."
-          }
-        }
-      }
-    },
-    "Les deux stems occupent des zones de fréquences différentes, ou l’un est nettement plus fort que l’autre partout où ils se croisent." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The two stems sit in different frequency ranges, or one is clearly louder wherever they overlap."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les deux stems occupent des zones de fréquences différentes, ou l’un est nettement plus fort que l’autre partout où ils se croisent."
-          }
-        }
-      }
-    },
-    "Les idées sont enregistrées en WAV dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Studio Buddy › Idées." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ideas are saved as WAV in the app: find them in Files › On My iPhone › Studio Buddy › Idées."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les idées sont enregistrées en WAV dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Studio Buddy › Idées."
-          }
-        }
-      }
-    },
-    "L’analyse a échoué. Essayez avec des fichiers WAV." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The analysis failed. Try with WAV files."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’analyse a échoué. Essayez avec des fichiers WAV."
-          }
-        }
-      }
-    },
-    "L’analyse se fait sur l’appareil. Rien n’est envoyé sur Internet." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The analysis runs on the device. Nothing is sent over the internet."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’analyse se fait sur l’appareil. Rien n’est envoyé sur Internet."
-          }
-        }
-      }
-    },
-    "L’arrangement est vide. Ajoutez des blocs avec les boutons ci-dessous, ou avec « + » dans Découper." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The arrangement is empty. Add blocks with the buttons below, or with “+” in Cut."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’arrangement est vide. Ajoutez des blocs avec les boutons ci-dessous, ou avec « + » dans Découper."
+            "value" : "L’arrangement est vide."
           }
         }
       }
@@ -3532,53 +2804,19 @@
         }
       }
     },
-    "Masquage" : {
+    "Masquer les détails" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masking"
+            "value" : "Hide details"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masquage"
-          }
-        }
-      }
-    },
-    "Masquage %@ du temps · %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masking %1$@ of the time · %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masquage %@ du temps · %@"
-          }
-        }
-      }
-    },
-    "Masquage dans le temps. Touchez pour vous placer." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masking over time. Tap to jump there."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masquage dans le temps. Touchez pour vous placer."
+            "value" : "Masquer les détails"
           }
         }
       }
@@ -3770,23 +3008,6 @@
         }
       }
     },
-    "Médium" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mids"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Médium"
-          }
-        }
-      }
-    },
     "Mélodie" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3957,6 +3178,23 @@
         }
       }
     },
+    "OK" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
     "Origine" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4042,19 +3280,19 @@
         }
       }
     },
-    "Pas encore de note. Lancez la lecture, puis écrivez ce que vous entendez : la note est placée à l’instant où vous commencez à taper." : {
+    "Pas encore de note." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No notes yet. Start playback, then write what you hear: the note is placed at the moment you start typing."
+            "value" : "No notes yet."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas encore de note. Lancez la lecture, puis écrivez ce que vous entendez : la note est placée à l’instant où vous commencez à taper."
+            "value" : "Pas encore de note."
           }
         }
       }
@@ -4072,6 +3310,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passage trop court : touchez au début, laissez jouer, puis touchez à la fin."
+          }
+        }
+      }
+    },
+    "Passer en plein écran" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go full screen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer en plein écran"
           }
         }
       }
@@ -4106,23 +3361,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pendant l’écoute, commencez à écrire : la note se place à l’instant où vous avez commencé. Touchez un repère menthe pour y revenir."
-          }
-        }
-      }
-    },
-    "Pendant l’écoute, touchez au début d’un passage" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "While listening, tap at the start of a passage"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pendant l’écoute, touchez au début d’un passage"
           }
         }
       }
@@ -4246,57 +3484,6 @@
         }
       }
     },
-    "Présence" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Presence"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Présence"
-          }
-        }
-      }
-    },
-    "Prêt · appuyez sur Lecture" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready · press Play"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prêt · appuyez sur Lecture"
-          }
-        }
-      }
-    },
-    "Quatre outils pour écouter, suivre, corriger et réarranger votre musique." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Four tools to listen to, track, fix and rearrange your music."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quatre outils pour écouter, suivre, corriger et réarranger votre musique."
-          }
-        }
-      }
-    },
     "Raccourci : dites « Enregistrer une idée dans Studio Buddy », ou mettez ce raccourci sur le bouton Action." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4348,6 +3535,23 @@
         }
       }
     },
+    "Recadrer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reframe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recadrer"
+          }
+        }
+      }
+    },
     "Retirer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4378,6 +3582,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirer des favoris"
+          }
+        }
+      }
+    },
+    "Revenir en portrait" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to portrait"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir en portrait"
           }
         }
       }
@@ -4518,40 +3739,6 @@
         }
       }
     },
-    "Spectre moyen" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average spectrum"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spectre moyen"
-          }
-        }
-      }
-    },
-    "Spectre moyen de A et B, avec les zones de masquage" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average spectrum of A and B, with the masking zones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spectre moyen de A et B, avec les zones de masquage"
-          }
-        }
-      }
-    },
     "Spotify (réglage « Normal ») : −14 LUFS. Les morceaux trop forts sont baissés, les plus calmes sont montés sans dépasser −1 dBTP." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4565,23 +3752,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spotify (réglage « Normal ») : −14 LUFS. Les morceaux trop forts sont baissés, les plus calmes sont montés sans dépasser −1 dBTP."
-          }
-        }
-      }
-    },
-    "Stem %@, %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stem %1$@, %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stem %@, %@"
           }
         }
       }
@@ -4633,23 +3803,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stéréo, basses maigres, pic agressif vers 4–5 kHz, extrême aigu atténué."
-          }
-        }
-      }
-    },
-    "Sub" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sub"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sub"
           }
         }
       }
@@ -4756,6 +3909,40 @@
         }
       }
     },
+    "Sur iPhone, tournez l’écran dans Découper (ou touchez le bouton de rotation) : la forme d’onde passe en plein écran pour mieux découper." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On iPhone, turn the screen in Cut (or tap the rotate button): the waveform goes full screen for precise cutting."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur iPhone, tournez l’écran dans Découper (ou touchez le bouton de rotation) : la forme d’onde passe en plein écran pour mieux découper."
+          }
+        }
+      }
+    },
+    "Sur iPhone, tournez l’écran sur une version (ou touchez le bouton de rotation) : la forme d’onde passe en plein écran pour placer vos notes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On iPhone, turn the screen on a version (or tap the rotate button): the waveform goes full screen to place your notes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur iPhone, tournez l’écran sur une version (ou touchez le bouton de rotation) : la forme d’onde passe en plein écran pour placer vos notes."
+          }
+        }
+      }
+    },
     "Taper le tempo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4841,36 +4028,19 @@
         }
       }
     },
-    "Touchez la lettre pour écouter le bloc en boucle, « + » pour l’ajouter à l’arrangement. Appui long : supprimer." : {
+    "Touchez la lettre d’un bloc pour l’écouter en boucle, « + » pour l’ajouter à l’arrangement. Appui long : « Trim » pour ajuster son début et sa fin, ou supprimer." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap the letter to loop the block, “+” to add it to the arrangement. Long press: delete."
+            "value" : "Tap a block’s letter to loop it, “+” to add it to the arrangement. Touch and hold: “Trim” to adjust its start and end, or delete it."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez la lettre pour écouter le bloc en boucle, « + » pour l’ajouter à l’arrangement. Appui long : supprimer."
-          }
-        }
-      }
-    },
-    "Touchez pour choisir" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap to choose"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez pour choisir"
+            "value" : "Touchez la lettre d’un bloc pour l’écouter en boucle, « + » pour l’ajouter à l’arrangement. Appui long : « Trim » pour ajuster son début et sa fin, ou supprimer."
           }
         }
       }
@@ -4892,36 +4062,19 @@
         }
       }
     },
-    "Touchez pour vous placer" : {
+    "Touchez une carte pour choisir un fichier, A et B. Ils démarrent ensemble : basculez de l’un à l’autre pendant la lecture, sans décalage." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap to jump there"
+            "value" : "Tap a card to choose a file, A and B. They start together: switch between them during playback, with no offset."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez pour vous placer"
-          }
-        }
-      }
-    },
-    "Touchez une carte pour choisir un fichier, ou ouvrez un fichier audio depuis l’app Fichiers avec « Ouvrir dans Studio Buddy »." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap a card to choose a file, or open an audio file from the Files app with “Open in Studio Buddy”."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez une carte pour choisir un fichier, ou ouvrez un fichier audio depuis l’app Fichiers avec « Ouvrir dans Studio Buddy »."
+            "value" : "Touchez une carte pour choisir un fichier, A et B. Ils démarrent ensemble : basculez de l’un à l’autre pendant la lecture, sans décalage."
           }
         }
       }
@@ -4956,6 +4109,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout reste sur l’appareil : rien n’est envoyé sur Internet. Vos projets sont dans Fichiers › Sur mon iPhone › Studio Buddy."
+          }
+        }
+      }
+    },
+    "Trim" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trim"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trim"
+          }
+        }
+      }
+    },
+    "Trois outils pour écouter, suivre et réarranger votre musique." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three tools to listen to, track and rearrange your music."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trois outils pour écouter, suivre et réarranger votre musique."
           }
         }
       }
@@ -5079,36 +4266,36 @@
         }
       }
     },
-    "Vos projets et vos bounces sont enregistrés dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Studio Buddy." : {
+    "Vous pouvez aussi tourner l’iPhone" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your projects and bounces are saved in the app: find them in Files › On My iPhone › Studio Buddy."
+            "value" : "You can also turn your iPhone"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos projets et vos bounces sont enregistrés dans l’app : retrouvez-les dans Fichiers › Sur mon iPhone › Studio Buddy."
+            "value" : "Vous pouvez aussi tourner l’iPhone"
           }
         }
       }
     },
-    "WAV 24 bits, tempo dans le nom du fichier. Le jam d’origine n’est jamais modifié." : {
+    "Widget Rec" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "24-bit WAV, tempo in the file name. The original jam is never changed."
+            "value" : "Rec widget"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WAV 24 bits, tempo dans le nom du fichier. Le jam d’origine n’est jamais modifié."
+            "value" : "Widget Rec"
           }
         }
       }
@@ -5130,40 +4317,6 @@
         }
       }
     },
-    "Zone %@ ×" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zone %@ ×"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zone %@ ×"
-          }
-        }
-      }
-    },
-    "Zones de conflit" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clash zones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zones de conflit"
-          }
-        }
-      }
-    },
     "boucle %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5177,57 +4330,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "boucle %@"
-          }
-        }
-      }
-    },
-    "de 1 à 3 dB" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "by 1 to 3 dB"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "de 1 à 3 dB"
-          }
-        }
-      }
-    },
-    "de 2 à 3 dB" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "by 2 to 3 dB"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "de 2 à 3 dB"
-          }
-        }
-      }
-    },
-    "de 2 à 4 dB" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "by 2 to 4 dB"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "de 2 à 4 dB"
           }
         }
       }
@@ -5262,40 +4364,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "en pause, %@"
-          }
-        }
-      }
-    },
-    "ex : basse, guitare" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "e.g. bass, guitar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ex : basse, guitare"
-          }
-        }
-      }
-    },
-    "ex : kick, voix" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "e.g. kick, vocals"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ex : kick, voix"
           }
         }
       }
@@ -5351,40 +4419,6 @@
         }
       }
     },
-    "libre" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "free"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "libre"
-          }
-        }
-      }
-    },
-    "niveaux très proches" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "very similar levels"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "niveaux très proches"
-          }
-        }
-      }
-    },
     "stéréo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5415,23 +4449,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "vide"
-          }
-        }
-      }
-    },
-    "« Créer un projet » ouvre un projet à l’étape Idée, avec cet enregistrement en V1." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Create a project” opens a project at the Idea stage, with this recording as V1."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« Créer un projet » ouvre un projet à l’étape Idée, avec cet enregistrement en V1."
           }
         }
       }
@@ -5487,23 +4504,6 @@
         }
       }
     },
-    "Écouter" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Écouter"
-          }
-        }
-      }
-    },
     "Écouter %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5534,6 +4534,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Écouter %@ en boucle"
+          }
+        }
+      }
+    },
+    "Écouter en boucle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loop"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter en boucle"
           }
         }
       }
@@ -5572,6 +4589,57 @@
         }
       }
     },
+    "Étape" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape"
+          }
+        }
+      }
+    },
+    "Étape :" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape :"
+          }
+        }
+      }
+    },
+    "Étape : %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape : %@"
+          }
+        }
+      }
+    },
     "à l’instant" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5602,40 +4670,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "← Projets"
-          }
-        }
-      }
-    },
-    "▶ Mesure %lld · %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "▶ Bar %lld · %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "▶ Mesure %lld · %@"
-          }
-        }
-      }
-    },
-    "● Enregistrement · %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "● Recording · %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "● Enregistrement · %@"
           }
         }
       }

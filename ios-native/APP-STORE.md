@@ -158,16 +158,20 @@ La version 2.0 (build 3 dans le projet Xcode) ajoute Rec, Chop et l'anglais, et 
 
 Français :
 ```
-• Rec : enregistrez une idée en un geste, en WAV sans traitement, avec clic au casque et décompte. Raccourci Siri et bouton Action.
-• Chop : découpez un jam en blocs calés sur les mesures, réarrangez-les et exportez le résultat en WAV.
-• Studio Buddy parle maintenant anglais.
+• Rec : enregistrez une idée en un geste, en WAV sans traitement, avec clic au casque et décompte. Widget pour l'écran verrouillé, raccourci Siri et bouton Action.
+• Chop : découpez un jam en blocs calés sur les mesures, ajustez-les au doigt (Trim), réarrangez-les et exportez le résultat en WAV.
+• Notes : chaque version s'ouvre en plein écran ; tournez l'iPhone pour annoter la forme d'onde en grand. Projets favoris.
+• Nouvelle icône, interface épurée, et Studio Buddy parle maintenant anglais.
+• Ghost, le détecteur de masquage, est retiré.
 ```
 
 English:
 ```
-• Rec: capture an idea in one tap, as unprocessed WAV, with a headphone click and count-in. Works with Siri and the Action button.
-• Chop: cut a jam into bar-snapped blocks, rearrange them and export the result as WAV.
-• Studio Buddy is now available in English.
+• Rec: capture an idea in one tap, as unprocessed WAV, with a headphone click and count-in. Lock Screen widget, Siri and the Action button.
+• Chop: cut a jam into bar-snapped blocks, fine-tune them with your finger (Trim), rearrange them and export the result as WAV.
+• Notes: each version opens full screen; turn your iPhone to annotate a large waveform. Favorite projects.
+• New icon, a cleaner interface, and Studio Buddy is now available in English.
+• Ghost, the masking detector, has been removed.
 ```
 
 ### Fiche en anglais
@@ -198,17 +202,18 @@ NOTES — TRACK YOUR PROJECTS
 • One project per song, from idea to master.
 • Your bounces are numbered V1, V2, V3… and kept in the app.
 • Drop notes on the timeline while listening: each note lands at the moment you start typing.
+• Turn your iPhone to see the waveform full screen.
 • Send two versions to Comparo to compare them.
 
 REC — CAPTURE IDEAS
 • Record a melody, a riff or chords in one tap, as unprocessed WAV.
 • Headphone click, one-bar count-in, tap tempo.
 • Favorites, tags, and an idea becomes a project in one tap.
-• "Record an idea in Studio Buddy" with Siri, Shortcuts or the Action button.
+• Rec widget on the Lock Screen and Home Screen, and "Record an idea in Studio Buddy" with Siri, Shortcuts or the Action button.
 
 CHOP — CUT AND REARRANGE A JAM
 • Import a jam played to a click, set the tempo and the first beat.
-• Mark blocks while listening: cuts snap to the bars.
+• Mark blocks while listening: cuts snap to the bars. Trim them freely with your finger on a zoomable waveform.
 • Arrange the blocks on a 16-bar grid and export as 24-bit WAV, to Notes, to Comparo or anywhere.
 
 ALSO

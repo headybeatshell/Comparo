@@ -2,7 +2,7 @@
 
 Version 100 % native (Swift / SwiftUI), publiée sous le nom **Studio Buddy**, pour iPhone et iPad.
 
-Quatre outils : **Comparo**, **Notes** (avec Rec), **Ghost** et **Chop**. On passe de l'un à l'autre avec les boutons sous le logo.
+Trois outils : **Comparo**, **Notes** (avec Rec) et **Chop**, plus le widget « Rec ». Ghost (dans la 1.0) a été retiré de la 2.0 ; son code est dans `archive/Ghost/`. On passe de l'un à l'autre avec les boutons sous le logo.
 
 ## Ce que fait cette version
 
@@ -44,7 +44,7 @@ Quatre outils : **Comparo**, **Notes** (avec Rec), **Ghost** et **Chop**. On pas
 - **Données :** `Notes - idées.json` et le dossier `Idées`, à côté des projets. Le fichier des projets n'est pas modifié.
 - Quitter Notes ou recevoir un appel arrête l'enregistrement, en gardant ce qui a été joué.
 
-## Ghost
+## Ghost (retiré de la 2.0)
 
 - **Détecteur de masquage :** chargez deux stems (kick et basse, voix et guitare…) qui démarrent au même moment. L'analyse se fait sur l'iPhone, en quelques secondes.
 - **Spectre moyen :** A en crème, B en menthe, zones de conflit en corail.
@@ -96,7 +96,8 @@ Pour ajouter un texte : écrivez-le en français dans le code avec `L("…")`, p
 | `AudioCompanion/Audio/` | Moteur de lecture, chargement des fichiers, mesure LUFS / true peak, réglages des simulateurs |
 | `AudioCompanion/Comparo/` | Écran et logique de Comparo |
 | `AudioCompanion/Notes/` | Projets, versions, notes, forme d'onde, lecteur |
-| `AudioCompanion/Ghost/` | Analyse du masquage, graphiques, écoute par zone |
+| `archive/Ghost/` | Ghost, mis de côté (non compilé) |
+| `RecWidget/` | Widget « Rec » (cible à part) et ses traductions |
 | `AudioCompanion/Chop/` | Découpe et réarrangement d'un jam, moteur de lecture par morceaux, export |
 | `AudioCompanion/Shared/` | Couleurs, polices, composants communs, traduction (`Localization.swift`), aide, raccourci Siri |
 | `AudioCompanion/*.xcstrings` | Traductions anglaises (textes, autorisation du micro, phrases Siri) |
