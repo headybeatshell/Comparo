@@ -60,6 +60,7 @@ struct HelpView: View {
                         L("Arranger : ajoutez les blocs dans l’ordre voulu, sur une grille de 16 mesures par ligne. Touchez un bloc pour le déplacer, le doubler ou le retirer."),
                         L("Exportez en WAV vers Notes, dans Comparo ou par le partage. Le jam d’origine n’est jamais modifié."),
                     ])
+                    gestures
                     VStack(alignment: .leading, spacing: 10) {
                         MonoLabel(text: L("Bon à savoir"), size: 12).foregroundStyle(Color.acMuted)
                         bullet(L("Depuis l’app Fichiers, AirDrop ou Mail, « Ouvrir dans Studio Buddy » envoie un fichier audio vers l’outil ouvert."))
@@ -115,6 +116,46 @@ struct HelpView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.acChip, in: RoundedRectangle(cornerRadius: 20))
         .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Color.acLine))
+    }
+
+    /// Small gesture shortcuts, each with its pictogram.
+    private var gestures: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            MonoLabel(text: L("Gestes"), size: 12).foregroundStyle(Color.acMuted)
+            gesture("hand.point.left", L("Glisser vers la gauche"),
+                    L("Sur une version ou une idée : fait apparaître « Supprimer »."))
+            gesture("hand.tap", L("Appui long"),
+                    L("Sur un bloc de Chop : « Trim » ou supprimer. Dans Arranger : renommer le bloc."))
+            gesture("rectangle.portrait.rotate", L("Tourner l’iPhone"),
+                    L("Sur une version de Notes ou dans Découper : la forme d’onde passe en plein écran."))
+            gesture("hand.pinch", L("Pincer"),
+                    L("Dans Trim : zoomer sur la forme d’onde. Glissez pour vous déplacer, tirez les poignées pour ajuster."))
+            gesture("waveform", L("Toucher la forme d’onde"),
+                    L("Place la lecture à cet endroit. Un repère menthe ramène à sa note."))
+            gesture("play.fill", L("Lecture rapide"),
+                    L("Le rond vert à gauche d’une version l’écoute sans l’ouvrir."))
+        }
+        .padding(.top, 24)
+        .overlay(alignment: .top) { Rectangle().fill(Color.acLine).frame(height: 1) }
+    }
+
+    private func gesture(_ symbol: String, _ title: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            Image(systemName: symbol)
+                .font(.system(size: 20))
+                .foregroundStyle(Color.acMint)
+                .frame(width: 48, height: 48)
+                .background(Color.acChip, in: Circle())
+                .overlay(Circle().strokeBorder(Color.acLine))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                MonoLabel(text: title, size: 12).foregroundStyle(Color.acInk)
+                Text(text).font(.text(16)).foregroundStyle(Color.acInk.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, 4)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func section(logo: AnyView, title: String, lines: [String]) -> some View {

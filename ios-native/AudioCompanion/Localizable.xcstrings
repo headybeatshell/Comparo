@@ -723,6 +723,23 @@
         }
       }
     },
+    "Appui long" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long press"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appui long"
+          }
+        }
+      }
+    },
     "Appui long sur l’écran verrouillé › Personnaliser › touchez la zone des widgets › Studio Buddy. Il existe aussi pour l’écran d’accueil." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1454,6 +1471,23 @@
         }
       }
     },
+    "Dans Trim : zoomer sur la forme d’onde. Glissez pour vous déplacer, tirez les poignées pour ajuster." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Trim: zoom into the waveform. Drag to move around, pull the handles to adjust."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Trim : zoomer sur la forme d’onde. Glissez pour vous déplacer, tirez les poignées pour ajuster."
+          }
+        }
+      }
+    },
     "Depuis Fichiers" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2049,6 +2083,40 @@
         }
       }
     },
+    "Gestes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestures"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestes"
+          }
+        }
+      }
+    },
+    "Glisser vers la gauche" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glisser vers la gauche"
+          }
+        }
+      }
+    },
     "Glissez les poignées · pincez pour zoomer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2559,6 +2627,23 @@
         }
       }
     },
+    "Le rond vert à gauche d’une version l’écoute sans l’ouvrir." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The green circle left of a version plays it without opening it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le rond vert à gauche d’une version l’écoute sans l’ouvrir."
+          }
+        }
+      }
+    },
     "Le son est lu sans traitement quand les options sont sur « Studio » et « Aucune »." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2606,6 +2691,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lecture en boucle"
+          }
+        }
+      }
+    },
+    "Lecture rapide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick play"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture rapide"
           }
         }
       }
@@ -3290,6 +3392,23 @@
         }
       }
     },
+    "Pincer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pincer"
+          }
+        }
+      }
+    },
     "Piste %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3320,6 +3439,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piste %@, %@"
+          }
+        }
+      }
+    },
+    "Place la lecture à cet endroit. Un repère menthe ramène à sa note." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moves playback to that point. A mint marker takes you back to its note."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place la lecture à cet endroit. Un repère menthe ramène à sa note."
           }
         }
       }
@@ -3900,6 +4036,57 @@
         }
       }
     },
+    "Sur un bloc de Chop : « Trim » ou supprimer. Dans Arranger : renommer le bloc." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On a Chop block: “Trim” or delete. In Arrange: rename the block."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur un bloc de Chop : « Trim » ou supprimer. Dans Arranger : renommer le bloc."
+          }
+        }
+      }
+    },
+    "Sur une version de Notes ou dans Découper : la forme d’onde passe en plein écran." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On a Notes version or in Cut: the waveform goes full screen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur une version de Notes ou dans Découper : la forme d’onde passe en plein écran."
+          }
+        }
+      }
+    },
+    "Sur une version ou une idée : fait apparaître « Supprimer »." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On a version or an idea: shows “Delete”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur une version ou une idée : fait apparaître « Supprimer »."
+          }
+        }
+      }
+    },
     "Taper le tempo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3985,6 +4172,23 @@
         }
       }
     },
+    "Toucher la forme d’onde" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the waveform"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toucher la forme d’onde"
+          }
+        }
+      }
+    },
     "Touchez la lettre d’un bloc pour l’écouter en boucle, « + » pour l’ajouter à l’arrangement. Appui long : « Trim » pour ajuster son début et sa fin, ou supprimer." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4032,6 +4236,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Touchez une carte pour choisir un fichier, A et B. Ils démarrent ensemble : basculez de l’un à l’autre pendant la lecture, sans décalage."
+          }
+        }
+      }
+    },
+    "Tourner l’iPhone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn the iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tourner l’iPhone"
           }
         }
       }
