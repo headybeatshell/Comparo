@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 struct NotesView: View {
@@ -667,26 +668,18 @@ private struct SwipeToDelete<Content: View>: View {
     var body: some View {
         content()
             .offset(x: offset)
-            // Simultaneous, so it works inside the vertical ScrollView; only sideways moves count
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 18)
-                    .onChanged { v in
-                        guard abs(v.translation.width) > abs(v.translation.height) else { return }
-                        if open != nil && open != id { withAnimation { open = nil } }
-                        drag = v.translation.width
+            .modifier(SidewaysPan(
+                changed: { dx in
+                    if open != nil && open != id { withAnimation { open = nil } }
+                    drag = dx
+                },
+                ended: { dx, vx in
+                    let end = (open == id ? -reveal : 0) + dx
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                        open = (end < -reveal / 2 || vx < -500) && vx < 300 ? id : (open == id ? nil : open)
+                        drag = 0
                     }
-                    .onEnded { v in
-                        guard abs(v.translation.width) > abs(v.translation.height) else {
-                            withAnimation { drag = 0 }
-                            return
-                        }
-                        let end = (open == id ? -reveal : 0) + v.translation.width
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
-                            open = end < -reveal / 2 ? id : (open == id ? nil : open)
-                            drag = 0
-                        }
-                    }
-            )
+                }))
             // The red block sits behind the row, as tall as it, and shows as the row slides left
             .background(alignment: .trailing) {
                 Button(action: onDelete) {
@@ -703,5 +696,59 @@ private struct SwipeToDelete<Content: View>: View {
             }
         .clipped()
         .accessibilityAction(named: Text(L("Supprimer"))) { onDelete() }
+    }
+}
+
+/// Sideways drag that coexists with the vertical ScrollView and cancels the row's tap.
+/// iOS 18+: a UIKit pan that only starts when the finger moves more sideways than up/down.
+private struct SidewaysPan: ViewModifier {
+    let changed: (CGFloat) -> Void
+    let ended: (CGFloat, CGFloat) -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.gesture(HorizontalPan(changed: changed, ended: ended))
+        } else {
+            content.simultaneousGesture(
+                DragGesture(minimumDistance: 18)
+                    .onChanged { v in
+                        if abs(v.translation.width) > abs(v.translation.height) { changed(v.translation.width) }
+                    }
+                    .onEnded { v in
+                        ended(abs(v.translation.width) > abs(v.translation.height) ? v.translation.width : 0, 0)
+                    })
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct HorizontalPan: UIGestureRecognizerRepresentable {
+    let changed: (CGFloat) -> Void
+    let ended: (CGFloat, CGFloat) -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let g = UIPanGestureRecognizer()
+        g.delegate = context.coordinator
+        return g
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) {
+        let dx = g.translation(in: g.view).x
+        switch g.state {
+        case .began, .changed: changed(dx)
+        case .ended: ended(dx, g.velocity(in: g.view).x)
+        case .cancelled, .failed: ended(0, 0)
+        default: break
+        }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            guard let pan = g as? UIPanGestureRecognizer else { return false }
+            let v = pan.velocity(in: pan.view)
+            return abs(v.x) > abs(v.y) * 1.2
+        }
     }
 }
