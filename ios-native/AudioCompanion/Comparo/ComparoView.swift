@@ -5,6 +5,7 @@ struct ComparoView: View {
     @EnvironmentObject private var model: ComparoModel
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var picking: Side?
+    @State private var swipedSlot: String?
     @State private var showPicker = false
     @State private var scrubValue: Double = 0
 
@@ -48,10 +49,15 @@ struct ComparoView: View {
     @ViewBuilder private var slots: some View {
         let layout = compact ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
         layout {
-            SlotCard(side: .A, slot: model.slot(.A), active: model.active == .A, norm: model.norm,
-                     normGain: model.normGain(.A), compact: compact) { pick(.A) }
-            SlotCard(side: .B, slot: model.slot(.B), active: model.active == .B, norm: model.norm,
-                     normGain: model.normGain(.B), compact: compact) { pick(.B) }
+            ForEach([Side.A, .B], id: \.self) { side in
+                SwipeToDelete(id: side.rawValue, open: $swipedSlot, title: L("Retirer"), corner: 24,
+                              enabled: model.slot(side).loaded) {
+                    withAnimation(.easeOut(duration: 0.25)) { swipedSlot = nil; model.clear(side) }
+                } content: {
+                    SlotCard(side: side, slot: model.slot(side), active: model.active == side, norm: model.norm,
+                             normGain: model.normGain(side), compact: compact) { pick(side) }
+                }
+            }
         }
     }
 

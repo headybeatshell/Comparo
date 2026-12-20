@@ -79,6 +79,15 @@ final class ComparoModel: ObservableObject {
         }
     }
 
+    /// Empties a track; the other one keeps playing.
+    func clear(_ side: Side) {
+        let wasPlaying = playing
+        if playing { pause() }
+        loadToken[side] = nil
+        slots[side] = TrackSlot()
+        rebuildPlayback(thenPlay: wasPlaying && anyLoaded)
+    }
+
     private func measure(_ side: Side, _ audio: LoadedAudio, _ token: UUID) {
         Task.detached(priority: .utility) {
             let m = Loudness.measure(channels: audio.channelPointers, frames: audio.frames, sampleRate: audio.sampleRate)

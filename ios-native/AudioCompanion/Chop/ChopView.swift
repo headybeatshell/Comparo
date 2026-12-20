@@ -216,6 +216,7 @@ private struct ChopPickSheet<Content: View>: View {
 private struct CutPanel: View {
     @EnvironmentObject private var model: ChopModel
     let session: ChopSession
+    @State private var swipedBlock: String?
 
     var body: some View {
         let s = session
@@ -273,7 +274,12 @@ private struct CutPanel: View {
                     EmptyRow(text: L("Aucun bloc pour l’instant."))
                 }
                 ForEach(s.blocks.sorted { $0.start < $1.start }) { b in
-                    BlockRow(session: s, block: b)
+                    SwipeToDelete(id: b.id, open: $swipedBlock) {
+                        withAnimation(.easeOut(duration: 0.25)) { model.deleteBlock(b.id) }
+                    } content: {
+                        BlockRow(session: s, block: b).background(Color.black)
+                    }
+                    .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
                 }
             }
         }
@@ -553,7 +559,6 @@ private struct BlockRow: View {
             .accessibilityLabel(L("Ajouter \(b.id) à l’arrangement"))
         }
         .padding(.vertical, 14)
-        .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
         .sheet(isPresented: $trimming) {
             TrimSheet(blockId: b.id) { trimming = false }
                 .environmentObject(model)

@@ -655,6 +655,9 @@ private struct Waveform: View {
 struct SwipeToDelete<Content: View>: View {
     let id: String
     @Binding var open: String?
+    var title = L("Supprimer")
+    var corner: CGFloat = 0
+    var enabled = true
     let onDelete: () -> Void
     @ViewBuilder let content: () -> Content
     @State private var drag: CGFloat = 0
@@ -669,7 +672,7 @@ struct SwipeToDelete<Content: View>: View {
     var body: some View {
         content()
             .offset(x: offset)
-            .modifier(SidewaysPan(
+            .modifier(SidewaysPan(enabled: enabled,
                 changed: { dx in
                     if open != nil && open != id { withAnimation { open = nil } }
                     drag = dx
@@ -684,11 +687,11 @@ struct SwipeToDelete<Content: View>: View {
             // The red block sits behind the row, as tall as it, and shows as the row slides left
             .background(alignment: .trailing) {
                 Button(action: onDelete) {
-                    Text(L("Supprimer"))
+                    Text(title)
                         .font(.text(16)).foregroundStyle(.white)
                         .frame(width: max(reveal, -offset) - gap)
                         .frame(maxHeight: .infinity)
-                        .background(Color.acCoral)
+                        .background(Color.acCoral, in: RoundedRectangle(cornerRadius: corner))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -696,18 +699,22 @@ struct SwipeToDelete<Content: View>: View {
                 .accessibilityHidden(true)
             }
         .clipped()
-        .accessibilityAction(named: Text(L("Supprimer"))) { onDelete() }
+        .accessibilityAction(named: Text(title)) { if enabled { onDelete() } }
+        .onChange(of: enabled) { _, on in if !on && open == id { open = nil } }
     }
 }
 
 /// Sideways drag that coexists with the vertical ScrollView and cancels the row's tap.
 /// iOS 18+: a UIKit pan that only starts when the finger moves more sideways than up/down.
 private struct SidewaysPan: ViewModifier {
+    let enabled: Bool
     let changed: (CGFloat) -> Void
     let ended: (CGFloat, CGFloat) -> Void
 
     func body(content: Content) -> some View {
-        if #available(iOS 18.0, *) {
+        if !enabled {
+            content
+        } else if #available(iOS 18.0, *) {
             content.gesture(HorizontalPan(changed: changed, ended: ended))
         } else {
             content.simultaneousGesture(

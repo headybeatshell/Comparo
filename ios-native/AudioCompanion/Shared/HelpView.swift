@@ -123,7 +123,7 @@ struct HelpView: View {
         VStack(alignment: .leading, spacing: 18) {
             MonoLabel(text: L("Gestes"), size: 12).foregroundStyle(Color.acMuted)
             gesture("hand.point.left", L("Glisser vers la gauche"),
-                    L("Sur une version ou une idée : fait apparaître « Supprimer »."))
+                    L("Sur une version, une idée ou un bloc de Chop : fait apparaître « Supprimer ». Sur une piste de Comparo : « Retirer »."))
             gesture("hand.tap", L("Appui long"),
                     L("Sur un bloc de Chop : « Trim » ou supprimer. Dans Arranger : renommer le bloc."))
             gesture("rectangle.portrait.rotate", L("Tourner l’iPhone"),

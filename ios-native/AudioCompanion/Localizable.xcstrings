@@ -4070,19 +4070,19 @@
         }
       }
     },
-    "Sur une version ou une idée : fait apparaître « Supprimer »." : {
+    "Sur une version, une idée ou un bloc de Chop : fait apparaître « Supprimer ». Sur une piste de Comparo : « Retirer »." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On a version or an idea: shows “Delete”."
+            "value" : "On a version, an idea or a Chop block: shows “Delete”. On a Comparo track: “Remove”."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sur une version ou une idée : fait apparaître « Supprimer »."
+            "value" : "Sur une version, une idée ou un bloc de Chop : fait apparaître « Supprimer ». Sur une piste de Comparo : « Retirer »."
           }
         }
       }
