@@ -244,9 +244,13 @@ private struct ProjectDetail: View {
                         } content: {
                             HStack(spacing: 14) {
                                 QuickPlay(bounce: b)
-                                Button {
-                                    if swipedId != nil { withAnimation { swipedId = nil } } else { store.bounceId = b.id }
-                                } label: { bounceRow(b) }.buttonStyle(.plain)
+                                // A tap (not a Button) so a sideways drag on the row is not taken as a tap
+                                bounceRow(b)
+                                    .contentShape(Rectangle())
+                                    .onTapGesture {
+                                        if swipedId != nil { withAnimation { swipedId = nil } } else { store.bounceId = b.id }
+                                    }
+                                    .accessibilityAddTraits(.isButton)
                             }
                             .background(Color.black)
                         }
@@ -663,7 +667,8 @@ private struct SwipeToDelete<Content: View>: View {
     var body: some View {
         content()
             .offset(x: offset)
-            .gesture(
+            // Simultaneous, so it works inside the vertical ScrollView; only sideways moves count
+            .simultaneousGesture(
                 DragGesture(minimumDistance: 18)
                     .onChanged { v in
                         guard abs(v.translation.width) > abs(v.translation.height) else { return }
@@ -671,6 +676,10 @@ private struct SwipeToDelete<Content: View>: View {
                         drag = v.translation.width
                     }
                     .onEnded { v in
+                        guard abs(v.translation.width) > abs(v.translation.height) else {
+                            withAnimation { drag = 0 }
+                            return
+                        }
                         let end = (open == id ? -reveal : 0) + v.translation.width
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                             open = end < -reveal / 2 ? id : (open == id ? nil : open)
