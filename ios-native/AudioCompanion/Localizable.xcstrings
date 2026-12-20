@@ -3552,6 +3552,38 @@
         }
       }
     },
+    "Renommer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer"
+          }
+        }
+      }
+    },
+    "Renommer le bloc" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename block"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer le bloc"
+          }
+        }
+      }
+    },
     "Retirer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3735,6 +3767,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saturation : baissez le niveau ou éloignez le micro"
+          }
+        }
+      }
+    },
+    "Sauvegarde du site" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website backup"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarde du site"
           }
         }
       }
@@ -4262,6 +4310,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voix"
+          }
+        }
+      }
+    },
+    "Vous avez utilisé Notes sur le site Studio Buddy ? Importez le fichier créé avec « Exporter mes projets » : vos projets et leurs notes arrivent dans l’app. Associez ensuite le fichier audio de chaque version." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used Notes on the Studio Buddy website? Import the file created with “Export my projects”: your projects and their notes come into the app. Then link the audio file of each version."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez utilisé Notes sur le site Studio Buddy ? Importez le fichier créé avec « Exporter mes projets » : vos projets et leurs notes arrivent dans l’app. Associez ensuite le fichier audio de chaque version."
           }
         }
       }

@@ -74,7 +74,6 @@ private struct ProjectList: View {
     @EnvironmentObject private var store: NotesStore
     @State private var filter = "open"
     @State private var favOnly = false
-    @State private var importing = false
 
     private var list: [Project] {
         store.projects
@@ -112,20 +111,6 @@ private struct ProjectList: View {
                 }
                 .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
             }
-
-            VStack(spacing: 8) {
-                Button(L("Importer une sauvegarde du site")) { importing = true }
-                    .font(.text(15)).foregroundStyle(Color.acInk).underline()
-                if !store.message.isEmpty { Text(store.message).foregroundStyle(Color.acWarn) }
-            }
-            .font(.text(15))
-            .foregroundStyle(Color.acMuted)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 44)
-        }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { r in
-            if case .success(let url) = r { store.importBackup(url) }
         }
     }
 
@@ -204,6 +189,7 @@ private struct ProjectDetail: View {
     @EnvironmentObject private var store: NotesStore
     @EnvironmentObject private var app: AppState
     @EnvironmentObject private var comparo: ComparoModel
+    @EnvironmentObject private var player: NotesPlayer
     let project: Project
     let compact: Bool
     @State private var adding = false
@@ -251,7 +237,11 @@ private struct ProjectDetail: View {
                         EmptyRow(text: L("Aucune version. Touchez « + » pour ajouter un bounce."))
                     }
                     ForEach(project.bounces.reversed()) { b in
-                        Button { store.bounceId = b.id } label: { bounceRow(b) }.buttonStyle(.plain)
+                        HStack(spacing: 14) {
+                            QuickPlay(bounce: b)
+                            Button { store.bounceId = b.id } label: { bounceRow(b) }.buttonStyle(.plain)
+                        }
+                        .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
                     }
                 }
             }
@@ -266,6 +256,8 @@ private struct ProjectDetail: View {
                 Spacer()
             }
         }
+        // Back to the project list: the quick play stops (opening a version keeps it)
+        .onDisappear { if store.current == nil { player.pause() } }
         .fileImporter(isPresented: $adding, allowedContentTypes: [.audio], allowsMultipleSelection: true) { r in
             guard case .success(let urls) = r else { return }
             let pid = project.id
@@ -289,7 +281,45 @@ private struct ProjectDetail: View {
         }
         .padding(.vertical, 18)
         .contentShape(Rectangle())
-        .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
+    }
+}
+
+/// Small round play button on a version row: listen without opening the version.
+/// Green to play, coral while playing, with a ring that fills as it plays.
+private struct QuickPlay: View {
+    @EnvironmentObject private var store: NotesStore
+    @EnvironmentObject private var player: NotesPlayer
+    let bounce: Bounce
+
+    private var mine: Bool { player.loadedId == bounce.id }
+    private var playing: Bool { mine && player.playing }
+    private var url: URL? { store.audioURL(bounce) }
+
+    var body: some View {
+        Button {
+            player.load(bounce.id, url: url)
+            player.toggle()
+        } label: {
+            ZStack {
+                Circle().fill(playing ? Color.acCoral : Color.acGreen)
+                if mine && bounce.duration > 0 {
+                    Circle().trim(from: 0, to: min(1, player.position / bounce.duration))
+                        .stroke(Color.white.opacity(0.85), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .padding(2)
+                }
+                Image(systemName: playing ? "pause.fill" : "play.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .offset(x: playing ? 0 : 1)
+            }
+            .frame(width: 40, height: 40)
+            .contentShape(Circle())
+        }
+        .buttonStyle(PressScale())
+        .disabled(url == nil)
+        .opacity(url == nil ? 0.3 : 1)
+        .accessibilityLabel(playing ? L("Pause") : L("Écouter \(bounce.label)"))
     }
 }
 

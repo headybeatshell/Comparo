@@ -675,6 +675,8 @@ private struct ArrangePanel: View {
     let session: ChopSession
     @State private var width: CGFloat = 358
     @State private var share: ShareFile?
+    @State private var renaming: ChopBlock?
+    @State private var newName = ""
 
     var body: some View {
         let s = session
@@ -770,6 +772,14 @@ private struct ArrangePanel: View {
             }
         }
         .sheet(item: $share) { f in ShareSheet(items: [f.url]) }
+        .alert(L("Renommer le bloc"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField(L("Nom du bloc"), text: $newName)
+            Button(L("Annuler"), role: .cancel) { renaming = nil }
+            Button(L("OK")) {
+                if let b = renaming { model.renameBlock(b.id, newName) }
+                renaming = nil
+            }
+        }
     }
 
     /// One slot: as wide as its length on a 16-bar line.
@@ -787,10 +797,25 @@ private struct ArrangePanel: View {
             .padding(.horizontal, 10).padding(.vertical, 8)
             .frame(width: w, height: 64, alignment: .leading)
             .background(ChopPalette.color(b.id), in: RoundedRectangle(cornerRadius: 8))
+            // Playback: the played part darkens, a white line marks the playhead
+            .overlay(alignment: .leading) {
+                if let p = model.slotProgress(k) {
+                    ZStack(alignment: .leading) {
+                        Rectangle().fill(Color.black.opacity(0.22)).frame(width: w * p)
+                        Rectangle().fill(Color.white).frame(width: 2).offset(x: max(0, w * p - 1))
+                    }
+                    .frame(width: w, height: 64, alignment: .leading)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .allowsHitTesting(false)
+                }
+            }
             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.white, lineWidth: sel ? 2 : 0).padding(-3))
             .opacity(dim ? 0.55 : 1)
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            Button { newName = b.name; renaming = b } label: { Label(L("Renommer"), systemImage: "pencil") }
+        }
         .accessibilityLabel("\(b.id), \(b.name), \(Format.bars(b.len))")
         .accessibilityAddTraits(sel ? .isSelected : [])
     }

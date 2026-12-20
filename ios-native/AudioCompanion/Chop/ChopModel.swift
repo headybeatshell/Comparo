@@ -454,6 +454,21 @@ final class ChopModel: ObservableObject {
     }
 
     /// Index of the slot being played
+    /// How far the playhead is in a slot of the arrangement (0 to 1), nil when it is not playing.
+    func slotProgress(_ k: Int) -> Double? {
+        guard let s = current, playing, mode == .arrange, k < s.arr.count else { return nil }
+        var t = 0.0
+        for (i, it) in s.arr.enumerated() {
+            let len = s.block(it.block).map { s.span($0).len } ?? 0
+            if i == k {
+                guard len > 0, arrPos >= t, arrPos < t + len else { return nil }
+                return (arrPos - t) / len
+            }
+            t += len
+        }
+        return nil
+    }
+
     var currentSlot: Int? {
         guard let s = current, playing, mode == .arrange else { return nil }
         var t = 0.0
