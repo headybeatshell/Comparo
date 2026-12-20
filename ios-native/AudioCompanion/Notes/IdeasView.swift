@@ -6,8 +6,10 @@ import UniformTypeIdentifiers
 /// sheet opened by the ⋯ button (RecordSettingsButton, next to the Projets / Rec pills).
 struct IdeasPanel: View {
     @EnvironmentObject private var ideas: IdeasStore
+    @EnvironmentObject private var player: NotesPlayer
     @State private var importing = false
     @State private var favOnly = false
+    @State private var swipedId: String?
 
     private var list: [Idea] {
         ideas.ideas
@@ -40,7 +42,13 @@ struct IdeasPanel: View {
                              : L("Aucune idée en favori."))
                 }
                 ForEach(list) { i in
-                    row(i)
+                    SwipeToDelete(id: i.id, open: $swipedId) {
+                        if player.loadedId == i.id { player.stop() }
+                        withAnimation(.easeOut(duration: 0.25)) { ideas.delete(i.id) }
+                    } content: {
+                        row(i).background(Color.black)
+                    }
+                    .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
                     if ideas.openId == i.id {
                         IdeaDetail(idea: i).padding(.vertical, 16).id(i.id)
                     }
@@ -59,10 +67,7 @@ struct IdeasPanel: View {
         // "il y a 2 h" never splits across two lines
         let ago = NotesClock.ago(i.createdAt).replacingOccurrences(of: " ", with: "\u{00A0}")
         return HStack(spacing: 8) {
-            Button {
-                withAnimation(.easeOut(duration: 0.15)) { ideas.openId = on ? nil : i.id }
-            } label: {
-                VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 4) {
                     Text(i.displayName).font(.display(24, on ? .regular : .light)).tracking(-0.5).lineLimit(2)
                     MonoLabel(text: "\(i.summary) · \(ago)", size: 11.5, tracking: 0.1)
                         .foregroundStyle(Color.acMuted)
@@ -71,13 +76,15 @@ struct IdeasPanel: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 18)
                 .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(on ? .isSelected : [])
+                // A tap (not a Button) so a sideways drag on the row can open "Supprimer"
+                .onTapGesture {
+                    if swipedId != nil { withAnimation { swipedId = nil }; return }
+                    withAnimation(.easeOut(duration: 0.15)) { ideas.openId = on ? nil : i.id }
+                }
+                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
 
             HeartButton(on: i.fav) { ideas.update(i.id) { $0.fav.toggle() } }
         }
-        .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
     }
 }
 

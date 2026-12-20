@@ -652,13 +652,14 @@ private struct Waveform: View {
 }
 
 /// Row that slides left to reveal a red "Supprimer" block; one row open at a time.
-private struct SwipeToDelete<Content: View>: View {
+struct SwipeToDelete<Content: View>: View {
     let id: String
     @Binding var open: String?
     let onDelete: () -> Void
     @ViewBuilder let content: () -> Content
     @State private var drag: CGFloat = 0
-    private let reveal: CGFloat = 110
+    private let reveal: CGFloat = 112
+    private let gap: CGFloat = 14     // black space between the row and the red block
 
     private var offset: CGFloat {
         let base: CGFloat = open == id ? -reveal : 0
@@ -685,7 +686,7 @@ private struct SwipeToDelete<Content: View>: View {
                 Button(action: onDelete) {
                     Text(L("Supprimer"))
                         .font(.text(16)).foregroundStyle(.white)
-                        .frame(width: max(reveal, -offset))
+                        .frame(width: max(reveal, -offset) - gap)
                         .frame(maxHeight: .infinity)
                         .background(Color.acCoral)
                         .contentShape(Rectangle())
