@@ -153,8 +153,9 @@ final class IdeasStore: ObservableObject {
     /// Turns an idea into a Notes project at the "Idée" stage: the recording becomes V1,
     /// and the tag, tempo, key and text go into the project's notes. The idea leaves the notebook.
     @discardableResult
-    func makeProject(_ id: String, in notes: NotesStore) -> String? {
-        guard let i = idea(id), let src = audioURL(i) else {
+    /// Moves the recording into the Bounces folder; returns its stored path and file name.
+    private func moveToBounces(_ i: Idea) -> (rel: String, fileName: String, bounceId: String)? {
+        guard let src = audioURL(i) else {
             message = L("Le fichier audio de cette idée est introuvable.")
             return nil
         }
@@ -169,6 +170,36 @@ final class IdeasStore: ObservableObject {
             message = L("Impossible de déplacer l’enregistrement vers le projet.")
             return nil
         }
+        return (rel, fileName, bounceId)
+    }
+
+    private func forget(_ id: String) {
+        ideas.removeAll { $0.id == id }
+        if openId == id { openId = nil }
+        scheduleSave()
+    }
+
+    /// Adds the idea as the next version of an existing project, then opens that project.
+    func addToProject(_ id: String, project pid: String, in notes: NotesStore) -> Bool {
+        guard let i = idea(id), let p = notes.project(pid), let m = moveToBounces(i) else { return false }
+        var facts: [String] = []
+        if !i.tag.isEmpty { facts.append(IdeaTags.label(i.tag)) }
+        if let bpm = i.bpm { facts.append("\(bpm) BPM") }
+        if !i.key.trimmingCharacters(in: .whitespaces).isEmpty { facts.append(i.key) }
+        if !i.text.isEmpty { facts.append(i.text) }
+        let bounce = Bounce(id: m.bounceId, label: p.nextLabel, file: m.fileName, duration: i.duration, peaks: i.peaks,
+                            createdAt: i.createdAt,
+                            comment: facts.isEmpty ? L("Idée enregistrée") : facts.joined(separator: " · "),
+                            stored: m.rel)
+        notes.update(pid) { $0.bounces.append(bounce) }
+        notes.open(pid)
+        forget(id)
+        return true
+    }
+
+    func makeProject(_ id: String, in notes: NotesStore) -> String? {
+        guard let i = idea(id), let m = moveToBounces(i) else { return nil }
+        let (rel, fileName, bounceId) = (m.rel, m.fileName, m.bounceId)
         var lines: [String] = []
         var facts: [String] = []
         if !i.tag.isEmpty { facts.append(IdeaTags.label(i.tag)) }
@@ -180,9 +211,7 @@ final class IdeasStore: ObservableObject {
         let bounce = Bounce(id: bounceId, label: "V1", file: fileName, duration: i.duration, peaks: i.peaks,
                             createdAt: i.createdAt, comment: L("Idée enregistrée"), stored: rel)
         let pid = notes.newProject(name: i.displayName, notes: lines.joined(separator: "\n"), bounce: bounce)
-        ideas.removeAll { $0.id == id }
-        if openId == id { openId = nil }
-        scheduleSave()
+        forget(id)
         return pid
     }
 }

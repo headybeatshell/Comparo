@@ -291,47 +291,6 @@
         }
       }
     },
-    "%lld projets importés." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld project imported."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld projects imported."
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld projet importé."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld projets importés."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld versions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -641,6 +600,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter à la fin"
+          }
+        }
+      }
+    },
+    "Ajouter à un projet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to a project"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter à un projet"
           }
         }
       }
@@ -1202,23 +1178,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caler sur les mesures"
-          }
-        }
-      }
-    },
-    "Ce fichier n’est pas une sauvegarde Notes." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This file is not a Notes backup."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce fichier n’est pas une sauvegarde Notes."
           }
         }
       }
@@ -2005,23 +1964,6 @@
         }
       }
     },
-    "Fichier illisible." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unreadable file."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fichier illisible."
-          }
-        }
-      }
-    },
     "Fichier vide" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2307,23 +2249,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importer un jam"
-          }
-        }
-      }
-    },
-    "Importer une sauvegarde du site" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import a backup from the website"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importer une sauvegarde du site"
           }
         }
       }
@@ -3771,22 +3696,6 @@
         }
       }
     },
-    "Sauvegarde du site" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Website backup"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sauvegarde du site"
-          }
-        }
-      }
-    },
     "Spotify (réglage « Normal ») : −14 LUFS. Les morceaux trop forts sont baissés, les plus calmes sont montés sans dépasser −1 dBTP." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4310,22 +4219,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voix"
-          }
-        }
-      }
-    },
-    "Vous avez utilisé Notes sur le site Studio Buddy ? Importez le fichier créé avec « Exporter mes projets » : vos projets et leurs notes arrivent dans l’app. Associez ensuite le fichier audio de chaque version." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Used Notes on the Studio Buddy website? Import the file created with “Export my projects”: your projects and their notes come into the app. Then link the audio file of each version."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous avez utilisé Notes sur le site Studio Buddy ? Importez le fichier créé avec « Exporter mes projets » : vos projets et leurs notes arrivent dans l’app. Associez ensuite le fichier audio de chaque version."
           }
         }
       }

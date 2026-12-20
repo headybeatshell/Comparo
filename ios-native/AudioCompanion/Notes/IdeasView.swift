@@ -227,11 +227,8 @@ struct RecordDisc: View {
                     Text("\(n)").font(.display(size * 0.42)).foregroundStyle(Color.acInk).monospacedDigit()
                 case .recording:
                     Circle().fill(Color.acInk)
-                    VStack(spacing: size * 0.06) {
-                        RoundedRectangle(cornerRadius: size * 0.03).fill(Color.acCoral)
-                            .frame(width: size * 0.2, height: size * 0.2)
-                        MonoLabel(text: "Stop", size: 12, tracking: 0.16).foregroundStyle(Color.acCardInk)
-                    }
+                    RoundedRectangle(cornerRadius: size * 0.03).fill(Color.acCoral)
+                        .frame(width: size * 0.2, height: size * 0.2)
                 }
             }
             .frame(width: size, height: size)
@@ -392,6 +389,24 @@ private struct IdeaDetail: View {
                 ActionPill(title: L("Créer un projet"), primary: true) {
                     player.stop()
                     if ideas.makeProject(idea.id, in: notes) != nil { app.notesSection = .projects }
+                }
+                if !notes.projects.isEmpty {
+                    Menu {
+                        ForEach(notes.projects.sorted { $0.updatedAt > $1.updatedAt }) { p in
+                            Button(p.name) {
+                                player.stop()
+                                if ideas.addToProject(idea.id, project: p.id, in: notes) { app.notesSection = .projects }
+                            }
+                        }
+                    } label: {
+                        MonoLabel(text: L("Ajouter à un projet"), size: 12, tracking: 0.14)
+                            .lineLimit(1)
+                            .foregroundStyle(Color.acInk)
+                            .padding(.horizontal, 16).padding(.vertical, 10)
+                            .overlay(Capsule().strokeBorder(Color.acLine, lineWidth: 1))
+                            .contentShape(Capsule())
+                    }
+                    .menuOrder(.fixed)
                 }
                 ActionPill(title: L("Partager le fichier")) {
                     if let url = ideas.shareURL(idea) { share = ShareFile(url: url) }

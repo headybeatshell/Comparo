@@ -2,7 +2,6 @@ import SwiftUI
 
 /// Small "?" button at the top right of every tool.
 struct HelpButton: View {
-    @EnvironmentObject private var notes: NotesStore
     @State private var showing = false
     var body: some View {
         Button { showing = true } label: {
@@ -16,15 +15,13 @@ struct HelpButton: View {
         }
         .buttonStyle(PressScale())
         .accessibilityLabel(L("Aide"))
-        .fullScreenCover(isPresented: $showing) { HelpView().environmentObject(notes) }
+        .fullScreenCover(isPresented: $showing) { HelpView() }
     }
 }
 
 /// Full-screen explanation on black.
 struct HelpView: View {
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var notes: NotesStore
-    @State private var importing = false
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -69,18 +66,6 @@ struct HelpView: View {
                         bullet(L("Le son est lu sans traitement quand les options sont sur « Studio » et « Aucune »."))
                         bullet(L("Tout reste sur l’appareil : rien n’est envoyé sur Internet. Vos projets sont dans Fichiers › Sur mon iPhone › Studio Buddy."))
                     }
-                    VStack(alignment: .leading, spacing: 12) {
-                        MonoLabel(text: L("Sauvegarde du site"), size: 12).foregroundStyle(Color.acMuted)
-                        Text(L("Vous avez utilisé Notes sur le site Studio Buddy ? Importez le fichier créé avec « Exporter mes projets » : vos projets et leurs notes arrivent dans l’app. Associez ensuite le fichier audio de chaque version."))
-                            .font(.text(17)).foregroundStyle(Color.acInk.opacity(0.85))
-                            .fixedSize(horizontal: false, vertical: true)
-                        ActionPill(title: L("Importer une sauvegarde du site")) { importing = true }
-                        if !notes.message.isEmpty {
-                            Text(notes.message).font(.text(15)).foregroundStyle(Color.acMint)
-                        }
-                    }
-                    .padding(.top, 24)
-                    .overlay(alignment: .top) { Rectangle().fill(Color.acLine).frame(height: 1) }
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 72).padding(.bottom, 48)
@@ -102,9 +87,6 @@ struct HelpView: View {
             .keyboardShortcut(.cancelAction)
         }
         .preferredColorScheme(.dark)
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { r in
-            if case .success(let url) = r { notes.importBackup(url) }
-        }
     }
 
     /// The Rec widget: its icon and how to put it on the Lock Screen.

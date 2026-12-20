@@ -190,20 +190,6 @@ final class NotesStore: ObservableObject {
 
     // MARK: - Backup from the website
 
-    func importBackup(_ url: URL) {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url) else { message = L("Fichier illisible."); return }
-        let list = (try? JSONDecoder().decode(NotesBackup.self, from: data).projects)
-            ?? (try? JSONDecoder().decode([Project].self, from: data)) ?? []
-        guard !list.isEmpty else { message = L("Ce fichier n’est pas une sauvegarde Notes."); return }
-        for p in list {
-            if let i = projects.firstIndex(where: { $0.id == p.id }) { projects[i] = p } else { projects.append(p) }
-        }
-        scheduleSave()
-        message = L("\(list.count) projets importés.")
-    }
-
     // MARK: - File work (off the main thread)
 
     nonisolated static func copyIn(_ url: URL, id: String, docs: URL) throws -> String {
