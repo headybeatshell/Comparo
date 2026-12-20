@@ -193,6 +193,7 @@ private struct ProjectDetail: View {
     let project: Project
     let compact: Bool
     @State private var adding = false
+    @State private var swipedId: String?
     @State private var confirmDelete = false
 
     var body: some View {
@@ -237,9 +238,17 @@ private struct ProjectDetail: View {
                         EmptyRow(text: L("Aucune version. Touchez « + » pour ajouter un bounce."))
                     }
                     ForEach(project.bounces.reversed()) { b in
-                        HStack(spacing: 14) {
-                            QuickPlay(bounce: b)
-                            Button { store.bounceId = b.id } label: { bounceRow(b) }.buttonStyle(.plain)
+                        SwipeToDelete(id: b.id, open: $swipedId) {
+                            if player.loadedId == b.id { player.stop() }
+                            withAnimation(.easeOut(duration: 0.25)) { store.deleteBounce(project.id, b.id) }
+                        } content: {
+                            HStack(spacing: 14) {
+                                QuickPlay(bounce: b)
+                                Button {
+                                    if swipedId != nil { withAnimation { swipedId = nil } } else { store.bounceId = b.id }
+                                } label: { bounceRow(b) }.buttonStyle(.plain)
+                            }
+                            .background(Color.black)
                         }
                         .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
                     }
@@ -634,5 +643,56 @@ private struct Waveform: View {
                 }
             }
         }
+    }
+}
+
+/// Row that slides left to reveal a red "Supprimer" block; one row open at a time.
+private struct SwipeToDelete<Content: View>: View {
+    let id: String
+    @Binding var open: String?
+    let onDelete: () -> Void
+    @ViewBuilder let content: () -> Content
+    @State private var drag: CGFloat = 0
+    private let reveal: CGFloat = 110
+
+    private var offset: CGFloat {
+        let base: CGFloat = open == id ? -reveal : 0
+        return min(0, max(-reveal * 1.4, base + drag))
+    }
+
+    var body: some View {
+        content()
+            .offset(x: offset)
+            .gesture(
+                DragGesture(minimumDistance: 18)
+                    .onChanged { v in
+                        guard abs(v.translation.width) > abs(v.translation.height) else { return }
+                        if open != nil && open != id { withAnimation { open = nil } }
+                        drag = v.translation.width
+                    }
+                    .onEnded { v in
+                        let end = (open == id ? -reveal : 0) + v.translation.width
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                            open = end < -reveal / 2 ? id : (open == id ? nil : open)
+                            drag = 0
+                        }
+                    }
+            )
+            // The red block sits behind the row, as tall as it, and shows as the row slides left
+            .background(alignment: .trailing) {
+                Button(action: onDelete) {
+                    Text(L("Supprimer"))
+                        .font(.text(16)).foregroundStyle(.white)
+                        .frame(width: max(reveal, -offset))
+                        .frame(maxHeight: .infinity)
+                        .background(Color.acCoral)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .opacity(offset < 0 ? 1 : 0)
+                .accessibilityHidden(true)
+            }
+        .clipped()
+        .accessibilityAction(named: Text(L("Supprimer"))) { onDelete() }
     }
 }
