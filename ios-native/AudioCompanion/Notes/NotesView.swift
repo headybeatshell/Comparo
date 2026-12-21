@@ -42,7 +42,11 @@ struct NotesView: View {
                                 }
                                 .disabled(recorder.isActive)
                                 Spacer(minLength: 0)
-                                if app.notesSection == .ideas { RecordSettingsButton() }
+                                // Always laid out (hidden outside Rec) so the pills never move
+                                RecordSettingsButton()
+                                    .opacity(app.notesSection == .ideas ? 1 : 0)
+                                    .allowsHitTesting(app.notesSection == .ideas)
+                                    .accessibilityHidden(app.notesSection != .ideas)
                             }
                             switch app.notesSection {
                             case .ideas: IdeasPanel()
