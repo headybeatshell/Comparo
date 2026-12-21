@@ -92,13 +92,15 @@ struct ComparoView: View {
             // Play stays centred; the warning sits on its left, the loop icon on its right
             HStack(spacing: 0) {
                 Color.clear.frame(maxWidth: .infinity)
-                    .overlay { if !model.warning.isEmpty { WarnBadge(message: model.warning) } }
+                    .overlay { if model.anyLoaded && !model.warning.isEmpty { WarnBadge(message: model.warning) } }
                 PlayDisc(playing: model.playing, enabled: model.anyLoaded, size: compact ? 152 : 200) {
                     model.togglePlay()
                 }
                 .keyboardShortcut(.space, modifiers: [])
                 Color.clear.frame(maxWidth: .infinity)
                     .overlay {
+                        // Only once a file is in A or B
+                        if model.anyLoaded {
                         Button { model.loop.toggle() } label: {
                             Image(systemName: "repeat")
                                 .font(.system(size: 20, weight: .medium))
@@ -109,7 +111,10 @@ struct ComparoView: View {
                         .buttonStyle(PressScale())
                         .accessibilityLabel(L("Boucle"))
                         .accessibilityAddTraits(model.loop ? .isSelected : [])
+                        .transition(.opacity)
+                        }
                     }
+                    .animation(.easeOut(duration: 0.2), value: model.anyLoaded)
             }
 
             MonoLabel(text: "\(Format.time(model.scrubbing ? scrubValue : model.position)) / \(Format.time(model.duration))")

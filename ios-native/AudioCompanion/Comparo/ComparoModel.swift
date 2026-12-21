@@ -248,6 +248,7 @@ final class ComparoModel: ObservableObject {
     }
 
     private func updateWarning() {
+        guard anyLoaded else { warning = ""; return }   // no file: nothing to warn about
         var msgs: [String] = []
         let a = slot(.A).audio, b = slot(.B).audio
         if let a, let b, a.sampleRate != b.sampleRate {
