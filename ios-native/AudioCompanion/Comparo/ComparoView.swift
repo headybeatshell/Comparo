@@ -89,29 +89,27 @@ struct ComparoView: View {
             }
             .frame(maxWidth: compact ? .infinity : nil)
 
-            // Play stays centred; the warning sits on its left, the loop button on its right
+            // Play stays centred; the warning sits on its left, the loop icon on its right
             HStack(spacing: 0) {
-                Group {
-                    if !model.warning.isEmpty { WarnBadge(message: model.warning) }
-                }
-                .frame(maxWidth: .infinity)
+                Color.clear.frame(maxWidth: .infinity)
+                    .overlay { if !model.warning.isEmpty { WarnBadge(message: model.warning) } }
                 PlayDisc(playing: model.playing, enabled: model.anyLoaded, size: compact ? 152 : 200) {
                     model.togglePlay()
                 }
                 .keyboardShortcut(.space, modifiers: [])
-                Button { model.loop.toggle() } label: {
-                    Image(systemName: "repeat")
-                        .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(model.loop ? Color.acMintInk : Color.acMuted)
-                        .frame(width: 44, height: 44)
-                        .background(model.loop ? Color.acMint : Color.clear, in: Circle())
-                        .overlay(Circle().strokeBorder(model.loop ? Color.acMint : Color.acLine, lineWidth: 1.5))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(PressScale())
-                .frame(maxWidth: .infinity)
-                .accessibilityLabel(L("Boucle"))
-                .accessibilityAddTraits(model.loop ? .isSelected : [])
+                Color.clear.frame(maxWidth: .infinity)
+                    .overlay {
+                        Button { model.loop.toggle() } label: {
+                            Image(systemName: "repeat")
+                                .font(.system(size: 20, weight: .medium))
+                                .foregroundStyle(model.loop ? Color.white : Color.acMuted)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressScale())
+                        .accessibilityLabel(L("Boucle"))
+                        .accessibilityAddTraits(model.loop ? .isSelected : [])
+                    }
             }
 
             MonoLabel(text: "\(Format.time(model.scrubbing ? scrubValue : model.position)) / \(Format.time(model.duration))")
