@@ -9,7 +9,13 @@ struct NotesView: View {
     @EnvironmentObject private var player: NotesPlayer
     @EnvironmentObject private var app: AppState
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var backDrag: CGFloat = 0
     private var compact: Bool { sizeClass == .compact }
+
+    /// One step back: version → project → project list.
+    private func goBack() {
+        if store.currentBounce != nil { store.bounceId = nil } else { store.open(nil) }
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -46,6 +52,18 @@ struct NotesView: View {
             .onChange(of: store.bounceId) { _, _ in proxy.scrollTo("top", anchor: .top) }
             .onChange(of: app.notesSection) { _, _ in player.pause() }
         }
+        // Swipe from the left edge, as in Apple's apps: back to the project, or to the projects
+        .offset(x: backDrag)
+        .modifier(EdgeBack(enabled: store.current != nil,
+            changed: { dx in backDrag = max(0, dx) * 0.6 },
+            ended: { dx, vx in
+                let back = dx > 90 || vx > 600
+                if back {
+                    withAnimation(.easeOut(duration: 0.18)) { backDrag = 0; goBack() }
+                } else {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { backDrag = 0 }
+                }
+            }))
         .onAppear(perform: quickRecord)
         .onChange(of: app.quickRecord) { _, on in if on { quickRecord() } }
         .scrollIndicators(.hidden)
@@ -757,6 +775,48 @@ private struct HorizontalPan: UIGestureRecognizerRepresentable {
             guard let pan = g as? UIPanGestureRecognizer else { return false }
             let v = pan.velocity(in: pan.view)
             return abs(v.x) > abs(v.y) * 1.2
+        }
+    }
+}
+
+/// Pan from the screen's left edge (iOS 18+: the system edge gesture); earlier iOS: a drag that starts near the edge.
+private struct EdgeBack: ViewModifier {
+    let enabled: Bool
+    let changed: (CGFloat) -> Void
+    let ended: (CGFloat, CGFloat) -> Void
+
+    func body(content: Content) -> some View {
+        if !enabled {
+            content
+        } else if #available(iOS 18.0, *) {
+            content.gesture(LeftEdgePan(changed: changed, ended: ended))
+        } else {
+            content.simultaneousGesture(
+                DragGesture(minimumDistance: 12)
+                    .onChanged { v in if v.startLocation.x < 24 { changed(v.translation.width) } }
+                    .onEnded { v in ended(v.startLocation.x < 24 ? v.translation.width : 0, 0) })
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct LeftEdgePan: UIGestureRecognizerRepresentable {
+    let changed: (CGFloat) -> Void
+    let ended: (CGFloat, CGFloat) -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> UIScreenEdgePanGestureRecognizer {
+        let g = UIScreenEdgePanGestureRecognizer()
+        g.edges = .left
+        return g
+    }
+
+    func handleUIGestureRecognizerAction(_ g: UIScreenEdgePanGestureRecognizer, context: Context) {
+        let dx = g.translation(in: g.view).x
+        switch g.state {
+        case .began, .changed: changed(dx)
+        case .ended: ended(dx, g.velocity(in: g.view).x)
+        case .cancelled, .failed: ended(0, 0)
+        default: break
         }
     }
 }

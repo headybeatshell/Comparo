@@ -1097,6 +1097,23 @@
         }
       }
     },
+    "Balayer depuis le bord gauche" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe from the left edge"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayer depuis le bord gauche"
+          }
+        }
+      }
+    },
     "Basses gonflées par l’habitacle, bas-médiums qui traînent, aigus ternes, réflexions très courtes." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1467,6 +1484,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crête au-dessus de −1 dBTP : risque de saturation après encodage"
+          }
+        }
+      }
+    },
+    "Dans Notes : revient d’une version au projet, puis du projet à la liste." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Notes: goes back from a version to its project, then from the project to the list."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Notes : revient d’une version au projet, puis du projet à la liste."
           }
         }
       }
