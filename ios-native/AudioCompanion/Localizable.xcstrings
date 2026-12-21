@@ -1811,6 +1811,23 @@
         }
       }
     },
+    "En haut de l’écran : passe d’un outil à l’autre. Le nom suivant dépasse à droite ; touchez-le pour y aller." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At the top of the screen: moves from one tool to another. The next name peeks out on the right; tap it to go there."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En haut de l’écran : passe d’un outil à l’autre. Le nom suivant dépasse à droite ; touchez-le pour y aller."
+          }
+        }
+      }
+    },
     "Enceinte Bluetooth" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2181,6 +2198,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gestes"
+          }
+        }
+      }
+    },
+    "Glisser le titre" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe the title"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glisser le titre"
           }
         }
       }

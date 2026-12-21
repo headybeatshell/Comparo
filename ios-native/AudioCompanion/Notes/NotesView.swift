@@ -756,7 +756,7 @@ struct SwipeToDelete<Content: View>: View {
 
 /// Sideways drag that coexists with the vertical ScrollView and cancels the row's tap.
 /// iOS 18+: a UIKit pan that only starts when the finger moves more sideways than up/down.
-private struct SidewaysPan: ViewModifier {
+struct SidewaysPan: ViewModifier {
     let enabled: Bool
     let changed: (CGFloat) -> Void
     let ended: (CGFloat, CGFloat) -> Void
@@ -780,7 +780,7 @@ private struct SidewaysPan: ViewModifier {
 }
 
 @available(iOS 18.0, *)
-private struct HorizontalPan: UIGestureRecognizerRepresentable {
+struct HorizontalPan: UIGestureRecognizerRepresentable {
     let changed: (CGFloat) -> Void
     let ended: (CGFloat, CGFloat) -> Void
 

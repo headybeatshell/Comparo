@@ -30,36 +30,73 @@ final class AppState: ObservableObject {
     }
 }
 
-/// Logo + tool name, then the pills to switch tools. At the top of every tool, scrolls with it.
+/// Logo + tool name at the top of every tool. The three tools sit side by side on a strip:
+/// swipe it sideways (or tap the next name, peeking at the edge) to change tool.
 struct AppHeader: View {
     @EnvironmentObject private var app: AppState
+    @State private var drag: CGFloat = 0
+    @State private var width: CGFloat = 390
+    private let itemW: CGFloat = 170
+    private let tools = Tool.allCases
+
+    private var index: Int { tools.firstIndex(of: app.tool) ?? 0 }
 
     var body: some View {
-        VStack(spacing: 20) {
-            HStack(spacing: 12) {
-                Group {
-                    switch app.tool {
-                    case .comparo: ComparoLogo()
-                    case .notes: NotesLogo()
-                    case .chop: ChopLogo()
-                    }
-                }
-                Text(app.tool.title.uppercased()).font(.display(20, .medium))
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-            .frame(maxWidth: .infinity)
-            .overlay(alignment: .trailing) { HelpButton().offset(x: 8) }
-
-            HStack(spacing: 8) {
-                ForEach(Tool.allCases) { t in
-                    PillButton(title: t.title, selected: app.tool == t, height: 36) {
-                        withAnimation(.easeOut(duration: 0.15)) { app.tool = t }
-                    }
-                }
+        HStack(spacing: 0) {
+            ForEach(Array(tools.enumerated()), id: \.element) { k, t in
+                item(t)
+                    .frame(width: itemW, height: 48)
+                    .opacity(k == index ? 1 : 0.55)
+                    .contentShape(Rectangle())
+                    .onTapGesture { if k != index { go(to: k) } }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(k == index ? [.isHeader, .isSelected] : .isButton)
+                    .accessibilityAction { if k != index { go(to: k) } }
             }
         }
+        .offset(x: width / 2 - itemW / 2 - CGFloat(index) * itemW + drag)
+        .frame(width: width, height: 48, alignment: .leading)
+        // The neighbours fade out at the edges, and before the "?" button
+        .mask(LinearGradient(stops: [
+            .init(color: .clear, location: 0),
+            .init(color: .black, location: 0.08),
+            .init(color: .black, location: 0.80),
+            .init(color: .clear, location: 0.91),
+        ], startPoint: .leading, endPoint: .trailing))
         .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .modifier(SidewaysPan(enabled: true,
+            changed: { dx in
+                var t = Transaction(); t.disablesAnimations = true
+                let atEnd = (dx > 0 && index == 0) || (dx < 0 && index == tools.count - 1)
+                withTransaction(t) { drag = atEnd ? dx * 0.25 : dx }
+            },
+            ended: { dx, vx in
+                if (dx < -50 || vx < -400) && index < tools.count - 1 { go(to: index + 1) }
+                else if (dx > 50 || vx > 400) && index > 0 { go(to: index - 1) }
+                else { withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { drag = 0 } }
+            }))
+        .overlay(alignment: .trailing) { HelpButton().offset(x: 8) }
+        .sensoryFeedback(.selection, trigger: app.tool)
+    }
+
+    private func item(_ t: Tool) -> some View {
+        HStack(spacing: 12) {
+            switch t {
+            case .comparo: ComparoLogo()
+            case .notes: NotesLogo()
+            case .chop: ChopLogo()
+            }
+            Text(t.title.uppercased()).font(.display(20, .medium)).lineLimit(1).fixedSize()
+        }
+    }
+
+    /// Slides the strip to the tool, then opens it.
+    private func go(to k: Int) {
+        withAnimation(.easeOut(duration: 0.22)) { drag = CGFloat(index - k) * itemW } completion: {
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) { drag = 0; app.tool = tools[k] }
+        }
     }
 }
 
