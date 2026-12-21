@@ -10,6 +10,7 @@ struct NotesView: View {
     @EnvironmentObject private var app: AppState
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var backDrag: CGFloat = 0
+    @State private var pageWidth: CGFloat = 400
     private var compact: Bool { sizeClass == .compact }
 
     /// One step back: version → project → project list.
@@ -22,10 +23,11 @@ struct NotesView: View {
             ScrollView {
                 VStack(spacing: 44) {
                     AppHeader().id("top")
+                    // Only the page moves with the back swipe; the header stays put
                     if let p = store.current, let b = store.currentBounce {
-                        VersionScreen(project: p, bounce: b)
+                        VersionScreen(project: p, bounce: b).offset(x: backDrag)
                     } else if let p = store.current {
-                        ProjectDetail(project: p, compact: compact)
+                        ProjectDetail(project: p, compact: compact).offset(x: backDrag)
                     } else {
                         VStack(alignment: .leading, spacing: 28) {
                             HStack(spacing: 8) {
@@ -52,14 +54,21 @@ struct NotesView: View {
             .onChange(of: store.bounceId) { _, _ in proxy.scrollTo("top", anchor: .top) }
             .onChange(of: app.notesSection) { _, _ in player.pause() }
         }
-        // Swipe from the left edge, as in Apple's apps: back to the project, or to the projects
-        .offset(x: backDrag)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
+        // Swipe from the left edge, as in Apple's apps: the page follows the finger, then slides out
+        // and the previous screen takes its place without any other animation.
         .modifier(EdgeBack(enabled: store.current != nil,
-            changed: { dx in backDrag = max(0, dx) * 0.6 },
+            changed: { dx in
+                var t = Transaction(); t.disablesAnimations = true
+                withTransaction(t) { backDrag = max(0, dx) }
+            },
             ended: { dx, vx in
-                let back = dx > 90 || vx > 600
+                let back = (dx > pageWidth * 0.3 || vx > 600) && vx > -200
                 if back {
-                    withAnimation(.easeOut(duration: 0.18)) { backDrag = 0; goBack() }
+                    withAnimation(.easeOut(duration: 0.16)) { backDrag = pageWidth } completion: {
+                        var t = Transaction(); t.disablesAnimations = true
+                        withTransaction(t) { goBack(); backDrag = 0 }
+                    }
                 } else {
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { backDrag = 0 }
                 }
