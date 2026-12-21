@@ -8,7 +8,7 @@ struct ChopView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 40) {
+            VStack(spacing: 44) {   // same as Notes: the second row of pills sits at the same height
                 AppHeader()
                 if let s = model.current {
                     VStack(alignment: .leading, spacing: 32) {
