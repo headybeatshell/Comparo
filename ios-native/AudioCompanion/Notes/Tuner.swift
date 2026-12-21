@@ -122,6 +122,7 @@ final class PitchAnalyzer: @unchecked Sendable {
     private let minTau: Int
     private let maxTau: Int
     private var buffer: [Float] = []
+    private var fresh = 0
     private var diff: [Float]
     private var scratch: [Float]
 
@@ -129,7 +130,7 @@ final class PitchAnalyzer: @unchecked Sendable {
         self.sampleRate = sampleRate
         minTau = max(2, Int(sampleRate / 1500))     // highest note: ~1500 Hz
         maxTau = Int(sampleRate / 27)               // lowest: ~27 Hz (low A of a 5-string bass)
-        window = maxTau * 2
+        window = maxTau * 3                         // long enough for steady low notes
         diff = [Float](repeating: 0, count: maxTau + 1)
         scratch = [Float](repeating: 0, count: maxTau * 2)
     }
@@ -140,20 +141,30 @@ final class PitchAnalyzer: @unchecked Sendable {
         return { buffer, _ in
             guard let ch = buffer.floatChannelData?[0] else { return }
             let samples = Array(UnsafeBufferPointer(start: ch, count: Int(buffer.frameLength)))
-            queue.async { deliver(analyzer.push(samples)) }
+            queue.async {
+                let f = analyzer.push(samples)
+                if f != PitchAnalyzer.skip { deliver(f) }
+            }
         }
     }
+
+    /// Returned when no analysis ran this time (the screen keeps what it shows).
+    static let skip: Double? = -1
 
     /// Adds samples; returns a frequency when the window holds a clear pitch.
     func push(_ samples: [Float]) -> Double? {
         buffer.append(contentsOf: samples)
         if buffer.count > window { buffer.removeFirst(buffer.count - window) }
-        guard buffer.count == window else { return nil }
+        fresh += samples.count
+        // About 20 analyses per second is plenty, and spares the battery
+        guard buffer.count == window, Double(fresh) >= sampleRate / 20 else { return Self.skip }
+        fresh = 0
 
         // Too quiet: nothing to tune
         var rms: Float = 0
         vDSP_rmsqv(buffer, 1, &rms, vDSP_Length(window))
-        guard rms > 0.008 else { return nil }
+        // The microphone in measurement mode has no automatic gain: real notes can sit near −50 dBFS
+        guard rms > 0.0012 else { return nil }
 
         let w = window - maxTau
         return buffer.withUnsafeBufferPointer { x -> Double? in
@@ -185,6 +196,12 @@ final class PitchAnalyzer: @unchecked Sendable {
                     break
                 }
                 tau += 1
+            }
+            // No dip under the threshold (noisy room, soft note): take the deepest one if it is clear enough
+            if found < 0 {
+                var best = minTau
+                for k in minTau..<maxTau where cmnd[k] < cmnd[best] { best = k }
+                if cmnd[best] < 0.35 { found = best }
             }
             guard found > 0 else { return nil }
             // Parabolic interpolation for sub-sample precision
