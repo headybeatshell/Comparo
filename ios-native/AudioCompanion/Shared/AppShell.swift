@@ -36,7 +36,7 @@ struct AppHeader: View {
     @EnvironmentObject private var app: AppState
     @State private var drag: CGFloat = 0
     @State private var width: CGFloat = 390
-    private let itemW: CGFloat = 170
+    private let itemW: CGFloat = 160
     private let tools = Tool.allCases
 
     private var index: Int { tools.firstIndex(of: app.tool) ?? 0 }
@@ -51,9 +51,9 @@ struct AppHeader: View {
             // The neighbours fade out at the edges, and before the "?" button
             .mask(LinearGradient(stops: [
                 .init(color: .clear, location: 0),
-                .init(color: .black, location: 0.12),
-                .init(color: .black, location: 0.80),
-                .init(color: .clear, location: 0.91),
+                .init(color: .black, location: 0.10),
+                .init(color: .black, location: 0.82),
+                .init(color: .clear, location: 0.93),
             ], startPoint: .leading, endPoint: .trailing))
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .modifier(SidewaysPan(enabled: true,

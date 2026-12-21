@@ -89,10 +89,30 @@ struct ComparoView: View {
             }
             .frame(maxWidth: compact ? .infinity : nil)
 
-            PlayDisc(playing: model.playing, enabled: model.anyLoaded, size: compact ? 152 : 200) {
-                model.togglePlay()
+            // Play stays centred; the warning sits on its left, the loop button on its right
+            HStack(spacing: 0) {
+                Group {
+                    if !model.warning.isEmpty { WarnBadge(message: model.warning) }
+                }
+                .frame(maxWidth: .infinity)
+                PlayDisc(playing: model.playing, enabled: model.anyLoaded, size: compact ? 152 : 200) {
+                    model.togglePlay()
+                }
+                .keyboardShortcut(.space, modifiers: [])
+                Button { model.loop.toggle() } label: {
+                    Image(systemName: "repeat")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(model.loop ? Color.acMintInk : Color.acMuted)
+                        .frame(width: 44, height: 44)
+                        .background(model.loop ? Color.acMint : Color.clear, in: Circle())
+                        .overlay(Circle().strokeBorder(model.loop ? Color.acMint : Color.acLine, lineWidth: 1.5))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(PressScale())
+                .frame(maxWidth: .infinity)
+                .accessibilityLabel(L("Boucle"))
+                .accessibilityAddTraits(model.loop ? .isSelected : [])
             }
-            .keyboardShortcut(.space, modifiers: [])
 
             MonoLabel(text: "\(Format.time(model.scrubbing ? scrubValue : model.position)) / \(Format.time(model.duration))")
                 .foregroundStyle(Color.acMuted)
@@ -110,14 +130,6 @@ struct ComparoView: View {
             .disabled(!model.anyLoaded)
             .accessibilityLabel(L("Position"))
 
-            HStack(alignment: .center, spacing: 8) {
-                Spacer(minLength: 0)
-                if !model.warning.isEmpty { WarnBadge(message: model.warning) }
-                Toggle(isOn: $model.loop) { MonoLabel(text: L("Boucle")).foregroundStyle(Color.acMuted) }
-                    .toggleStyle(.button)
-                    .tint(Color.acMint)
-                    .fixedSize()
-            }
         }
     }
 
