@@ -1811,19 +1811,19 @@
         }
       }
     },
-    "En haut de l’écran : passe d’un outil à l’autre. Le nom suivant dépasse à droite ; touchez-le pour y aller." : {
+    "En haut de l’écran : passe d’un outil à l’autre. Notes dépasse à gauche de Comparo, Chop à droite ; touchez un nom pour y aller." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "At the top of the screen: moves from one tool to another. The next name peeks out on the right; tap it to go there."
+            "value" : "At the top of the screen: moves from one tool to another. Notes peeks out to the left of Comparo, Chop to the right; tap a name to go there."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En haut de l’écran : passe d’un outil à l’autre. Le nom suivant dépasse à droite ; touchez-le pour y aller."
+            "value" : "En haut de l’écran : passe d’un outil à l’autre. Notes dépasse à gauche de Comparo, Chop à droite ; touchez un nom pour y aller."
           }
         }
       }

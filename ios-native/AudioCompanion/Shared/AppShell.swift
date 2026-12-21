@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Tool: String, CaseIterable, Identifiable {
-    case comparo, notes, chop
+    case notes, comparo, chop      // order of the strip at the top; the app opens on Comparo, in the middle
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -42,6 +42,36 @@ struct AppHeader: View {
     private var index: Int { tools.firstIndex(of: app.tool) ?? 0 }
 
     var body: some View {
+        // The strip sits in an overlay so it never widens the page
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+            .overlay(alignment: .leading) { strip }
+            .clipped()
+            // The neighbours fade out at the edges, and before the "?" button
+            .mask(LinearGradient(stops: [
+                .init(color: .clear, location: 0),
+                .init(color: .black, location: 0.12),
+                .init(color: .black, location: 0.80),
+                .init(color: .clear, location: 0.91),
+            ], startPoint: .leading, endPoint: .trailing))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .modifier(SidewaysPan(enabled: true,
+                changed: { dx in
+                    var t = Transaction(); t.disablesAnimations = true
+                    let atEnd = (dx > 0 && index == 0) || (dx < 0 && index == tools.count - 1)
+                    withTransaction(t) { drag = atEnd ? dx * 0.25 : dx }
+                },
+                ended: { dx, vx in
+                    if (dx < -50 || vx < -400) && index < tools.count - 1 { go(to: index + 1) }
+                    else if (dx > 50 || vx > 400) && index > 0 { go(to: index - 1) }
+                    else { withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { drag = 0 } }
+                }))
+            .overlay(alignment: .trailing) { HelpButton().offset(x: 8) }
+            .sensoryFeedback(.selection, trigger: app.tool)
+    }
+
+    private var strip: some View {
         HStack(spacing: 0) {
             ForEach(Array(tools.enumerated()), id: \.element) { k, t in
                 item(t)
@@ -54,30 +84,8 @@ struct AppHeader: View {
                     .accessibilityAction { if k != index { go(to: k) } }
             }
         }
+        .fixedSize()
         .offset(x: width / 2 - itemW / 2 - CGFloat(index) * itemW + drag)
-        .frame(width: width, height: 48, alignment: .leading)
-        // The neighbours fade out at the edges, and before the "?" button
-        .mask(LinearGradient(stops: [
-            .init(color: .clear, location: 0),
-            .init(color: .black, location: 0.08),
-            .init(color: .black, location: 0.80),
-            .init(color: .clear, location: 0.91),
-        ], startPoint: .leading, endPoint: .trailing))
-        .frame(maxWidth: .infinity)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .modifier(SidewaysPan(enabled: true,
-            changed: { dx in
-                var t = Transaction(); t.disablesAnimations = true
-                let atEnd = (dx > 0 && index == 0) || (dx < 0 && index == tools.count - 1)
-                withTransaction(t) { drag = atEnd ? dx * 0.25 : dx }
-            },
-            ended: { dx, vx in
-                if (dx < -50 || vx < -400) && index < tools.count - 1 { go(to: index + 1) }
-                else if (dx > 50 || vx > 400) && index > 0 { go(to: index - 1) }
-                else { withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { drag = 0 } }
-            }))
-        .overlay(alignment: .trailing) { HelpButton().offset(x: 8) }
-        .sensoryFeedback(.selection, trigger: app.tool)
     }
 
     private func item(_ t: Tool) -> some View {

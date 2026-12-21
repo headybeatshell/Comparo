@@ -126,7 +126,7 @@ struct HelpView: View {
             gesture("hand.point.left", L("Glisser vers la gauche"),
                     L("Sur une version, une idée ou un bloc de Chop : fait apparaître « Supprimer ». Sur une piste de Comparo : « Retirer »."))
             gesture("arrow.left.and.right", L("Glisser le titre"),
-                    L("En haut de l’écran : passe d’un outil à l’autre. Le nom suivant dépasse à droite ; touchez-le pour y aller."))
+                    L("En haut de l’écran : passe d’un outil à l’autre. Notes dépasse à gauche de Comparo, Chop à droite ; touchez un nom pour y aller."))
             gesture("hand.point.right", L("Balayer depuis le bord gauche"),
                     L("Dans Notes : revient d’une version au projet, puis du projet à la liste."))
             gesture("hand.tap", L("Appui long"),
