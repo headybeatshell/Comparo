@@ -63,6 +63,8 @@ struct RecordedTake: Equatable {
     let url: URL
     let duration: Double
     let bpm: Int?
+    /// Raise the take's level once recorded (peak normalisation, pure gain).
+    var normalize = false
 }
 
 enum IdeaTags {

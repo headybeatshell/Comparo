@@ -77,8 +77,10 @@ final class IdeasStore: ObservableObject {
     func add(_ take: RecordedTake) async {
         let rel = "\(Self.folder)/\(take.url.lastPathComponent)"
         let url = take.url
+        let normalize = take.normalize
         let peaks = await Task.detached(priority: .userInitiated) {
-            (try? NotesStore.analyze(url))?.1 ?? []
+            if normalize { TakeNormalizer.run(url) }
+            return (try? NotesStore.analyze(url))?.1 ?? []
         }.value
         let now = NotesClock.now
         let idea = Idea(id: take.id, name: NotesClock.ideaName(now), stored: rel,

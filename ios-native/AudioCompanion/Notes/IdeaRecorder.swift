@@ -26,6 +26,11 @@ final class IdeaRecorder: ObservableObject {
     @Published var countIn: Bool {
         didSet { UserDefaults.standard.set(countIn, forKey: Keys.countIn) }
     }
+    /// The "measurement" mode gives a low raw level (no automatic gain): once the take is
+    /// finished, its peak is brought up to −1 dBFS with a plain gain (no compression).
+    @Published var normalize: Bool {
+        didSet { UserDefaults.standard.set(normalize, forKey: Keys.normalize) }
+    }
     @Published var bpm: Int {
         didSet {
             // (Setting the value again inside didSet does not call didSet a second time.)
@@ -45,6 +50,7 @@ final class IdeaRecorder: ObservableObject {
 
     private enum Keys {
         static let click = "ideas.click", countIn = "ideas.countIn", bpm = "ideas.bpm"
+        static let normalize = "ideas.normalize"
     }
 
     private var core: RecorderCore?
@@ -58,6 +64,7 @@ final class IdeaRecorder: ObservableObject {
         let d = UserDefaults.standard
         clickOn = d.object(forKey: Keys.click) as? Bool ?? false
         countIn = d.object(forKey: Keys.countIn) as? Bool ?? false
+        normalize = d.object(forKey: Keys.normalize) as? Bool ?? true
         let saved = d.integer(forKey: Keys.bpm)
         bpm = Self.bpmRange.contains(saved) ? saved : 100
         refreshRoute()
@@ -182,7 +189,7 @@ final class IdeaRecorder: ObservableObject {
             try? FileManager.default.removeItem(at: take.url)
             return
         }
-        onFinish?(RecordedTake(id: take.id, url: take.url, duration: duration, bpm: take.bpm))
+        onFinish?(RecordedTake(id: take.id, url: take.url, duration: duration, bpm: take.bpm, normalize: normalize))
     }
 
     private func tick() {

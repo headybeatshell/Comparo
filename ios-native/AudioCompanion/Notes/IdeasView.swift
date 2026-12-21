@@ -214,6 +214,9 @@ private struct RecordSettingsSheet: View {
                 if recorder.clickOn || recorder.countIn {
                     TempoRow().disabled(recorder.isActive)
                 }
+                OptionRow(label: L("Remonter le niveau"), selected: recorder.normalize, action: { recorder.normalize.toggle() }) {
+                    OnOff(on: recorder.normalize)
+                }
                 if recorder.clickOn {
                     Text(L("Sans casque, le clic s’entendra dans l’enregistrement. Un casque filaire de préférence : en Bluetooth, le clic arrive en retard."))
                         .font(.text(14)).foregroundStyle(Color.acMuted)
