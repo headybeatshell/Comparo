@@ -15,8 +15,11 @@ struct ComparoView: View {
         ScrollView {
             VStack(spacing: 44) {
                 AppHeader()
-                slots
-                transport
+                // Tighter here, so the playhead fits on the first screen of an iPhone
+                VStack(spacing: 28) {
+                    slots
+                    transport
+                }
                 simulator
                 normalization
             }
@@ -62,7 +65,7 @@ struct ComparoView: View {
     }
 
     private var transport: some View {
-        VStack(spacing: 22) {
+        VStack(spacing: 16) {
             HStack(spacing: 14) {
                 ForEach(Side.allCases) { side in
                     let on = model.active == side
@@ -86,7 +89,7 @@ struct ComparoView: View {
             }
             .frame(maxWidth: compact ? .infinity : nil)
 
-            PlayDisc(playing: model.playing, enabled: model.anyLoaded, size: compact ? 168 : 200) {
+            PlayDisc(playing: model.playing, enabled: model.anyLoaded, size: compact ? 152 : 200) {
                 model.togglePlay()
             }
             .keyboardShortcut(.space, modifiers: [])
