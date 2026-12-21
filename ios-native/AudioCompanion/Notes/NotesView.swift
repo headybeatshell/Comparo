@@ -86,6 +86,7 @@ struct NotesView: View {
         guard app.quickRecord else { return }
         app.quickRecord = false
         store.open(nil)
+        ideas.openId = nil
         app.notesSection = .ideas
         guard !recorder.isActive else { return }
         player.pause()
@@ -329,22 +330,32 @@ private struct ProjectDetail: View {
 /// Green to play, coral while playing, with a ring that fills as it plays.
 private struct QuickPlay: View {
     @EnvironmentObject private var store: NotesStore
-    @EnvironmentObject private var player: NotesPlayer
     let bounce: Bounce
+    var body: some View {
+        QuickPlayButton(id: bounce.id, url: store.audioURL(bounce), duration: bounce.duration, name: bounce.label)
+    }
+}
 
-    private var mine: Bool { player.loadedId == bounce.id }
+/// Small green play disc (coral while playing) with a progress ring: plays a version or an idea in place.
+struct QuickPlayButton: View {
+    @EnvironmentObject private var player: NotesPlayer
+    let id: String
+    let url: URL?
+    let duration: Double
+    let name: String
+
+    private var mine: Bool { player.loadedId == id }
     private var playing: Bool { mine && player.playing }
-    private var url: URL? { store.audioURL(bounce) }
 
     var body: some View {
         Button {
-            player.load(bounce.id, url: url)
+            player.load(id, url: url)
             player.toggle()
         } label: {
             ZStack {
                 Circle().fill(playing ? Color.acCoral : Color.acGreen)
-                if mine && bounce.duration > 0 {
-                    Circle().trim(from: 0, to: min(1, player.position / bounce.duration))
+                if mine && duration > 0 {
+                    Circle().trim(from: 0, to: min(1, player.position / duration))
                         .stroke(Color.white.opacity(0.85), style: StrokeStyle(lineWidth: 2, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                         .padding(2)
@@ -360,7 +371,7 @@ private struct QuickPlay: View {
         .buttonStyle(PressScale())
         .disabled(url == nil)
         .opacity(url == nil ? 0.3 : 1)
-        .accessibilityLabel(playing ? L("Pause") : L("Écouter \(bounce.label)"))
+        .accessibilityLabel(playing ? L("Pause") : L("Écouter \(name)"))
     }
 }
 

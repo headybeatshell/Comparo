@@ -7,6 +7,9 @@ import UniformTypeIdentifiers
 struct IdeasPanel: View {
     @EnvironmentObject private var ideas: IdeasStore
     @EnvironmentObject private var player: NotesPlayer
+    @EnvironmentObject private var notes: NotesStore
+    @EnvironmentObject private var recorder: IdeaRecorder
+    @EnvironmentObject private var app: AppState
     @State private var importing = false
     @State private var favOnly = false
     @State private var swipedId: String?
@@ -49,9 +52,6 @@ struct IdeasPanel: View {
                         row(i).background(Color.black)
                     }
                     .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
-                    if ideas.openId == i.id {
-                        IdeaDetail(idea: i).padding(.vertical, 16).id(i.id)
-                    }
                 }
             }
         }
@@ -59,16 +59,26 @@ struct IdeasPanel: View {
             guard case .success(let urls) = r else { return }
             Task { for u in urls { await ideas.importFile(u) } }
         }
+        // One idea, full screen
+        .fullScreenCover(isPresented: Binding(
+            get: { ideas.idea(ideas.openId) != nil },
+            set: { if !$0 { ideas.openId = nil } })) {
+            if let i = ideas.idea(ideas.openId) {
+                IdeaDetail(idea: i)
+                    .environmentObject(ideas).environmentObject(notes).environmentObject(player)
+                    .environmentObject(recorder).environmentObject(app)
+            }
+        }
     }
 
     /// Name and summary (tap: open or close), then the favourite heart.
     private func row(_ i: Idea) -> some View {
-        let on = ideas.openId == i.id
         // "il y a 2 h" never splits across two lines
         let ago = NotesClock.ago(i.createdAt).replacingOccurrences(of: " ", with: "\u{00A0}")
-        return HStack(spacing: 8) {
+        return HStack(spacing: 14) {
+            QuickPlayButton(id: i.id, url: ideas.audioURL(i), duration: i.duration, name: i.displayName)
             VStack(alignment: .leading, spacing: 4) {
-                    Text(i.displayName).font(.display(24, on ? .regular : .light)).tracking(-0.5).lineLimit(2)
+                    Text(i.displayName).font(.display(24, .light)).tracking(-0.5).lineLimit(2)
                     MonoLabel(text: "\(i.summary) · \(ago)", size: 11.5, tracking: 0.1)
                         .foregroundStyle(Color.acMuted)
                         .lineLimit(2)
@@ -79,9 +89,9 @@ struct IdeasPanel: View {
                 // A tap (not a Button) so a sideways drag on the row can open "Supprimer"
                 .onTapGesture {
                     if swipedId != nil { withAnimation { swipedId = nil }; return }
-                    withAnimation(.easeOut(duration: 0.15)) { ideas.openId = on ? nil : i.id }
+                    ideas.openId = i.id
                 }
-                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+                .accessibilityAddTraits(.isButton)
 
             HeartButton(on: i.fav) { ideas.update(i.id) { $0.fav.toggle() } }
         }
@@ -326,6 +336,40 @@ private struct IdeaDetail: View {
     private var position: Double { isLoaded ? player.position : 0 }
 
     var body: some View {
+        ZStack(alignment: .topTrailing) {
+            Color.acBackground.ignoresSafeArea()
+            ScrollView {
+                content
+                    .padding(.horizontal, 24)
+                    .padding(.top, 72).padding(.bottom, 40)
+                    .frame(maxWidth: 640, alignment: .leading)
+                    .frame(maxWidth: .infinity)
+            }
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            .foregroundStyle(Color.acInk)
+
+            Button { close() } label: {
+                Text("×").font(.system(size: 26, weight: .light)).foregroundStyle(Color.acInk)
+                    .frame(width: 44, height: 44)
+                    .overlay(Circle().strokeBorder(Color.acLine, lineWidth: 1.5))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .padding(.trailing, 16).padding(.top, 8)
+            .accessibilityLabel(L("Fermer"))
+        }
+        .preferredColorScheme(.dark)
+        .onAppear { player.load(idea.id, url: ideas.audioURL(idea)) }
+        .sheet(item: $share) { f in ShareSheet(items: [f.url]) }
+    }
+
+    private func close() {
+        if isLoaded { player.pause() }
+        ideas.openId = nil
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 18) {
             TextField(L("Nom de l’idée"), text: Binding(
                 get: { idea.name },
@@ -415,25 +459,27 @@ private struct IdeaDetail: View {
                     }
                     .menuOrder(.fixed)
                 }
-                ActionPill(title: L("Partager le fichier")) {
+            }
+
+            // Trash (two taps) at the bottom left, share at the bottom right
+            HStack {
+                IconCircle(symbol: "trash", tint: confirmDelete ? Color.acCoral : Color.acMuted,
+                           ring: confirmDelete ? Color.acCoral : Color.acLine,
+                           label: confirmDelete ? L("Confirmer : supprimer l’idée") : L("Supprimer l’idée")) {
+                    if confirmDelete { player.stop(); ideas.delete(idea.id) } else { arm($confirmDelete) }
+                }
+                if confirmDelete {
+                    MonoLabel(text: L("Toucher encore pour supprimer"), size: 11, tracking: 0.12)
+                        .foregroundStyle(Color.acCoralHi)
+                }
+                Spacer()
+                IconCircle(symbol: "square.and.arrow.up", tint: Color.acInk, ring: Color.acLine,
+                           label: L("Partager le fichier")) {
                     if let url = ideas.shareURL(idea) { share = ShareFile(url: url) }
                 }
             }
-
-            HStack {
-                Spacer()
-                ActionPill(title: confirmDelete ? L("Confirmer : supprimer l’idée") : L("Supprimer l’idée"),
-                           danger: true, armed: confirmDelete) {
-                    if confirmDelete { player.stop(); ideas.delete(idea.id) } else { arm($confirmDelete) }
-                }
-                Spacer()
-            }
+            .padding(.top, 18)
         }
-        .padding(.horizontal, 20).padding(.vertical, 22)
-        .background(Color.acChip, in: RoundedRectangle(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.acLine))
-        .onAppear { player.load(idea.id, url: ideas.audioURL(idea)) }
-        .sheet(item: $share) { f in ShareSheet(items: [f.url]) }
     }
 
     private func field(_ placeholder: String, text: Binding<String>) -> some View {
@@ -493,4 +539,25 @@ struct ShareSheet: UIViewControllerRepresentable {
         UIActivityViewController(activityItems: items, applicationActivities: nil)
     }
     func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
+}
+
+/// Round outlined button with a pictogram (trash, share…).
+private struct IconCircle: View {
+    let symbol: String
+    let tint: Color
+    let ring: Color
+    let label: String
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 18))
+                .foregroundStyle(tint)
+                .frame(width: 48, height: 48)
+                .overlay(Circle().strokeBorder(ring, lineWidth: 1.5))
+                .contentShape(Circle())
+        }
+        .buttonStyle(PressScale())
+        .accessibilityLabel(label)
+    }
 }

@@ -84,7 +84,6 @@ final class IdeasStore: ObservableObject {
         let idea = Idea(id: take.id, name: NotesClock.ideaName(now), stored: rel,
                         duration: (take.duration * 100).rounded() / 100, peaks: peaks, bpm: take.bpm, createdAt: now)
         ideas.append(idea)
-        openId = idea.id
         scheduleSave()
     }
 
@@ -115,7 +114,6 @@ final class IdeasStore: ObservableObject {
             let name = url.deletingPathExtension().lastPathComponent
             ideas.append(Idea(id: id, name: name, stored: rel, duration: (duration * 100).rounded() / 100,
                               peaks: peaks, createdAt: NotesClock.now))
-            openId = id
             scheduleSave()
         case .failure:
             message = L("Impossible de lire \(url.lastPathComponent). Essayez un fichier WAV, AIFF, M4A ou MP3.")

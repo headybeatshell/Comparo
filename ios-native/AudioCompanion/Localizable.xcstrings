@@ -4206,6 +4206,23 @@
         }
       }
     },
+    "Toucher encore pour supprimer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap again to delete"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toucher encore pour supprimer"
+          }
+        }
+      }
+    },
     "Toucher la forme d’onde" : {
       "extractionState" : "manual",
       "localizations" : {
