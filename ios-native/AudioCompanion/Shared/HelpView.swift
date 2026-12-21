@@ -46,6 +46,7 @@ struct HelpView: View {
                         L("« Mettre en A » et « Mettre en B » envoient une version dans Comparo."),
                         L("Sur iPhone, tournez l’écran sur une version (ou touchez le bouton de rotation) : la forme d’onde passe en plein écran pour placer vos notes."),
                         L("Rec : touchez « Enregistrer » et jouez. Le son est pris sans traitement, en WAV. Le bouton ⋯ règle le clic au casque, le décompte et le tempo."),
+                        L("Accordeur : jouez une note, elle s’affiche avec un repère de −50 à +50 cents. En menthe : juste. Le diapason se règle avec − et +."),
                         L("Le cœur met un projet ou une idée en favori ; le cœur rond en haut de la liste n’affiche que les favoris."),
                         L("Une idée qui prend forme devient un projet en un geste : son enregistrement devient la V1."),
                         L("Raccourci : dites « Enregistrer une idée dans Studio Buddy », ou mettez ce raccourci sur le bouton Action."),

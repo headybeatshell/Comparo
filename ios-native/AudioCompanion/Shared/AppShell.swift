@@ -12,7 +12,7 @@ enum Tool: String, CaseIterable, Identifiable {
     }
 }
 
-enum NotesSection { case projects, ideas }
+enum NotesSection { case projects, ideas, tuner }
 
 @MainActor
 final class AppState: ObservableObject {

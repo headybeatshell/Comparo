@@ -383,6 +383,40 @@
         }
       }
     },
+    "Accordeur" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuner"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accordeur"
+          }
+        }
+      }
+    },
+    "Accordeur : jouez une note, elle s’affiche avec un repère de −50 à +50 cents. En menthe : juste. Le diapason se règle avec − et +." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuner: play a note, it shows with a marker from −50 to +50 cents. Mint means in tune. Set the reference pitch with − and +."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accordeur : jouez une note, elle s’affiche avec un repère de −50 à +50 cents. En menthe : juste. Le diapason se règle avec − et +."
+          }
+        }
+      }
+    },
     "Accords" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1556,6 +1590,23 @@
         }
       }
     },
+    "Diapason : %lld Hz" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference pitch: %lld Hz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diapason : %lld Hz"
+          }
+        }
+      }
+    },
     "Dupliquer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2474,6 +2525,23 @@
         }
       }
     },
+    "Jouez une note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play a note"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouez une note"
+          }
+        }
+      }
+    },
     "La lecture n’a pas pu démarrer." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2504,6 +2572,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La sortie audio tourne à %@ : iOS convertit le son des fichiers en %@."
+          }
+        }
+      }
+    },
+    "La4 = %lld Hz" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A4 = %lld Hz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La4 = %lld Hz"
           }
         }
       }

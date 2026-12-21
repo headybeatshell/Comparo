@@ -37,10 +37,18 @@ struct NotesView: View {
                                 PillButton(title: "Rec", selected: app.notesSection == .ideas) {
                                     withAnimation(.easeOut(duration: 0.15)) { app.notesSection = .ideas }
                                 }
+                                PillButton(title: L("Accordeur"), selected: app.notesSection == .tuner) {
+                                    withAnimation(.easeOut(duration: 0.15)) { app.notesSection = .tuner }
+                                }
+                                .disabled(recorder.isActive)
                                 Spacer(minLength: 0)
                                 if app.notesSection == .ideas { RecordSettingsButton() }
                             }
-                            if app.notesSection == .ideas { IdeasPanel() } else { ProjectList() }
+                            switch app.notesSection {
+                            case .ideas: IdeasPanel()
+                            case .tuner: TunerPanel()
+                            case .projects: ProjectList()
+                            }
                         }
                     }
                 }
