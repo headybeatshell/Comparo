@@ -3885,6 +3885,23 @@
         }
       }
     },
+    "Partager" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager"
+          }
+        }
+      }
+    },
     "Partager %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4848,6 +4865,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sur un bloc de Chop : « Trim » ou supprimer. Dans Arranger : renommer le bloc."
+          }
+        }
+      }
+    },
+    "Sur une version : « Audio + notes » envoie le WAV avec vos notes en marqueurs, à retrouver dans Reaper ou Logic Pro, et un fichier texte des notes. Sur une idée ou dans Chop : le fichier audio." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On a version: “Audio + notes” sends the WAV with your notes as markers, to find in Reaper or Logic Pro, plus a text file of the notes. On an idea or in Chop: the audio file."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur une version : « Audio + notes » envoie le WAV avec vos notes en marqueurs, à retrouver dans Reaper ou Logic Pro, et un fichier texte des notes. Sur une idée ou dans Chop : le fichier audio."
           }
         }
       }

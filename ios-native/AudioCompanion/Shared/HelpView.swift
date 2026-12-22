@@ -163,6 +163,8 @@ struct HelpView: View {
                     L("Place la lecture à cet endroit. Un repère menthe ramène à sa note."))
             gesture("play.fill", L("Lecture rapide"),
                     L("Le rond vert à gauche d’une version l’écoute sans l’ouvrir."))
+            gesture("square.and.arrow.up", L("Partager"),
+                    L("Sur une version : « Audio + notes » envoie le WAV avec vos notes en marqueurs, à retrouver dans Reaper ou Logic Pro, et un fichier texte des notes. Sur une idée ou dans Chop : le fichier audio."))
         }
         .padding(.top, 24)
         .overlay(alignment: .top) { Rectangle().fill(Color.acLine).frame(height: 1) }
