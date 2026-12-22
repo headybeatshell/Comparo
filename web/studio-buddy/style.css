@@ -23,3 +23,9 @@ li + li { margin-top: 6px; }
 .mail { font-size: 20px; font-weight: 400; word-break: break-all; }
 footer { margin-top: 56px; color: var(--muted); font-size: 14px; }
 footer a { color: var(--muted); }
+.pro { display: inline-block; vertical-align: 2px; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--mint); color: #0b2a20;
+       font: 600 10px/1.6 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .12em; }
+table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); color: color-mix(in srgb, var(--ink) 88%, transparent); }
+th { font: 500 11px/1.4 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+td:first-child { color: var(--ink); font-weight: 400; width: 26%; }
