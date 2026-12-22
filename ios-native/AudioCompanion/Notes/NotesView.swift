@@ -446,6 +446,7 @@ private struct Timeline: View {
     @State private var confirmDelete = false
     @State private var flashId: String?
     @State private var share: ShareFile?
+    @State private var shareChoice = false
 
     private var hasAudio: Bool { store.audioURL(bounce) != nil }
     private var sortedNotes: [NoteItem] { bounce.notes.sorted { $0.t < $1.t } }
@@ -512,13 +513,29 @@ private struct Timeline: View {
                 if hasAudio {
                     IconCircle(symbol: "square.and.arrow.up", tint: Color.acInk, ring: Color.acLine,
                                label: L("Partager le fichier")) {
-                        if let url = store.shareURL(project, bounce) { share = ShareFile(url: url) }
+                        if bounce.notes.isEmpty {
+                            if let url = store.shareURL(project, bounce) { share = ShareFile(url: url) }
+                        } else {
+                            shareChoice = true
+                        }
+                    }
+                    .confirmationDialog(L("Partager \(bounce.label)"), isPresented: $shareChoice, titleVisibility: .visible) {
+                        Button(L("Fichier audio")) {
+                            if let url = store.shareURL(project, bounce) { share = ShareFile(url: url) }
+                        }
+                        Button(L("Audio + notes")) {
+                            let urls = store.shareWithNotes(project, bounce)
+                            if !urls.isEmpty { share = ShareFile(urls: urls) }
+                        }
+                        Button(L("Annuler"), role: .cancel) {}
+                    } message: {
+                        Text(L("« Audio + notes » ajoute vos notes en marqueurs dans le WAV (lus par Reaper ou Logic Pro) et les joint en fichier texte."))
                     }
                 }
             }
             .padding(.top, 18)
         }
-        .sheet(item: $share) { f in ShareSheet(items: [f.url]) }
+        .sheet(item: $share) { f in ShareSheet(items: f.urls) }
         .onAppear { player.load(bounce.id, url: store.audioURL(bounce)) }
         .onChange(of: bounce.stored) { _, _ in player.load(bounce.id, url: store.audioURL(bounce)) }
         .fileImporter(isPresented: $attaching, allowedContentTypes: [.audio]) { r in

@@ -1233,6 +1233,23 @@
         }
       }
     },
+    "Audio + notes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio + notes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio + notes"
+          }
+        }
+      }
+    },
     "Autre" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2304,6 +2321,23 @@
         }
       }
     },
+    "Exporté depuis Studio Buddy le %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exported from Studio Buddy on %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporté depuis Studio Buddy le %@"
+          }
+        }
+      }
+    },
     "Exporté et mis en B dans Comparo." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2334,6 +2368,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermer"
+          }
+        }
+      }
+    },
+    "Fichier audio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio file"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier audio"
           }
         }
       }
@@ -3830,6 +3881,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paiement unique, sans abonnement"
+          }
+        }
+      }
+    },
+    "Partager %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager %@"
           }
         }
       }
@@ -5430,6 +5498,23 @@
         }
       }
     },
+    "notes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "notes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "notes"
+          }
+        }
+      }
+    },
     "stéréo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5460,6 +5545,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "vide"
+          }
+        }
+      }
+    },
+    "« Audio + notes » ajoute vos notes en marqueurs dans le WAV (lus par Reaper ou Logic Pro) et les joint en fichier texte." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Audio + notes” adds your notes as markers in the WAV (read by Reaper or Logic Pro) and attaches them as a text file."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Audio + notes » ajoute vos notes en marqueurs dans le WAV (lus par Reaper ou Logic Pro) et les joint en fichier texte."
           }
         }
       }

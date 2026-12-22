@@ -78,6 +78,28 @@ final class NotesStore: ObservableObject {
         return FileManager.default.fileExists(atPath: u.path) ? u : nil
     }
 
+    /// "Audio + notes": the version's file with each timed note as a WAV marker
+    /// (the copy only, the stored file is untouched), plus the notes as a text file.
+    func shareWithNotes(_ p: Project, _ b: Bounce) -> [URL] {
+        guard let audio = shareURL(p, b) else { return [] }
+        let notes = b.notes.sorted { $0.t < $1.t }
+        if audio.pathExtension.lowercased() == "wav" {
+            try? WavMarkers.write(notes.map { .init(seconds: $0.t, label: $0.text) }, to: audio)
+        }
+        var lines = ["\(p.name) — \(b.label)"]
+        if !b.comment.isEmpty { lines.append(b.comment) }
+        lines.append(L("Exporté depuis Studio Buddy le \(NotesClock.day(NotesClock.now))"))
+        lines.append("")
+        lines += notes.map { "\(Format.time($0.t))  \($0.text)" }
+        let txt = audio.deletingPathExtension().appendingPathExtension("txt")
+        let name = txt.deletingPathExtension().lastPathComponent + " - " + L("notes")
+        let dest = txt.deletingLastPathComponent().appendingPathComponent(name).appendingPathExtension("txt")
+        guard (try? (lines.joined(separator: "\n") + "\n").write(to: dest, atomically: true, encoding: .utf8)) != nil else {
+            return [audio]
+        }
+        return [audio, dest]
+    }
+
     /// A copy of the version's file with a readable name ("Project - V2.wav"), for the share sheet.
     func shareURL(_ p: Project, _ b: Bounce) -> URL? {
         guard let src = audioURL(b) else { return nil }

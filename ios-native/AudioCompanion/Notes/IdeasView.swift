@@ -376,7 +376,7 @@ private struct IdeaDetail: View {
         }
         .preferredColorScheme(.dark)
         .onAppear { player.load(idea.id, url: ideas.audioURL(idea)) }
-        .sheet(item: $share) { f in ShareSheet(items: [f.url]) }
+        .sheet(item: $share) { f in ShareSheet(items: f.urls) }
     }
 
     private func close() {
@@ -545,8 +545,10 @@ private struct PeaksBar: View {
 // MARK: - Sharing
 
 struct ShareFile: Identifiable {
-    let url: URL
-    var id: String { url.path }
+    let urls: [URL]
+    init(url: URL) { urls = [url] }
+    init(urls: [URL]) { self.urls = urls }
+    var id: String { urls.map(\.path).joined(separator: "|") }
 }
 
 /// The system share sheet (AirDrop to a Mac, Mail, Fichiers…).

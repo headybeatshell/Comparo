@@ -787,7 +787,7 @@ private struct ArrangePanel: View {
                 }
             }
         }
-        .sheet(item: $share) { f in ShareSheet(items: [f.url]) }
+        .sheet(item: $share) { f in ShareSheet(items: f.urls) }
         .alert(L("Renommer le bloc"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField(L("Nom du bloc"), text: $newName)
             Button(L("Annuler"), role: .cancel) { renaming = nil }
