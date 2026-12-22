@@ -5549,19 +5549,19 @@
         }
       }
     },
-    "« Audio + notes » ajoute vos notes en marqueurs dans le WAV (lus par Reaper ou Logic Pro) et les joint en fichier texte." : {
+    "« Audio + notes » ajoute vos notes en marqueurs dans le WAV et les joint en fichier texte." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Audio + notes” adds your notes as markers in the WAV (read by Reaper or Logic Pro) and attaches them as a text file."
+            "value" : "“Audio + notes” adds your notes as markers in the WAV and attaches them as a text file."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Audio + notes » ajoute vos notes en marqueurs dans le WAV (lus par Reaper ou Logic Pro) et les joint en fichier texte."
+            "value" : "« Audio + notes » ajoute vos notes en marqueurs dans le WAV et les joint en fichier texte."
           }
         }
       }

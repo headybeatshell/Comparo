@@ -529,7 +529,7 @@ private struct Timeline: View {
                         }
                         Button(L("Annuler"), role: .cancel) {}
                     } message: {
-                        Text(L("« Audio + notes » ajoute vos notes en marqueurs dans le WAV (lus par Reaper ou Logic Pro) et les joint en fichier texte."))
+                        Text(L("« Audio + notes » ajoute vos notes en marqueurs dans le WAV et les joint en fichier texte."))
                     }
                 }
             }
