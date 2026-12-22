@@ -559,7 +559,7 @@ struct ShareSheet: UIViewControllerRepresentable {
 }
 
 /// Round outlined button with a pictogram (trash, share…).
-private struct IconCircle: View {
+struct IconCircle: View {
     let symbol: String
     let tint: Color
     let ring: Color

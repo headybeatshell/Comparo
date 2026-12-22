@@ -445,6 +445,7 @@ private struct Timeline: View {
     @State private var attaching = false
     @State private var confirmDelete = false
     @State private var flashId: String?
+    @State private var share: ShareFile?
 
     private var hasAudio: Bool { store.audioURL(bounce) != nil }
     private var sortedNotes: [NoteItem] { bounce.notes.sorted { $0.t < $1.t } }
@@ -496,15 +497,28 @@ private struct Timeline: View {
                 ForEach(sortedNotes) { n in noteRow(n) }
             }
 
+            // Trash (two taps) at the bottom left, share at the bottom right, as for an idea
             HStack {
-                Spacer()
-                ActionPill(title: confirmDelete ? L("Confirmer : supprimer la version et ses notes") : L("Supprimer cette version"),
-                           danger: true, armed: confirmDelete) {
+                IconCircle(symbol: "trash", tint: confirmDelete ? Color.acCoral : Color.acMuted,
+                           ring: confirmDelete ? Color.acCoral : Color.acLine,
+                           label: confirmDelete ? L("Confirmer : supprimer la version et ses notes") : L("Supprimer cette version")) {
                     if confirmDelete { player.stop(); store.deleteBounce(project.id, bounce.id) } else { arm($confirmDelete) }
                 }
+                if confirmDelete {
+                    MonoLabel(text: L("Toucher encore pour supprimer"), size: 11, tracking: 0.12)
+                        .foregroundStyle(Color.acCoralHi)
+                }
                 Spacer()
+                if hasAudio {
+                    IconCircle(symbol: "square.and.arrow.up", tint: Color.acInk, ring: Color.acLine,
+                               label: L("Partager le fichier")) {
+                        if let url = store.shareURL(project, bounce) { share = ShareFile(url: url) }
+                    }
+                }
             }
+            .padding(.top, 18)
         }
+        .sheet(item: $share) { f in ShareSheet(items: [f.url]) }
         .onAppear { player.load(bounce.id, url: store.audioURL(bounce)) }
         .onChange(of: bounce.stored) { _, _ in player.load(bounce.id, url: store.audioURL(bounce)) }
         .fileImporter(isPresented: $attaching, allowedContentTypes: [.audio]) { r in

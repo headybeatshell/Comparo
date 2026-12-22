@@ -78,6 +78,23 @@ final class NotesStore: ObservableObject {
         return FileManager.default.fileExists(atPath: u.path) ? u : nil
     }
 
+    /// A copy of the version's file with a readable name ("Project - V2.wav"), for the share sheet.
+    func shareURL(_ p: Project, _ b: Bounce) -> URL? {
+        guard let src = audioURL(b) else { return nil }
+        let base = "\(p.name) - \(b.label)"
+        let safe = base.map { "/:\\?%*|\"<>".contains($0) ? "-" : $0 }
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("Partage/\(b.id)", isDirectory: true)
+        let dest = dir.appendingPathComponent(String(safe.prefix(120))).appendingPathExtension(src.pathExtension)
+        do {
+            try? FileManager.default.removeItem(at: dir)
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try FileManager.default.copyItem(at: src, to: dest)
+            return dest
+        } catch {
+            return src
+        }
+    }
+
     // MARK: - Projects
 
     func open(_ id: String?) {
