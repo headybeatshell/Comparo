@@ -1556,6 +1556,23 @@
         }
       }
     },
+    "Clic au casque et décompte d’une mesure, au tempo de votre choix : bouton ⋯ de Rec." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Headphone click and a one-bar count-in, at the tempo you choose: Rec’s ⋯ button."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clic au casque et décompte d’une mesure, au tempo de votre choix : bouton ⋯ de Rec."
+          }
+        }
+      }
+    },
     "Clic et décompte" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3103,6 +3120,23 @@
         }
       }
     },
+    "Le widget et le raccourci Siri font partie de Pro." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The widget and the Siri shortcut are part of Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le widget et le raccourci Siri font partie de Pro."
+          }
+        }
+      }
+    },
     "Lecture" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4174,6 +4208,23 @@
         }
       }
     },
+    "Projets illimités. Sans Pro, jusqu’à 3 projets." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited projects. Without Pro, up to 3 projects."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projets illimités. Sans Pro, jusqu’à 3 projets."
+          }
+        }
+      }
+    },
     "Raccourci : dites « Enregistrer une idée dans Studio Buddy », ou mettez ce raccourci sur le bouton Action." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4208,19 +4259,19 @@
         }
       }
     },
-    "Rec : touchez « Enregistrer » et jouez. Le son est pris sans traitement, en WAV, puis son niveau est remonté à la fin, sans compression. Le bouton ⋯ règle le clic au casque, le décompte, le tempo et ce niveau." : {
+    "Rec : touchez « Enregistrer » et jouez. Le son est pris sans traitement, en WAV, puis son niveau est remonté à la fin, sans compression (réglable avec le bouton ⋯)." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rec: tap “Record” and play. Sound is captured unprocessed, as WAV, then its level is raised at the end, without compression. The ⋯ button sets the headphone click, the count-in, the tempo and this level."
+            "value" : "Rec: tap “Record” and play. Sound is captured unprocessed, as WAV, then its level is raised at the end, without compression (set with the ⋯ button)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rec : touchez « Enregistrer » et jouez. Le son est pris sans traitement, en WAV, puis son niveau est remonté à la fin, sans compression. Le bouton ⋯ règle le clic au casque, le décompte, le tempo et ce niveau."
+            "value" : "Rec : touchez « Enregistrer » et jouez. Le son est pris sans traitement, en WAV, puis son niveau est remonté à la fin, sans compression (réglable avec le bouton ⋯)."
           }
         }
       }

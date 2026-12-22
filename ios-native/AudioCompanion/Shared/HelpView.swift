@@ -40,17 +40,26 @@ struct HelpView: View {
                         L("Chaque piste affiche son volume perçu (LUFS) et son true peak. En jaune : une crête au-dessus de −1 dBTP."),
                         L("« Écouter sur » simule un téléphone, des écouteurs, une voiture ou une enceinte Bluetooth."),
                         L("« Normalisation » fait entendre le volume après Spotify, Apple Music ou YouTube."),
+                    ], pro: [
+                        L("« Écouter sur » simule un téléphone, des écouteurs, une voiture ou une enceinte Bluetooth."),
+                        L("« Normalisation » fait entendre le volume après Spotify, Apple Music ou YouTube."),
                     ])
                     section(logo: AnyView(NotesLogo()), title: "Notes", lines: [
                         L("Un projet par morceau, avec son étape, de l’idée au master."),
+                        L("Projets illimités. Sans Pro, jusqu’à 3 projets."),
                         L("Ajoutez vos bounces : ils sont numérotés V1, V2, V3… et gardés dans l’app."),
                         L("Pendant l’écoute, commencez à écrire : la note se place à l’instant où vous avez commencé. Touchez un repère menthe pour y revenir."),
                         L("« Mettre en A » et « Mettre en B » envoient une version dans Comparo."),
                         L("Sur iPhone, tournez l’écran sur une version (ou touchez le bouton de rotation) : la forme d’onde passe en plein écran pour placer vos notes."),
-                        L("Rec : touchez « Enregistrer » et jouez. Le son est pris sans traitement, en WAV, puis son niveau est remonté à la fin, sans compression. Le bouton ⋯ règle le clic au casque, le décompte, le tempo et ce niveau."),
+                        L("Rec : touchez « Enregistrer » et jouez. Le son est pris sans traitement, en WAV, puis son niveau est remonté à la fin, sans compression (réglable avec le bouton ⋯)."),
+                        L("Clic au casque et décompte d’une mesure, au tempo de votre choix : bouton ⋯ de Rec."),
                         L("Accordeur : jouez une note, elle s’affiche avec un repère de −50 à +50 cents. En menthe : juste. Le diapason se règle avec − et +."),
                         L("Le cœur met un projet ou une idée en favori ; le cœur rond en haut de la liste n’affiche que les favoris."),
                         L("Une idée qui prend forme devient un projet en un geste : son enregistrement devient la V1."),
+                        L("Raccourci : dites « Enregistrer une idée dans Studio Buddy », ou mettez ce raccourci sur le bouton Action."),
+                    ], pro: [
+                        L("Projets illimités. Sans Pro, jusqu’à 3 projets."),
+                        L("Clic au casque et décompte d’une mesure, au tempo de votre choix : bouton ⋯ de Rec."),
                         L("Raccourci : dites « Enregistrer une idée dans Studio Buddy », ou mettez ce raccourci sur le bouton Action."),
                     ])
                     widgetCard
@@ -60,6 +69,9 @@ struct HelpView: View {
                         L("Découper : pendant l’écoute, touchez « Marquer le début » puis « Marquer la fin ». Le passage devient un bloc A, B, C…, calé sur les mesures."),
                         L("Sur iPhone, tournez l’écran dans Découper (ou touchez le bouton de rotation) : la forme d’onde passe en plein écran pour mieux découper."),
                         L("Touchez la lettre d’un bloc pour l’écouter en boucle, « + » pour l’ajouter à l’arrangement. Appui long : « Trim » pour ajuster son début et sa fin, ou supprimer."),
+                        L("Arranger : ajoutez les blocs dans l’ordre voulu, sur une grille de 16 mesures par ligne. Touchez un bloc pour le déplacer, le doubler ou le retirer."),
+                        L("Exportez en WAV vers Notes, dans Comparo ou par le partage. Le jam d’origine n’est jamais modifié."),
+                    ], pro: [
                         L("Arranger : ajoutez les blocs dans l’ordre voulu, sur une grille de 16 mesures par ligne. Touchez un bloc pour le déplacer, le doubler ou le retirer."),
                         L("Exportez en WAV vers Notes, dans Comparo ou par le partage. Le jam d’origine n’est jamais modifié."),
                     ])
@@ -107,19 +119,28 @@ struct HelpView: View {
             .frame(width: 64, height: 64)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {
-                MonoLabel(text: L("Widget Rec"), size: 12).foregroundStyle(Color.acMint)
+                HStack(spacing: 8) {
+                    MonoLabel(text: L("Widget Rec"), size: 12).foregroundStyle(Color.acMint)
+                    ProBadge()
+                }
                 Text(L("Ajoutez-le sur l’écran verrouillé pour enregistrer une idée à tout moment, en un toucher, sans chercher l’app."))
                     .font(.text(17)).foregroundStyle(Color.acInk.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(L("Appui long sur l’écran verrouillé › Personnaliser › touchez la zone des widgets › Studio Buddy. Il existe aussi pour l’écran d’accueil."))
                     .font(.text(15)).foregroundStyle(Color.acMuted)
                     .fixedSize(horizontal: false, vertical: true)
+                if !pro.isPro {
+                    Text(L("Le widget et le raccourci Siri font partie de Pro."))
+                        .font(.text(15)).foregroundStyle(Color.acMint)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.acChip, in: RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Color.acLine))
+        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(pro.isPro ? Color.acLine : Color.acMint.opacity(0.35)))
+        .onTapGesture { if !pro.isPro { _ = pro.require(.rec, closing: { dismiss() }) } }
     }
 
     /// Small gesture shortcuts, each with its pictogram.
@@ -189,16 +210,34 @@ struct HelpView: View {
         }
     }
 
-    private func section(logo: AnyView, title: String, lines: [String]) -> some View {
+    /// `pro`: the lines about Pro features, highlighted (until Pro is unlocked).
+    private func section(logo: AnyView, title: String, lines: [String], pro proLines: [String] = []) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 logo
                 Text(title.uppercased()).font(.display(20, .medium))
             }
-            ForEach(lines, id: \.self) { bullet($0) }
+            ForEach(lines, id: \.self) { line in
+                if proLines.contains(line) && !pro.isPro { proBullet(line) } else { bullet(line) }
+            }
         }
         .padding(.top, 24)
         .overlay(alignment: .top) { Rectangle().fill(Color.acLine).frame(height: 1) }
+    }
+
+    /// A Pro feature: "PRO" badge and a mint-edged band, so it stands out.
+    private func proBullet(_ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ProBadge()
+            Text(text).font(.text(17)).foregroundStyle(Color.acInk)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.acMint.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.acMint.opacity(0.35)))
+        .onTapGesture { _ = pro.require(.general, closing: { dismiss() }) }
+        .accessibilityAddTraits(.isButton)
     }
 
     private func bullet(_ text: String) -> some View {
