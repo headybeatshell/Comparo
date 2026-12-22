@@ -291,6 +291,23 @@
         }
       }
     },
+    "%lld projets sur 3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of 3 projects"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld projets sur 3"
+          }
+        }
+      }
+    },
     "%lld versions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -447,6 +464,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accélérer"
+          }
+        }
+      }
+    },
+    "Achat en attente d’approbation." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase awaiting approval."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achat en attente d’approbation."
+          }
+        }
+      }
+    },
+    "Achat unique" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One-time purchase"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achat unique"
           }
         }
       }
@@ -740,6 +791,23 @@
         }
       }
     },
+    "Aperçu du volume sur Spotify, Apple Music et YouTube." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview loudness on Spotify, Apple Music and YouTube."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu du volume sur Spotify, Apple Music et YouTube."
+          }
+        }
+      }
+    },
     "Apple Music (Sound Check) : −16 LUFS. Les morceaux trop forts sont baissés, les plus calmes sont montés dans la limite de leur marge de crête." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -859,6 +927,23 @@
         }
       }
     },
+    "Arranger les blocs et exporter en WAV." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrange blocks and export as WAV."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arranger les blocs et exporter en WAV."
+          }
+        }
+      }
+    },
     "Arrêter" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -910,6 +995,40 @@
         }
       }
     },
+    "Assemblez vos blocs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put your blocks together"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assemblez vos blocs"
+          }
+        }
+      }
+    },
+    "Assemblez vos blocs et exportez le morceau." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put your blocks together and export the track."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assemblez vos blocs et exportez le morceau."
+          }
+        }
+      }
+    },
     "Associer le fichier audio" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -923,6 +1042,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Associer le fichier audio"
+          }
+        }
+      }
+    },
+    "Aucun achat Pro trouvé pour ce compte Apple." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Pro purchase found for this Apple Account."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun achat Pro trouvé pour ce compte Apple."
           }
         }
       }
@@ -1110,6 +1246,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autre"
+          }
+        }
+      }
+    },
+    "Avec Pro, placez vos blocs dans l’ordre et exportez le morceau en WAV." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With Pro, put your blocks in order and export the track as WAV."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec Pro, placez vos blocs dans l’ordre et exportez le morceau en WAV."
           }
         }
       }
@@ -1352,6 +1505,23 @@
         }
       }
     },
+    "Chop complet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full Chop"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chop complet"
+          }
+        }
+      }
+    },
     "Clic" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1382,6 +1552,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clic au casque"
+          }
+        }
+      }
+    },
+    "Clic et décompte" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click and count-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clic et décompte"
           }
         }
       }
@@ -1539,6 +1726,23 @@
         }
       }
     },
+    "Dans Rec, au casque." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Rec, in your headphones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Rec, au casque."
+          }
+        }
+      }
+    },
     "Dans Trim : zoomer sur la forme d’onde. Glissez pour vous déplacer, tirez les poignées pour ajuster." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1620,6 +1824,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dupliquer"
+          }
+        }
+      }
+    },
+    "Débloquer Pro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Débloquer Pro"
+          }
+        }
+      }
+    },
+    "Débloquer Pro · %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock Pro · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Débloquer Pro · %@"
           }
         }
       }
@@ -1947,6 +2185,23 @@
         }
       }
     },
+    "Enregistrer une idée depuis l’écran verrouillé." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record an idea from the Lock Screen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer une idée depuis l’écran verrouillé."
+          }
+        }
+      }
+    },
     "Entrée" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2249,6 +2504,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glissez les poignées · pincez pour zoomer"
+          }
+        }
+      }
+    },
+    "Gratuit : jusqu’à 3 projets." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free: up to 3 projects."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratuit : jusqu’à 3 projets."
           }
         }
       }
@@ -2644,6 +2916,23 @@
         }
       }
     },
+    "Le clic, le décompte et l’enregistrement en un geste." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The click, the count-in and one-tap recording."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le clic, le décompte et l’enregistrement en un geste."
+          }
+        }
+      }
+    },
     "Le cœur met un projet ou une idée en favori ; le cœur rond en haut de la liste n’affiche que les favoris." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2861,6 +3150,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lecture rapide"
+          }
+        }
+      }
+    },
+    "Les fonctions marquées « PRO » se débloquent avec un achat unique : « Écouter sur » et la normalisation, les projets illimités, le clic, le décompte, le widget et Siri dans Rec, Arranger et l’export dans Chop." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Features marked “PRO” unlock with a one-time purchase: “Listen on” and normalization, unlimited projects, the click, count-in, widget and Siri in Rec, and Arrange and export in Chop."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les fonctions marquées « PRO » se débloquent avec un achat unique : « Écouter sur » et la normalisation, les projets illimités, le clic, le décompte, le widget et Siri dans Rec, Arranger et l’export dans Chop."
+          }
+        }
+      }
+    },
+    "L’App Store ne répond pas. Vérifiez la connexion et réessayez." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The App Store is not responding. Check your connection and try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’App Store ne répond pas. Vérifiez la connexion et réessayez."
+          }
+        }
+      }
+    },
+    "L’achat n’a pas abouti. Réessayez." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The purchase did not go through. Try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’achat n’a pas abouti. Réessayez."
+          }
+        }
+      }
+    },
+    "L’achat n’a pas pu être vérifié." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The purchase could not be verified."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’achat n’a pas pu être vérifié."
           }
         }
       }
@@ -3426,6 +3783,23 @@
         }
       }
     },
+    "Paiement unique, sans abonnement" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay once, no subscription"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paiement unique, sans abonnement"
+          }
+        }
+      }
+    },
     "Partager le WAV" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3507,6 +3881,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passer en plein écran"
+          }
+        }
+      }
+    },
+    "Passez à Pro pour créer autant de projets que vous voulez." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go Pro to create as many projects as you like."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passez à Pro pour créer autant de projets que vous voulez."
           }
         }
       }
@@ -3681,6 +4072,74 @@
         }
       }
     },
+    "Pro est activé. Merci !" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro is on. Thank you!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro est activé. Merci !"
+          }
+        }
+      }
+    },
+    "Pro est activé. Toutes les fonctions sont débloquées." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro is on. Every feature is unlocked."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro est activé. Toutes les fonctions sont débloquées."
+          }
+        }
+      }
+    },
+    "Pro est offert aux utilisateurs de la première version. Merci !" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro is a gift to users of the first version. Thank you!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro est offert aux utilisateurs de la première version. Merci !"
+          }
+        }
+      }
+    },
+    "Pro est offert aux utilisateurs de la première version. Toutes les fonctions sont débloquées." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro is a gift to users of the first version. Every feature is unlocked."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro est offert aux utilisateurs de la première version. Toutes les fonctions sont débloquées."
+          }
+        }
+      }
+    },
     "Projets" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3694,6 +4153,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projets"
+          }
+        }
+      }
+    },
+    "Projets illimités" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited projects"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projets illimités"
           }
         }
       }
@@ -3815,6 +4291,23 @@
         }
       }
     },
+    "Restaurer mes achats" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore purchases"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer mes achats"
+          }
+        }
+      }
+    },
     "Retirer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3930,6 +4423,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réglages d’enregistrement"
+          }
+        }
+      }
+    },
+    "Réservé à Pro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro only"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réservé à Pro"
           }
         }
       }
@@ -4461,6 +4971,23 @@
         }
       }
     },
+    "Tout Studio Buddy, sans limite." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All of Studio Buddy, without limits."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout Studio Buddy, sans limite."
+          }
+        }
+      }
+    },
     "Tout reste sur l’appareil : rien n’est envoyé sur Internet. Vos projets sont dans Fichiers › Sur mon iPhone › Studio Buddy." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4508,6 +5035,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trois outils pour écouter, suivre et réarranger votre musique."
+          }
+        }
+      }
+    },
+    "Téléphone, écouteurs, voiture, enceinte Bluetooth." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone, earbuds, car, Bluetooth speaker."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléphone, écouteurs, voiture, enceinte Bluetooth."
           }
         }
       }
@@ -4597,6 +5141,23 @@
         }
       }
     },
+    "Voir Studio Buddy Pro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See Studio Buddy Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir Studio Buddy Pro"
+          }
+        }
+      }
+    },
     "Voiture" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4631,6 +5192,23 @@
         }
       }
     },
+    "Vous avez atteint 3 projets. Passez à Pro pour en créer autant que vous voulez." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have reached 3 projects. Go Pro to create as many as you like."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez atteint 3 projets. Passez à Pro pour en créer autant que vous voulez."
+          }
+        }
+      }
+    },
     "Vous pouvez aussi tourner l’iPhone" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4661,6 +5239,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Widget Rec"
+          }
+        }
+      }
+    },
+    "Widget et Siri" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget and Siri"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget et Siri"
           }
         }
       }
@@ -4950,6 +5545,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Écouteurs bas de gamme"
+          }
+        }
+      }
+    },
+    "Écoutez votre mix sur d’autres appareils et sur les plateformes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hear your mix on other devices and on streaming platforms."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoutez votre mix sur d’autres appareils et sur les plateformes."
           }
         }
       }

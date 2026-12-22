@@ -11,6 +11,7 @@ struct AudioCompanionApp: App {
     @StateObject private var chop = ChopModel()
     @StateObject private var ideas = IdeasStore()
     @StateObject private var recorder = IdeaRecorder()
+    @StateObject private var pro = ProStore()
     @Environment(\.scenePhase) private var phase
 
     init() {
@@ -28,6 +29,7 @@ struct AudioCompanionApp: App {
                 .environmentObject(chop)
                 .environmentObject(ideas)
                 .environmentObject(recorder)
+                .environmentObject(pro)
                 .preferredColorScheme(.dark)
                 // "Ouvrir dans Studio Buddy" from Files, AirDrop, Mail…:
                 // a new version of the open Notes project, an idea in the notebook, a jam in Chop,

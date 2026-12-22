@@ -37,6 +37,7 @@
 /* Begin PBXFileReference section */
 		AC0000000000000000000001 /* AudioCompanion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AudioCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AC0000000000000000000010 /* RecWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RecWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AC0000000000000000000020 /* StudioBuddy.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = StudioBuddy.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -75,6 +76,7 @@
 			children = (
 				AC0000000000000000000002 /* AudioCompanion */,
 				AC0000000000000000000011 /* RecWidget */,
+				AC0000000000000000000020 /* StudioBuddy.storekit */,
 				AC0000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";

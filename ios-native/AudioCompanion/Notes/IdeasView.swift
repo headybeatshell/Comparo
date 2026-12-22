@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 /// sheet opened by the ⋯ button (RecordSettingsButton, next to the Projets / Rec pills).
 struct IdeasPanel: View {
     @EnvironmentObject private var ideas: IdeasStore
+    @EnvironmentObject private var pro: ProStore
     @EnvironmentObject private var player: NotesPlayer
     @EnvironmentObject private var notes: NotesStore
     @EnvironmentObject private var recorder: IdeaRecorder
@@ -66,7 +67,7 @@ struct IdeasPanel: View {
             if let i = ideas.idea(ideas.openId) {
                 IdeaDetail(idea: i)
                     .environmentObject(ideas).environmentObject(notes).environmentObject(player)
-                    .environmentObject(recorder).environmentObject(app)
+                    .environmentObject(recorder).environmentObject(app).environmentObject(pro)
             }
         }
     }
@@ -151,6 +152,7 @@ private struct RecordPanel: View {
 /// The round ⋯ button next to the Projets / Rec pills. A mint dot shows when the click or the count-in is on.
 struct RecordSettingsButton: View {
     @EnvironmentObject private var recorder: IdeaRecorder
+    @EnvironmentObject private var pro: ProStore
     @State private var open = false
 
     var body: some View {
@@ -161,7 +163,7 @@ struct RecordSettingsButton: View {
                 .frame(width: 44, height: 44)
                 .overlay(Circle().strokeBorder(Color.acLine, lineWidth: 1.5))
                 .overlay(alignment: .topTrailing) {
-                    if recorder.clickOn || recorder.countIn {
+                    if pro.isPro && (recorder.clickOn || recorder.countIn) {
                         Circle().fill(Color.acMint).frame(width: 9, height: 9)
                             .overlay(Circle().strokeBorder(Color.black, lineWidth: 2))
                             .offset(x: -3, y: 3)
@@ -174,6 +176,7 @@ struct RecordSettingsButton: View {
         .sheet(isPresented: $open) {
             RecordSettingsSheet { open = false }
                 .environmentObject(recorder)
+                .environmentObject(pro)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(Color.acChip)
@@ -185,7 +188,11 @@ struct RecordSettingsButton: View {
 /// Input, click, count-in and tempo.
 private struct RecordSettingsSheet: View {
     @EnvironmentObject private var recorder: IdeaRecorder
+    @EnvironmentObject private var pro: ProStore
     let done: () -> Void
+
+    private var clickOn: Bool { pro.isPro && recorder.clickOn }
+    private var countIn: Bool { pro.isPro && recorder.countIn }
 
     var body: some View {
         ScrollView {
@@ -204,20 +211,24 @@ private struct RecordSettingsSheet: View {
                 }
                 .padding(.vertical, 18)
                 .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
-                OptionRow(label: L("Clic au casque"), selected: recorder.clickOn, action: { recorder.clickOn.toggle() }) {
-                    OnOff(on: recorder.clickOn)
+                OptionRow(label: L("Clic au casque"), selected: clickOn, action: {
+                    if pro.require(.rec, closing: done) { recorder.clickOn.toggle() }
+                }) {
+                    HStack(spacing: 10) { ProBadge(); OnOff(on: clickOn) }
                 }
-                OptionRow(label: L("Décompte d’une mesure"), selected: recorder.countIn, action: { recorder.countIn.toggle() }) {
-                    OnOff(on: recorder.countIn)
+                OptionRow(label: L("Décompte d’une mesure"), selected: countIn, action: {
+                    if pro.require(.rec, closing: done) { recorder.countIn.toggle() }
+                }) {
+                    HStack(spacing: 10) { ProBadge(); OnOff(on: countIn) }
                 }
                 .disabled(recorder.isActive)
-                if recorder.clickOn || recorder.countIn {
+                if clickOn || countIn {
                     TempoRow().disabled(recorder.isActive)
                 }
                 OptionRow(label: L("Remonter le niveau"), selected: recorder.normalize, action: { recorder.normalize.toggle() }) {
                     OnOff(on: recorder.normalize)
                 }
-                if recorder.clickOn {
+                if clickOn {
                     Text(L("Sans casque, le clic s’entendra dans l’enregistrement. Un casque filaire de préférence : en Bluetooth, le clic arrive en retard."))
                         .font(.text(14)).foregroundStyle(Color.acMuted)
                         .padding(.top, 14)
@@ -325,6 +336,7 @@ private struct TempoRow: View {
 
 private struct IdeaDetail: View {
     @EnvironmentObject private var ideas: IdeasStore
+    @EnvironmentObject private var pro: ProStore
     @EnvironmentObject private var notes: NotesStore
     @EnvironmentObject private var player: NotesPlayer
     @EnvironmentObject private var recorder: IdeaRecorder
@@ -441,6 +453,8 @@ private struct IdeaDetail: View {
 
             FlowLayout {
                 ActionPill(title: L("Créer un projet"), primary: true) {
+                    guard pro.canCreateProject(count: notes.projects.count)
+                            || pro.require(.projects, closing: close) else { return }
                     player.stop()
                     if ideas.makeProject(idea.id, in: notes) != nil { app.notesSection = .projects }
                 }

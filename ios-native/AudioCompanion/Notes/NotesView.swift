@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 struct NotesView: View {
     @EnvironmentObject private var store: NotesStore
+    @EnvironmentObject private var pro: ProStore
     @EnvironmentObject private var ideas: IdeasStore
     @EnvironmentObject private var recorder: IdeaRecorder
     @EnvironmentObject private var player: NotesPlayer
@@ -104,6 +105,9 @@ struct NotesView: View {
         player.pause()
         Task {
             try? await Task.sleep(for: .milliseconds(400))   // let the app finish coming to the front
+            // The widget and the Siri shortcut are Pro (StoreKit may not have answered yet at launch)
+            if !pro.isPro { await pro.refresh() }
+            guard pro.require(.rec) else { return }
             recorder.record(into: ideas)
         }
     }
@@ -113,6 +117,7 @@ struct NotesView: View {
 
 private struct ProjectList: View {
     @EnvironmentObject private var store: NotesStore
+    @EnvironmentObject private var pro: ProStore
     @State private var filter = "open"
     @State private var favOnly = false
 
@@ -129,7 +134,9 @@ private struct ProjectList: View {
                 SectionTitle(L("Projets"))
                 Spacer()
                 HeartFilter(on: favOnly) { withAnimation(.easeOut(duration: 0.15)) { favOnly.toggle() } }
-                PlusButton(label: L("Nouveau projet")) { store.newProject() }
+                PlusButton(label: L("Nouveau projet")) {
+                    if pro.canCreateProject(count: store.projects.count) { store.newProject() } else { pro.offer = .projects }
+                }
             }
             FlowLayout {
                 PillButton(title: L("En cours"), selected: filter == "open") { filter = "open" }
@@ -137,6 +144,13 @@ private struct ProjectList: View {
                 PillButton(title: L("Tous"), selected: filter == "all") { filter = "all" }
             }
             .padding(.top, 18).padding(.bottom, 6)
+
+            if !pro.canCreateProject(count: store.projects.count) {
+                ProBanner(feature: .projects,
+                          title: L("\(store.projects.count) projets sur 3"),
+                          text: L("Passez à Pro pour créer autant de projets que vous voulez."))
+                    .padding(.vertical, 12)
+            }
 
             if list.isEmpty {
                 EmptyRow(text: favOnly && !store.projects.isEmpty ? L("Aucun projet en favori.")

@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Small "?" button at the top right of every tool.
 struct HelpButton: View {
+    @EnvironmentObject private var pro: ProStore
     @State private var showing = false
     var body: some View {
         Button { showing = true } label: {
@@ -15,13 +16,14 @@ struct HelpButton: View {
         }
         .buttonStyle(PressScale())
         .accessibilityLabel(L("Aide"))
-        .fullScreenCover(isPresented: $showing) { HelpView() }
+        .fullScreenCover(isPresented: $showing) { HelpView().environmentObject(pro) }
     }
 }
 
 /// Full-screen explanation on black.
 struct HelpView: View {
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var pro: ProStore
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -68,6 +70,7 @@ struct HelpView: View {
                         bullet(L("Le son est lu sans traitement quand les options sont sur « Studio » et « Aucune »."))
                         bullet(L("Tout reste sur l’appareil : rien n’est envoyé sur Internet. Vos projets sont dans Fichiers › Sur mon iPhone › Studio Buddy."))
                     }
+                    proSection
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 72).padding(.bottom, 48)
@@ -161,6 +164,29 @@ struct HelpView: View {
             .padding(.top, 4)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// Studio Buddy Pro: what it unlocks, and a way to the Pro screen (buy or restore).
+    private var proSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                MonoLabel(text: "Studio Buddy Pro", size: 12).foregroundStyle(Color.acMuted)
+                if pro.isPro {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.acMint)
+                }
+            }
+            Text(pro.isPro
+                 ? (pro.isGift ? L("Pro est offert aux utilisateurs de la première version. Toutes les fonctions sont débloquées.")
+                               : L("Pro est activé. Toutes les fonctions sont débloquées."))
+                 : L("Les fonctions marquées « PRO » se débloquent avec un achat unique : « Écouter sur » et la normalisation, les projets illimités, le clic, le décompte, le widget et Siri dans Rec, Arranger et l’export dans Chop."))
+                .font(.text(17)).foregroundStyle(Color.acInk.opacity(0.88))
+                .fixedSize(horizontal: false, vertical: true)
+            if !pro.isPro {
+                ActionPill(title: L("Voir Studio Buddy Pro"), primary: true) {
+                    _ = pro.require(.general, closing: { dismiss() })
+                }
+            }
+        }
     }
 
     private func section(logo: AnyView, title: String, lines: [String]) -> some View {

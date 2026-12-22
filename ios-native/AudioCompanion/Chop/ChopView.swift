@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 /// Chop: import a jam, cut it into blocks (Découper), put the blocks in order (Arranger), export.
 struct ChopView: View {
     @EnvironmentObject private var model: ChopModel
+    @EnvironmentObject private var pro: ProStore
     @State private var settings = false
 
     var body: some View {
@@ -17,8 +18,10 @@ struct ChopView: View {
                                 withAnimation(.easeOut(duration: 0.15)) { model.mode = .cut }
                             }
                             PillButton(title: L("Arranger"), selected: model.mode == .arrange) {
+                                guard pro.require(.chop) else { return }
                                 withAnimation(.easeOut(duration: 0.15)) { model.mode = .arrange }
                             }
+                            .overlay(alignment: .topTrailing) { ProBadge().offset(x: 10, y: -10) }
                             Spacer(minLength: 0)
                             ChopSettingsButton { settings = true }
                         }
@@ -42,6 +45,7 @@ struct ChopView: View {
         .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Color.acBackground) }
         .background(Color.acBackground.ignoresSafeArea())
         .foregroundStyle(Color.acInk)
+        .onChange(of: pro.isPro, initial: true) { _, on in if !on && model.mode == .arrange { model.mode = .cut } }
         .sheet(isPresented: $settings) {
             ChopSettingsSheet { settings = false }
                 .environmentObject(model)
@@ -215,6 +219,7 @@ private struct ChopPickSheet<Content: View>: View {
 
 private struct CutPanel: View {
     @EnvironmentObject private var model: ChopModel
+    @EnvironmentObject private var pro: ProStore
     let session: ChopSession
     @State private var swipedBlock: String?
 
@@ -280,6 +285,11 @@ private struct CutPanel: View {
                         BlockRow(session: s, block: b).background(Color.black)
                     }
                     .overlay(alignment: .bottom) { Rectangle().fill(Color.acLine).frame(height: 1) }
+                }
+                if s.blocks.count >= 2 {
+                    ProBanner(feature: .chop, title: L("Assemblez vos blocs"),
+                              text: L("Avec Pro, placez vos blocs dans l’ordre et exportez le morceau en WAV."))
+                        .padding(.top, 20)
                 }
             }
         }
@@ -523,6 +533,7 @@ struct ChopLandscape: View {
 
 private struct BlockRow: View {
     @EnvironmentObject private var model: ChopModel
+    @EnvironmentObject private var pro: ProStore
     let session: ChopSession
     let block: ChopBlock
     @State private var trimming = false
@@ -549,7 +560,7 @@ private struct BlockRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Button { model.add(b.id) } label: {
+            Button { if pro.require(.chop) { model.add(b.id) } } label: {
                 Text("+").font(.system(size: 22, weight: .light))
                     .frame(width: 44, height: 44)
                     .overlay(Circle().strokeBorder(Color.acLine, lineWidth: 1.5))

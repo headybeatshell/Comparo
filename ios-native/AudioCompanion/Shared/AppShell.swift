@@ -326,6 +326,7 @@ struct RootView: View {
     @EnvironmentObject private var ideas: IdeasStore
     @EnvironmentObject private var recorder: IdeaRecorder
     @EnvironmentObject private var notes: NotesStore
+    @EnvironmentObject private var pro: ProStore
     @Environment(\.verticalSizeClass) private var vClass
 
     /// The screens that may turn: a Notes version's timeline, Chop's "Découper".
@@ -370,6 +371,18 @@ struct RootView: View {
         .onAppear {
             let store = ideas
             recorder.onFinish = { take in Task { await store.add(take) } }
+        }
+        // Without Pro: no click or count-in, and Comparo plays the files as they are
+        .onChange(of: pro.isPro, initial: true) { _, on in
+            recorder.proUnlocked = on
+            if !on {
+                if comparo.sim != .off { comparo.setSim(.off) }
+                if comparo.norm != .off { comparo.setNorm(.off) }
+            }
+        }
+        .fullScreenCover(item: $pro.offer) { feature in
+            ProSheet(feature: feature) { pro.offer = nil }
+                .environmentObject(pro)
         }
     }
 }

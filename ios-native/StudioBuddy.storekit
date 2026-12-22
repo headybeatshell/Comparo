@@ -1,0 +1,37 @@
+{
+  "identifier": "A1B2C3D4-5E6F-4A7B-8C9D-0E1F2A3B4C5D",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "6740000001",
+      "localizations": [
+        {
+          "description": "Débloque toutes les fonctions de Studio Buddy.",
+          "displayName": "Studio Buddy Pro",
+          "locale": "fr_FR"
+        },
+        {
+          "description": "Unlocks every Studio Buddy feature.",
+          "displayName": "Studio Buddy Pro",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "fr.benjaminmenard.studiobuddy.pro",
+      "referenceName": "Studio Buddy Pro",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "fr_FR",
+    "_storefront": "FRA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

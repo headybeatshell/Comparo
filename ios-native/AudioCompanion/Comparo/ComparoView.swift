@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 struct ComparoView: View {
     @EnvironmentObject private var model: ComparoModel
+    @EnvironmentObject private var pro: ProStore
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var picking: Side?
     @State private var swipedSlot: String?
@@ -138,9 +139,15 @@ struct ComparoView: View {
 
     private var simulator: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(L("Écouter sur")).padding(.bottom, 8)
+            HStack(alignment: .center, spacing: 12) {
+                SectionTitle(L("Écouter sur"))
+                ProBadge()
+            }
+            .padding(.bottom, 8)
             ForEach(SimMode.allCases) { mode in
-                OptionRow(label: mode.label, selected: model.sim == mode, action: { model.setSim(mode) }) {
+                OptionRow(label: mode.label, selected: model.sim == mode, action: {
+                    if mode == .off || pro.require(.listen) { model.setSim(mode) }
+                }) {
                     Circle().fill(model.sim == mode ? Color.acMint : .clear).frame(width: 10, height: 10)
                 }
             }
@@ -152,10 +159,16 @@ struct ComparoView: View {
 
     private var normalization: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(L("Normalisation")).padding(.bottom, 8)
+            HStack(alignment: .center, spacing: 12) {
+                SectionTitle(L("Normalisation"))
+                ProBadge()
+            }
+            .padding(.bottom, 8)
             ForEach(NormMode.allCases) { mode in
                 let on = model.norm == mode
-                OptionRow(label: mode.label, selected: on, action: { model.setNorm(mode) }) {
+                OptionRow(label: mode.label, selected: on, action: {
+                    if mode == .off || pro.require(.listen) { model.setNorm(mode) }
+                }) {
                     MonoLabel(text: mode.chip, size: 12, tracking: 0.14)
                         .foregroundStyle(on ? Color.acMintInk : Color.acMuted)
                         .padding(.horizontal, 12).padding(.vertical, 7)

@@ -21,7 +21,7 @@ final class IdeaRecorder: ObservableObject {
     @Published var message = ""
 
     @Published var clickOn: Bool {
-        didSet { UserDefaults.standard.set(clickOn, forKey: Keys.click); core?.click.audible = clickOn }
+        didSet { UserDefaults.standard.set(clickOn, forKey: Keys.click); core?.click.audible = clickOn && proUnlocked }
     }
     @Published var countIn: Bool {
         didSet { UserDefaults.standard.set(countIn, forKey: Keys.countIn) }
@@ -40,6 +40,11 @@ final class IdeaRecorder: ObservableObject {
         }
     }
     static let bpmRange = 40...240
+
+    /// Click and count-in are Pro features: without Pro, the saved settings are ignored.
+    var proUnlocked = true {
+        didSet { core?.click.audible = clickOn && proUnlocked }
+    }
 
     /// Called with each finished take (set by the root view, which hands it to the notebook).
     var onFinish: ((RecordedTake) -> Void)?
@@ -131,6 +136,7 @@ final class IdeaRecorder: ObservableObject {
         }
         refreshRoute()
 
+        let clickOn = self.clickOn && proUnlocked, countIn = self.countIn && proUnlocked
         let useClock = clickOn || countIn
         let core = RecorderCore()
         do {
