@@ -16,13 +16,19 @@ Principes : tout se fait sur l'appareil, aucune donnée collectée, aucun compte
 
 Il y a un bouton « ? » en haut à droite qui ouvre une aide plein écran sur fond noir.
 
-## 2. Où en est la publication (19 décembre 2026)
+## 2. Où en est la publication (22 décembre 2026)
 
 - Compte Apple Developer actif, équipe « Benjamin Menard ».
 - Identifiant de l'app (bundle ID) : `fr.benjaminmenard.studiobuddy`, enregistré chez Apple et inscrit dans le projet Xcode du dépôt. Il ne doit plus changer.
 - Version 1.0 (build 1) archivée et envoyée sur App Store Connect le 17 décembre, avec un simple avertissement : à partir d'avril 2027, les envois devront être compilés avec Xcode 27.
 - Fiche remplie et 1.0 soumise. Apple a répondu « Guideline 2.1 – Information Needed » (demande de vidéo et d'explications, pas un refus). Réponse envoyée le 19 décembre avec une vidéo sur iPhone et le texte de `ios-native/APP-REVIEW-REPLY.md` ; fichiers de démo dans `demo/studio-buddy-demo.zip`. **En attente d'Apple.** Le guide de publication est dans `ios-native/APP-STORE.md`.
-- Page de confidentialité et d'assistance : `legal/index.html`, prévue à l'adresse https://headybeatshell.github.io/Comparo/legal/ (nécessite GitHub Pages activé sur la branche).
+- **1.0 validée par Apple le 21 décembre**, passée en gratuit, publication manuelle.
+- Site de l'éditeur : **bananapp.fr** (hébergement Aqueos, domaine et e-mails chez Gandi, certificat HTTPS Let's Encrypt). Sources dans `web/` :
+  - `web/index.html` : page d'accueil de bananapp.fr ;
+  - `web/studio-buddy/` : aide (FR `/studio-buddy/`, EN `/studio-buddy/en/`), confidentialité (FR `/studio-buddy/confidentialite/`, EN `/studio-buddy/en/privacy/`) et fichiers de démo (`/studio-buddy/demo/studio-buddy-demo.zip`). Contact : contact@bananapp.fr.
+  - À mettre dans App Store Connect : URL de confidentialité https://bananapp.fr/studio-buddy/confidentialite/ et URL d'assistance https://bananapp.fr/studio-buddy/ (anglais : `/en/privacy/` et `/en/`).
+- L'ancienne page `legal/index.html` (GitHub Pages) n'est plus utilisée une fois les adresses changées ; le dépôt peut alors passer en privé.
+- Modèle économique décidé pour la 2.0 : **gratuit + achat unique « Pro »** (StoreKit, sans pub ni serveur). Partage prévu : gratuit = Comparo A/B + LUFS/true peak, Notes jusqu'à 3 projets, Rec simple, accordeur ; Pro = « Écouter sur » et normalisation, projets illimités, clic/décompte/widget, Chop. Offrir Pro aux utilisateurs de la 1.0 (AppTransaction.originalAppVersion). Pas encore codé.
 
 **Pour chaque mise à jour**, augmentez `MARKETING_VERSION` (1.1…) et `CURRENT_PROJECT_VERSION` (2, 3…).
 
