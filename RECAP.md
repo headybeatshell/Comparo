@@ -27,7 +27,7 @@ Il y a un bouton « ? » en haut à droite qui ouvre une aide plein écran sur f
   - `web/index.html` : page d'accueil de bananapp.fr ;
   - `web/studio-buddy/` : aide (FR `/studio-buddy/`, EN `/studio-buddy/en/`), confidentialité (FR `/studio-buddy/confidentialite/`, EN `/studio-buddy/en/privacy/`) et fichiers de démo (`/studio-buddy/demo/studio-buddy-demo.zip`). Contact : contact@bananapp.fr.
   - À mettre dans App Store Connect : URL de confidentialité https://bananapp.fr/studio-buddy/confidentialite/ et URL d'assistance https://bananapp.fr/studio-buddy/ (anglais : `/en/privacy/` et `/en/`).
-- L'ancienne page `legal/index.html` (GitHub Pages) n'est plus utilisée une fois les adresses changées ; le dépôt peut alors passer en privé.
+- Les URL de confidentialité et d'assistance de la 1.0 sont verrouillées (elles ne changent qu'avec une nouvelle version) : elles pointent encore vers `legal/index.html` sur GitHub Pages. **Décision : le dépôt reste public jusqu'à la sortie de la 2.0**, qui passera les deux URL sur bananapp.fr ; ensuite seulement, le dépôt passe en privé.
 - Modèle économique décidé pour la 2.0 : **gratuit + achat unique « Pro »** (StoreKit, sans pub ni serveur). Partage prévu : gratuit = Comparo A/B + LUFS/true peak, Notes jusqu'à 3 projets, Rec simple, accordeur ; Pro = « Écouter sur » et normalisation, projets illimités, clic/décompte/widget, Chop. Offrir Pro aux utilisateurs de la 1.0 (AppTransaction.originalAppVersion). Pas encore codé.
 
 **Pour chaque mise à jour**, augmentez `MARKETING_VERSION` (1.1…) et `CURRENT_PROJECT_VERSION` (2, 3…).
