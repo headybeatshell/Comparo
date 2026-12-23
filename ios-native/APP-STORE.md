@@ -158,18 +158,24 @@ La version 2.0 (build 3 dans le projet Xcode) ajoute Rec, Chop et l'anglais, et 
 
 Français :
 ```
-• Rec : enregistrez une idée en un geste, en WAV sans traitement, avec clic au casque et décompte. Widget pour l'écran verrouillé, raccourci Siri et bouton Action.
-• Chop : découpez un jam en blocs calés sur les mesures, ajustez-les au doigt (Trim), réarrangez-les et exportez le résultat en WAV.
-• Notes : chaque version s'ouvre en plein écran ; tournez l'iPhone pour annoter la forme d'onde en grand. Projets favoris.
+Studio Buddy 2.0, entièrement gratuit :
+• Rec : enregistrez une idée en un geste, en WAV sans traitement, niveau remonté automatiquement. Clic au casque, décompte, widget pour l'écran verrouillé et raccourci Siri.
+• Accordeur : clair et instant, diapason réglable.
+• Chop : découpez un jam en blocs calés sur les mesures, ajustez-les au doigt, réarrangez-les et exportez en WAV.
+• Notes : versions en plein écran, écoute rapide, notes minutées exportables en marqueurs WAV (« Audio + notes »), projets favoris. Tournez l'iPhone pour annoter la forme d'onde en grand.
+• Gestes : glissez le titre pour changer d'outil, glissez une ligne pour la supprimer, balayez depuis le bord pour revenir.
 • Nouvelle icône, interface épurée, et Studio Buddy parle maintenant anglais.
 • Ghost, le détecteur de masquage, est retiré.
 ```
 
 English:
 ```
-• Rec: capture an idea in one tap, as unprocessed WAV, with a headphone click and count-in. Lock Screen widget, Siri and the Action button.
-• Chop: cut a jam into bar-snapped blocks, fine-tune them with your finger (Trim), rearrange them and export the result as WAV.
-• Notes: each version opens full screen; turn your iPhone to annotate a large waveform. Favorite projects.
+Studio Buddy 2.0, completely free:
+• Rec: capture an idea in one tap, as unprocessed WAV, with automatic level boost. Headphone click, count-in, Lock Screen widget and Siri shortcut.
+• Tuner: clean and instant, adjustable reference pitch.
+• Chop: cut a jam into bar-snapped blocks, fine-tune them with your finger, rearrange them and export as WAV.
+• Notes: full-screen versions, quick play, timed notes exportable as WAV markers ("Audio + notes"), favorite projects. Turn your iPhone to annotate a large waveform.
+• Gestures: swipe the title to switch tools, swipe a row to delete it, swipe from the edge to go back.
 • New icon, a cleaner interface, and Studio Buddy is now available in English.
 • Ghost, the masking detector, has been removed.
 ```
@@ -203,12 +209,17 @@ NOTES — TRACK YOUR PROJECTS
 • Your bounces are numbered V1, V2, V3… and kept in the app.
 • Drop notes on the timeline while listening: each note lands at the moment you start typing.
 • Turn your iPhone to see the waveform full screen.
+• Share a version with its notes as WAV markers (Reaper, Logic Pro) plus a text file.
 • Send two versions to Comparo to compare them.
 
 REC — CAPTURE IDEAS
 • Record a melody, a riff or chords in one tap, as unprocessed WAV.
 • Headphone click, one-bar count-in, tap tempo.
+• Automatic level boost (pure gain, no compression).
 • Favorites, tags, and an idea becomes a project in one tap.
+
+TUNER
+• Chromatic tuner with a needle from −50 to +50 cents and an adjustable reference pitch.
 • Rec widget on the Lock Screen and Home Screen, and "Record an idea in Studio Buddy" with Siri, Shortcuts or the Action button.
 
 CHOP — CUT AND REARRANGE A JAM
@@ -220,7 +231,7 @@ ALSO
 • Open files from the Files app, AirDrop or Mail with "Open in Studio Buddy".
 • Background playback and silent-mode playback.
 • WAV, AIFF, FLAC, MP3, AAC.
-• No account, no ads, no data collected: everything stays on your device.
+• Free, with no account, no ads, no in-app purchases and no data collected: everything stays on your device.
 ```
 
 **Keywords** (100 caractères max) :
@@ -228,21 +239,29 @@ ALSO
 mix,mastering,LUFS,true peak,A/B,compare,wav,bounce,loudness,recorder,jam,chop,demo,idea,producer
 ```
 
-**Support URL** et **Privacy Policy URL** : les mêmes que pour la fiche française.
+**Support URL** : `https://bananapp.fr/studio-buddy/en/` · **Privacy Policy URL** : `https://bananapp.fr/studio-buddy/en/privacy/`
+Pour la fiche française : `https://bananapp.fr/studio-buddy/` et `https://bananapp.fr/studio-buddy/confidentialite/` (l'URL de confidentialité devient modifiable avec la nouvelle version).
 
 ### Notes pour l'examinateur (version 2.0)
 
-À coller dans **Informations relatives à la vérification de l'app › Notes**, à la place du texte de la 1.0 :
+À coller dans **Informations relatives à la vérification de l'app › Notes**, à la place du texte de la 1.0, et joindre la vidéo `studio-buddy-2.0-demo.mp4` dans **Pièce jointe** :
 ```
-Studio Buddy works fully offline, with no account, no network calls, no analytics and no in-app purchases. All audio is played, recorded and analyzed on the device (AVAudioEngine, Accelerate).
+Hello,
 
-New in 2.0:
-- Rec (Notes tab > "Rec"): records musical ideas from the microphone as WAV files saved in the app. The microphone is used only while the user records; recordings never leave the device unless the user shares a file. An App Shortcut "Record an idea in Studio Buddy" opens Rec and starts recording.
-- Chop (4th tab): cuts an imported audio file into blocks and exports a rearranged WAV.
-- English localization (the app follows the device language: French or English).
-- The Ghost tool (stem masking analysis) from 1.0 has been removed.
+Studio Buddy is a free toolkit for musicians. It works fully offline, with no account, no login, no network calls, no analytics, no ads and no in-app purchases. All audio is played, recorded and analyzed on the device (AVAudioEngine, Accelerate).
 
-Demo files (two mixes; the two stems are no longer needed): https://raw.githubusercontent.com/headybeatshell/Comparo/claude/audio-ab-comparison-tool-4ksj1l/demo/studio-buddy-demo.zip
-The "?" button at the top right explains each tool.
+Attached: a screen recording on a physical iPhone running the latest iOS, starting from launching the app. The app UI is in French on that device; it follows the device language (French or English). It shows, in order:
+1. Comparo (opens by default): loading two files from Files, sample-accurate A/B switching during playback, loudness (LUFS) and true peak, "Listen on" playback simulations and streaming normalization preview.
+2. Notes: creating a project, adding a version (bounce), playing it and adding timed notes on the waveform, including in landscape; then Rec: the microphone permission prompt, recording an idea, its details, and the Tuner.
+3. Chop: importing a jam, marking blocks while listening (also in landscape), renaming, arranging the blocks and the export options.
+4. The Rec widget: adding it from the widget gallery, then tapping it opens Rec and starts recording.
+
+Microphone: used only while the user records an idea (Rec) or while the tuner is on screen. Recordings stay on the device unless the user shares a file. An App Shortcut "Record an idea in Studio Buddy" (and the widget) opens Rec and starts recording.
+
+Demo audio files: https://bananapp.fr/studio-buddy/demo/studio-buddy-demo.zip
+The "?" button at the top right explains each tool and gesture.
+
+Regional differences: none, the app works the same in all regions. No regulated content, no third-party protected material, no external services.
+
+Thank you!
 ```
-Joignez la même vidéo que pour la 1.0, complétée par Rec et Chop si Apple redemande une vidéo.
