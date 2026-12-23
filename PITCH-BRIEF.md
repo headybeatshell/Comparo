@@ -2,7 +2,7 @@
 
 Use this brief to build an English pitch deck that explains how Studio Buddy 2.0 works.
 Screenshots of the app will be provided separately: place each one where a slide says **[Screenshot: …]**.
-Keep the deck's look close to the app: black background, cream text, mint (#a9ecd5) accents, coral (#e0604f) for recording and pause, green (#00A86B) for play. Thin sans-serif headlines, small spaced-out monospace labels. Pro features carry a small mint "PRO" badge.
+Keep the deck's look close to the app: black background, cream text, mint (#a9ecd5) accents, coral (#e0604f) for recording and pause, green (#00A86B) for play. Thin sans-serif headlines, small spaced-out monospace labels.
 
 Publisher: **bananapp** — https://bananapp.fr/studio-buddy/
 
@@ -10,7 +10,7 @@ Publisher: **bananapp** — https://bananapp.fr/studio-buddy/
 
 ## The product in one line
 
-**Studio Buddy is a pocket studio assistant for musicians and producers: compare mixes A/B, track every version of a song with timed notes, capture ideas in one tap, tune up, and turn your jams into songs — on iPhone and iPad, offline, with no account.**
+**Studio Buddy is a pocket studio assistant for musicians and producers: compare mixes A/B, track every version of a song with timed notes, capture ideas in one tap, tune up, and turn your jams into songs — on iPhone and iPad, offline, with no account — and free.**
 
 ## The problem
 
@@ -39,8 +39,8 @@ Publisher: **bananapp** — https://bananapp.fr/studio-buddy/
 
 - Load two files (A and B). They start together, **sample-accurate**; switch between them during playback with no gap (a 5 ms crossfade avoids clicks). Big A / B buttons, a large round Play button (green to play, coral to pause), a position bar and a loop icon next to Play.
 - Each card shows the file's **perceived loudness (LUFS, ITU-R BS.1770)** and **true peak**; a peak above −1 dBTP turns yellow (risk of clipping after encoding).
-- **"Listen on"** *(PRO)* simulates a phone speaker, cheap earbuds, a car or a Bluetooth speaker (filters plus a small room), to check how a mix translates.
-- **"Normalization"** *(PRO)* plays both tracks at the volume Spotify (−14 LUFS), Apple Music (−16 LUFS) or YouTube (−14 LUFS) would apply, and says which one ends up louder — you hear whether an over-compressed master loses against a reference.
+- **"Listen on"** simulates a phone speaker, cheap earbuds, a car or a Bluetooth speaker (filters plus a small room), to check how a mix translates.
+- **"Normalization"** plays both tracks at the volume Spotify (−14 LUFS), Apple Music (−16 LUFS) or YouTube (−14 LUFS) would apply, and says which one ends up louder — you hear whether an over-compressed master loses against a reference.
 - **Faithful by default:** with "Studio (original)" and no normalization, audio is neither resampled nor processed. If the iPhone's output runs at another sample rate, a small yellow "!" says so.
 - **Swipe a track to the left** to remove it. Plays with the screen locked, with lock-screen controls.
 
@@ -68,10 +68,10 @@ Publisher: **bananapp** — https://bananapp.fr/studio-buddy/
 **[Screenshot: the Rec widget on the Lock Screen]**
 
 - One big coral button: **tap and play**. Recorded as **unprocessed WAV** (no iOS voice processing), with a level meter and a clipping warning. At the end, the level is **raised automatically** (pure gain to −1 dBFS, no compression) so ideas are as loud as a voice memo — can be turned off.
-- Optional **headphone click**, **one-bar count-in** and **tap tempo** (the ⋯ button) *(PRO)*.
+- Optional **headphone click**, **one-bar count-in** and **tap tempo** (the ⋯ button).
 - Each idea: quick-play button, favorite heart, and full-screen details: name, and on demand ("Add details +") a tag (melody, riff, chords…), tempo, key and a description. Share or delete from the icons at the bottom.
 - **An idea becomes a project in one tap** (its recording becomes V1), or is **added to an existing project** as its next version.
-- **Lock Screen and Home Screen widget** *(PRO)*: one tap opens Rec and starts recording. Also works with Siri ("Record an idea in Studio Buddy"), Shortcuts and the Action button.
+- **Lock Screen and Home Screen widget**: one tap opens Rec and starts recording. Also works with Siri ("Record an idea in Studio Buddy"), Shortcuts and the Action button.
 
 ## Tuner — tune up in a second
 
@@ -90,16 +90,17 @@ Publisher: **bananapp** — https://bananapp.fr/studio-buddy/
 - Set the **tempo** (with Tap) and the **first beat** ("Here" places it at the playhead) so the bar grid lands on the 1.
 - **Cut:** while listening, tap "Mark start" then "Mark end": the passage becomes a block (A, B, C…), snapped to the bars. Turn the iPhone for a full-screen waveform. Tap a block's letter to loop it.
 - **Trim:** touch and hold a block → drag two handles on a zoomable, detailed waveform, freely (not snapped), to the hundredth of a second, while it loops. Swipe a block to the left to delete it.
-- **Arrange** *(PRO)*: add blocks in any order on a 16-bar-per-line grid; move, double, remove or rename them (touch and hold). The playhead runs across the blocks; playback chains the passages with no gap.
-- **Export** *(PRO)* as 24-bit WAV: as a new version in Notes, into Comparo, or shared anywhere.
+- **Arrange**: add blocks in any order on a 16-bar-per-line grid; move, double, remove or rename them (touch and hold). The playhead runs across the blocks; playback chains the passages with no gap.
+- **Export** as 24-bit WAV: as a new version in Notes, into Comparo, or shared anywhere.
 
 ---
 
-## Business model: free + Studio Buddy Pro
+## Business model: free first, Pro later
 
-**[Screenshot: the Studio Buddy Pro screen with "Unlock Pro · €4.99"]**
-
-- **Free download**, genuinely useful on its own. **Studio Buddy Pro** is a **one-time in-app purchase (€4.99)**, no subscription, no ads.
+- **Launch (version 2.0): everything is free** — every feature, no ads, no in-app purchase. Goal: build an audience, collect ratings and measure real interest (App Store Connect analytics: downloads, conversion, retention — no tracking inside the app).
+- **Later (about 6 months, if interest is confirmed): Studio Buddy Pro** as a **one-time in-app purchase (€4.99)**, no subscription, no ads. It is already built into the app, dormant.
+- **Early users keep everything:** whoever installed the app during the free period keeps all features for free, forever — only new users would see the Pro offer. "Download it now, it stays free for you."
+- Planned split once Pro is switched on:
 
 | Free | Pro |
 |---|---|
@@ -109,10 +110,7 @@ Publisher: **bananapp** — https://bananapp.fr/studio-buddy/
 | Tuner | — |
 | Chop: import, cut, trim, loop blocks | Arrange and export |
 
-- **Visible but locked:** Pro features stay on screen with a mint "PRO" badge; touching one opens the Pro screen, which highlights the feature you touched. Upgrade cards appear at the right moments (when you reach 3 projects, once you have cut 2 blocks in Chop). The help highlights Pro features.
-- **Restore purchases** on the Pro screen; Pro works offline once bought.
-- **Early adopters rewarded:** everyone who installed version 1.0 gets Pro for free, automatically.
-- Payment is handled entirely by Apple: the app still collects **no data**.
+- Pro features would stay visible with a mint "PRO" badge, upgrade cards at the right moments, and "Restore purchases". Payment fully handled by Apple: still **no data collected**.
 
 ---
 
@@ -134,9 +132,9 @@ Publisher: **bananapp** — https://bananapp.fr/studio-buddy/
 
 ## Key facts
 
-- iPhone and iPad, iOS 17+. Free download, Studio Buddy Pro €4.99 (one-time).
+- iPhone and iPad, iOS 17+. Free, no ads, no in-app purchase (a one-time Pro upgrade may come later; early users keep everything).
 - Files: WAV, AIFF, FLAC, MP3, AAC; "Open in Studio Buddy" from Files, AirDrop or Mail.
-- Version 2.0: Comparo, Notes with Rec and the tuner, Chop, Rec widget, Studio Buddy Pro, French and English. (Ghost, the masking detector of version 1.0, was retired to keep the app focused.)
+- Version 2.0: Comparo, Notes with Rec and the tuner, Chop, Rec widget, French and English — all free. (Ghost, the masking detector of version 1.0, was retired to keep the app focused.)
 - Support and privacy: https://bananapp.fr/studio-buddy/
 
 ---
@@ -153,7 +151,7 @@ Publisher: **bananapp** — https://bananapp.fr/studio-buddy/
 8. **Rec widget** — record from the Lock Screen. [Screenshot]
 9. **Tuner** — clean and instant. [Screenshot]
 10. **Chop** — cut, trim, arrange, export. [Screenshots: Cut + Trim + Arrange]
-11. **Free + Pro** — the split, €4.99 one-time, early adopters get Pro. [Screenshot: Pro screen]
+11. **Free first** — everything free at launch, Pro later for new users only, early users keep everything.
 12. **Why it's different** — native, offline, private, audio-faithful, gesture-driven.
 13. **Who it's for** — target users.
 14. **Closing** — tagline, App Store, bananapp.fr.

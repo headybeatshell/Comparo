@@ -46,7 +46,7 @@ struct HelpView: View {
                     ])
                     section(logo: AnyView(NotesLogo()), title: "Notes", lines: [
                         L("Un projet par morceau, avec son étape, de l’idée au master."),
-                        L("Projets illimités. Sans Pro, jusqu’à 3 projets."),
+                    ] + (ProStore.freeForEveryone ? [] : [L("Projets illimités. Sans Pro, jusqu’à 3 projets.")]) + [
                         L("Ajoutez vos bounces : ils sont numérotés V1, V2, V3… et gardés dans l’app."),
                         L("Pendant l’écoute, commencez à écrire : la note se place à l’instant où vous avez commencé. Touchez un repère menthe pour y revenir."),
                         L("« Mettre en A » et « Mettre en B » envoient une version dans Comparo."),
@@ -82,7 +82,7 @@ struct HelpView: View {
                         bullet(L("Le son est lu sans traitement quand les options sont sur « Studio » et « Aucune »."))
                         bullet(L("Tout reste sur l’appareil : rien n’est envoyé sur Internet. Vos projets sont dans Fichiers › Sur mon iPhone › Studio Buddy."))
                     }
-                    proSection
+                    if !ProStore.freeForEveryone { proSection }
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 72).padding(.bottom, 48)

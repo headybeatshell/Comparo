@@ -15,6 +15,11 @@ final class ProStore: ObservableObject {
     static let productID = "fr.benjaminmenard.studiobuddy.pro"
     /// Projects allowed without Pro (the texts say "3": change them too).
     static let freeProjects = 3
+    /// Launch phase: the whole app is free, Pro included, with no purchase anywhere (no badge,
+    /// no banner, no Pro screen, no StoreKit call). To start selling Pro later: set this to false
+    /// and `firstPaidBuild` to the build number of that version, so that everyone who installed
+    /// an earlier build keeps Pro for free.
+    static let freeForEveryone = true
     /// First build that sells Pro: whoever first installed an earlier build keeps everything.
     private static let firstPaidBuild = 3
 
@@ -32,7 +37,8 @@ final class ProStore: ObservableObject {
 
     init() {
         // Last known state, so Pro features do not flicker off at launch while StoreKit answers
-        isPro = UserDefaults.standard.bool(forKey: Self.cacheKey)
+        isPro = Self.freeForEveryone || UserDefaults.standard.bool(forKey: Self.cacheKey)
+        guard !Self.freeForEveryone else { return }
         updates = Task { [weak self] in
             for await result in Transaction.updates {
                 if case .verified(let t) = result { await t.finish() }
@@ -69,6 +75,7 @@ final class ProStore: ObservableObject {
     }
 
     func refresh() async {
+        guard !Self.freeForEveryone else { return }
         var owned = false
         for await result in Transaction.currentEntitlements {
             if case .verified(let t) = result, t.productID == Self.productID, t.revocationDate == nil { owned = true }
